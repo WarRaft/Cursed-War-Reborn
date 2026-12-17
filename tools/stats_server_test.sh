@@ -12,6 +12,13 @@ mkdir -p "$OUT_DIR"
 REPORT="$OUT_DIR/stats_server_$(date +%Y-%m-%d_%H-%M-%S).txt"
 exec > >(tee "$REPORT") 2>&1
 echo "# $H  $(date)"
+
+# Preflight: no connection is not a server's wrong answer.
+if ! curl -s -m 10 -o /dev/null "$H/vips"; then
+  echo "NO CONNECTION to $H (curl: $(curl -s -m 10 -o /dev/null -w '%{errormsg}' "$H/vips"))"
+  echo "# report: $REPORT"
+  exit 2
+fi
 OK6="count=6&slot0=a&slot1=b&slot2=c&slot3=d&slot4=e&slot5=f"
 ST="&slot0Status=win&slot1Status=win&slot2Status=win&slot3Status=defeat&slot4Status=defeat&slot5Status=defeat"
 LONG=$(printf 'x%.0s' {1..5000})
@@ -80,3 +87,4 @@ t 4xx GET "/start?count=1&slot0=$HUGE" "URL 20000 символов"
 rm -f /tmp/cwr_body.$$
 echo "== FAIL: $fails"
 echo "# report: $REPORT"
+exit $(( fails > 0 ? 1 : 0 ))

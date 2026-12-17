@@ -6144,7 +6144,7 @@ function isUnitUndead takes unit target returns boolean
 endfunction
 
 function isUnitAlive takes unit target returns boolean
-    return GetUnitTypeId(target) != 0 and not IsUnitType(target, UNIT_TYPE_DEAD)
+    return UnitAlive(target)
 endfunction
 
 function isUnitAlly takes unit caster, unit target returns boolean
@@ -6169,108 +6169,108 @@ endfunction
 
 function allyLifeFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and isUnitAlly(lj_casterUnit , f)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and isUnitAlly(lj_casterUnit , f)
     return result
 endfunction
 
 function allyAliveOrganicFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and isUnitAlly(lj_casterUnit , f) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and isUnitAlly(lj_casterUnit , f) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
     return result
 endfunction
 
 function enemyAliveOrganicFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and not isUnitAlly(lj_casterUnit , f) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and not isUnitAlly(lj_casterUnit , f) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
     return result
 endfunction 
 
 function enemyLifeFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and not isUnitAlly(lj_casterUnit , f)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and not isUnitAlly(lj_casterUnit , f)
     return result
 endfunction
 
 function anyLifeFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f)
     return result
 endfunction
 
 function allyLifeFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit
     return result
 endfunction
 
 function enemyLifeFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f)
     return result
 endfunction
 
 function enemyFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = isUnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f)
+    local boolean result = UnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f)
     return result
 endfunction
 
 
 function enemyBuildingFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = isUnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f) and IsUnitType(f, UNIT_TYPE_STRUCTURE)
+    local boolean result = UnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not isUnitInvul(f) and IsUnitType(f, UNIT_TYPE_STRUCTURE)
     return result
 endfunction
 
 function allyAliveFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = isUnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit
+    local boolean result = UnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit
     return result
 endfunction
 
 function enemyDeadOrganicNoHeroFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not isUnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not UnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED)
     return result
 endfunction
 
 function enemyOrganicNoHeroFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and isUnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f) and not isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
     return result
 endfunction
 
 function allyDeadOrganicNoHeroFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not isUnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not UnitAlive(f) and isUnitAlly(lj_unit , f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED) and not IsUnitType(f, UNIT_TYPE_MECHANICAL)
     return result
 endfunction
 
 function anyDeadOrganicNoHeroFilter takes nothing returns boolean
     local unit f = GetFilterUnit()
-    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not isUnitAlive(f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED)
+    local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and not UnitAlive(f) and f != lj_unit and not IsUnitType(f, UNIT_TYPE_HERO) and not IsUnitType(f, UNIT_TYPE_SUMMONED)
     return result
 endfunction
 
 function enemySummonFilter takes nothing returns boolean
-    return IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and isUnitAlive(GetFilterUnit()) and not isUnitAlly(lj_unit , GetFilterUnit())
+    return IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and UnitAlive(GetFilterUnit()) and not isUnitAlly(lj_unit , GetFilterUnit())
 endfunction
 
 function allySummonFilter takes nothing returns boolean
-    return IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and isUnitAlive(GetFilterUnit()) and isUnitAlly(lj_unit , GetFilterUnit())
+    return IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and UnitAlive(GetFilterUnit()) and isUnitAlly(lj_unit , GetFilterUnit())
 endfunction
 
 
 function enemyJustUnitFilter takes nothing returns boolean
-    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and isUnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit())
+    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit())
 endfunction
 
 function allyUnitFilter takes nothing returns boolean
-    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and isUnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and isUnitAlly(lj_unit , GetFilterUnit())
+    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and isUnitAlly(lj_unit , GetFilterUnit())
 endfunction
 
 function unitFilter takes nothing returns boolean
-    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and isUnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitInvul(GetFilterUnit())
+    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitInvul(GetFilterUnit())
 endfunction
 
 function isUnitJustUnit takes unit target returns boolean
@@ -6799,7 +6799,7 @@ function libIncome___income takes nothing returns nothing
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
             set gold = s__libIncome___goldCount[index]
-            if isUnitAlive(dummy) then
+            if UnitAlive(dummy) then
                 set user = sc__User_get(getOwnerId(dummy))
                 set incomeUser = user
                 set currentIncome = gold
@@ -6966,7 +6966,7 @@ function libSpawn_onLoop takes nothing returns nothing
 
     call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[ps]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[ps]], 0, 1), 0.030)
 
-    if not isUnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) or s__Spell_ownerId[s__periodicSpell_spellStruct[ps]] != getOwnerId(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
+    if not UnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) or s__Spell_ownerId[s__periodicSpell_spellStruct[ps]] != getOwnerId(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
         call s__periodicSpell_destroy(ps)
     endif
 
@@ -7136,7 +7136,7 @@ function s__User_isOnAngle takes integer this_ returns boolean
 endfunction
 
 function s__User_isBaseAlive takes integer this_ returns boolean
-    return s__User_base[this_] != null and isUnitAlive(s__User_base[this_])
+    return s__User_base[this_] != null and UnitAlive(s__User_base[this_])
 endfunction
 
 
@@ -9289,7 +9289,7 @@ function libHero_reviveLoop takes nothing returns nothing
     local integer user = sc__User_get(s__Spell_ownerId[spell])
     local string text = I2S(R2I(s__Spell_time[spell]))
 
-    if isUnitAlive(s__Spell_target[spell]) then
+    if UnitAlive(s__Spell_target[spell]) then
         call s__periodicSpell_destroy(ps)
         return
     endif
@@ -11501,7 +11501,7 @@ function DemonSummon_onEnd takes nothing returns nothing
     call s__periodicSpell_clearUnit(ps, s__Spell_target[s__periodicSpell_spellStruct[ps]] , "DemonSummon | Spell")
 
     call ReplaceUnitBJ(s__Spell_target[s__periodicSpell_spellStruct[ps]], s__Spell_unitId[s__periodicSpell_spellStruct[ps]], bj_UNIT_STATE_METHOD_RELATIVE)
-    if isUnitAlive(bj_lastReplacedUnit) then
+    if UnitAlive(bj_lastReplacedUnit) then
         call instantEffectTarget(DemonSummon___EFFECT_PATH , bj_lastReplacedUnit , "origin" , 1.)
     endif
 
@@ -11509,7 +11509,7 @@ function DemonSummon_onEnd takes nothing returns nothing
 endfunction
 
 function DemonSummon___spellFilter takes nothing returns boolean
-    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and isUnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit()) and not isUnitInvul(GetFilterUnit()) and s__periodicSpell_fromUnit(GetFilterUnit() , "DemonSummon | Spell") == 0 and not isUnitElite(GetUnitTypeId(GetFilterUnit())) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_MECHANICAL)
+    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit()) and not isUnitInvul(GetFilterUnit()) and s__periodicSpell_fromUnit(GetFilterUnit() , "DemonSummon | Spell") == 0 and not isUnitElite(GetUnitTypeId(GetFilterUnit())) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_MECHANICAL)
 endfunction
 
 function DemonSummon___actions takes nothing returns nothing
@@ -12672,7 +12672,7 @@ function cruelNature__onTowerDeathActions takes nothing returns nothing
 endfunction
 
 function cruelNature__onDeathConds takes nothing returns boolean
-    return GetUnitAbilityLevel(GetKillingUnit(), cruelNature__SPELL_ID) > 0 and isUnitAlive(GetKillingUnit())
+    return GetUnitAbilityLevel(GetKillingUnit(), cruelNature__SPELL_ID) > 0 and UnitAlive(GetKillingUnit())
 endfunction
 
 function cruelNature__onTowerDeathConds takes nothing returns boolean
@@ -13044,7 +13044,7 @@ function s__electroShield_onLoopActions takes nothing returns nothing
         set filter = Filter(function anyLifeFilterWithCaster)
     endif
 
-    if s__Spell_target[spell] != null and not isUnitAlive(s__Spell_target[spell]) then
+    if s__Spell_target[spell] != null and not UnitAlive(s__Spell_target[spell]) then
         set s__Spell_vector[spell] = s__Vector2_makeFromPoint(sc__Vector2_getX(s__Spell_vector[spell]) , sc__Vector2_getY(s__Spell_vector[spell]))
         set s__Spell_target[spell] = null
         call DestroyEffect(s__Spell_eff[spell])
@@ -13157,7 +13157,7 @@ function ThunderCloud__incThunderTime takes unit target returns boolean
 endfunction
 
 function ThunderCloud__unitFilter takes nothing returns boolean
-    return hasThunderCloudBuff(GetFilterUnit()) and isUnitAlive(GetFilterUnit())
+    return hasThunderCloudBuff(GetFilterUnit()) and UnitAlive(GetFilterUnit())
 endfunction
 
 function ThunderCloud__actions takes nothing returns nothing
@@ -13424,7 +13424,7 @@ endfunction
 function Charm_onEnd takes nothing returns nothing
     local integer ps = s__periodicSpell_structFromTimer(bj_timer)
 
-    if isUnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
+    if UnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
         call instantEffectTarget(Charm___EFFECT_PATH , s__Spell_target[s__periodicSpell_spellStruct[ps]] , "origin" , 1.)
     endif
 
@@ -13556,7 +13556,7 @@ function tumblestone_onLoop takes nothing returns nothing
         set summonId = tumblestone__BUFFED_SUMMON_ID
     endif
 
-    if not isUnitAlive(s__Spell_dummy[spell]) then
+    if not UnitAlive(s__Spell_dummy[spell]) then
         call s__periodicSpell_destroy(ps)
         return
     endif
@@ -14893,7 +14893,7 @@ function s__obelisk_onPeriodicActions takes nothing returns nothing
     local boolexpr filter = null
     local unit dummy = null
 
-    if isUnitAlive(s__Spell_dummy[spell]) then
+    if UnitAlive(s__Spell_dummy[spell]) then
         call summonUnit(GetOwningPlayer(s__Spell_caster[spell]) , s__Spell_summonId[spell] , getRandomXInRange(GetUnitX(s__Spell_dummy[spell]) , s__Spell_range[spell]) , getRandomXInRange(GetUnitY(s__Spell_dummy[spell]) , s__Spell_range[spell]) , 270. , s__obelisk_UNIT_SUMMON_TIME)
 
         set lj_unit = s__Spell_caster[spell]
@@ -14905,7 +14905,7 @@ function s__obelisk_onPeriodicActions takes nothing returns nothing
 
             call timedEffectTarget(s__obelisk_DAMAGE_EFFECT_PATH , dummy , "origin" , 1. , 1.)
             call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell])
-            if not isUnitAlive(dummy) then
+            if not UnitAlive(dummy) then
                 if IsUnitType(dummy, UNIT_TYPE_HERO) then
                     set s__Spell_time[spell] = s__Spell_time[spell] + s__obelisk_TIME_PER_HERO
                 else
@@ -16237,7 +16237,7 @@ endfunction
 
 
 function cloakOfPuryfication__heroFilter takes nothing returns boolean
-    return UnitHasItemOfTypeBJ(GetFilterUnit(), cloakOfPuryfication__ITEM_ID) and isUnitAlive(GetFilterUnit())
+    return UnitHasItemOfTypeBJ(GetFilterUnit(), cloakOfPuryfication__ITEM_ID) and UnitAlive(GetFilterUnit())
 endfunction
 
 function cloakOfPuryfication__actions takes nothing returns nothing
@@ -16268,7 +16268,7 @@ endfunction
 function cloakOfPuryfication_onLoop takes nothing returns nothing
     local integer ps = s__periodicSpell_structFromTimer(bj_timer)
 
-    if isUnitAlive(s__Spell_caster[s__periodicSpell_spellStruct[ps]]) then
+    if UnitAlive(s__Spell_caster[s__periodicSpell_spellStruct[ps]]) then
         call ShowEffect(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , true)
         call SetEffectX(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , GetUnitX(s__Spell_caster[s__periodicSpell_spellStruct[ps]]))
         call SetEffectY(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , GetUnitY(s__Spell_caster[s__periodicSpell_spellStruct[ps]]))
@@ -16530,7 +16530,7 @@ function zeusLightning_onLoop takes nothing returns nothing
     call dealSpellDamage(s__Spell_caster[spell] , s__Spell_target[spell] , s__Spell_damage[spell])
     call instantEffect(zeusLightning___EFFECT_PATH , sc__Vector2_getX(s__Spell_vector[spell]) , sc__Vector2_getY(s__Spell_vector[spell]) , 1.)
 
-    if not isUnitAlive(s__Spell_target[spell]) then
+    if not UnitAlive(s__Spell_target[spell]) then
         call s__periodicSpell_destroy(ps)
     endif
 
@@ -16652,7 +16652,7 @@ function s__monolith_deathConditions takes integer this_, unit caster returns bo
         return false
     endif
 
-    if not isUnitAlive(s__Spell_target[sp]) then
+    if not UnitAlive(s__Spell_target[sp]) then
         call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
         call s__Spell_destroy(sp)
         return false
@@ -16857,7 +16857,7 @@ function inferno_onLoop takes nothing returns nothing
     call dealSpellDamage(s__Spell_caster[spell] , s__Spell_target[spell] , s__Spell_damage[spell])
     set s__Spell_damage[spell] = s__Spell_damage[spell] + inferno__DAMAGE_PER_ITERATION
 
-    if not isUnitAlive(s__Spell_target[spell]) then
+    if not UnitAlive(s__Spell_target[spell]) then
         call s__periodicSpell_destroy(ps)
     endif
 
@@ -18405,7 +18405,7 @@ endfunction
 function iceSnowman__iceConditions takes nothing returns boolean
     local real x = GetUnitX(GetFilterUnit())
     local real y = GetUnitY(GetFilterUnit())
-    return GetTerrainType(x, y) == snowId and isUnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE)
+    return GetTerrainType(x, y) == snowId and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE)
 endfunction
 
 function iceSnowman__iceSlow takes nothing returns nothing

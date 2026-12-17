@@ -280,8 +280,6 @@ globals
     integer libDamage__MAGIC_DAMAGE_TRIGGERS_COUNT = 0
     integer libDamage__SPELL_DAMAGE_TRIGGERS_COUNT = 0
     //endglobals from libDamage
-    //globals from libHTTP:
-    //endglobals from libHTTP
     //globals from libReward:
     constant integer libReward__SUMMON_GOLD_REWARD = 2
     constant integer libReward__SUMMON_XP_REWARD = 6
@@ -7654,114 +7652,6 @@ endfunction
 
 
 //library libDamage ends
-//library libHTTP:
-
-function playersNamesToArgs takes nothing returns string
-    local integer i = 0
-    local integer user = sc__User_get(0)
-    local string args = ""
-    loop
-        exitwhen i > 5
-        set user = sc__User_get(i)
-        if GetPlayerSlotState(s__User_playerObj[user]) == PLAYER_SLOT_STATE_PLAYING then
-            set args = args + "&slot" + I2S(i) + "=" + s__User_defaultName[user]
-        else
-            set args = args + "&slot" + I2S(i) + "=bot"
-        endif
-        set i = i + 1
-    endloop
-    return args
-endfunction
-
-function getActivePlayersCountArg takes nothing returns string
-    local integer i = 0
-    local integer user = sc__User_get(0)
-    local integer count = 0
-    loop
-        exitwhen i > 5
-        set user = sc__User_get(i)
-        if GetPlayerSlotState(s__User_playerObj[user]) == PLAYER_SLOT_STATE_PLAYING then
-            set count = count + 1
-        endif
-        set i = i + 1
-    endloop
-    return "?count=" + I2S(count)
-endfunction
-
-function getEndGameArgs takes boolean isWin1, boolean isWin2, boolean isWin3, boolean isWin4, boolean isWin5, boolean isWin6 returns string
-    local integer i = 0
-    local string slotStatuses = ""
-    local boolean array slots
-    set slots[0] = isWin1
-    set slots[1] = isWin2
-    set slots[2] = isWin3
-    set slots[3] = isWin4
-    set slots[4] = isWin5
-    set slots[5] = isWin6
-    loop
-        exitwhen i > 5
-        if slots[i] then
-            set slotStatuses = slotStatuses + "&slot" + I2S(i) + "Status=win"
-        else
-            set slotStatuses = slotStatuses + "&slot" + I2S(i) + "Status=defeat"
-        endif
-        set i = i + 1
-    endloop
-    return getActivePlayersCountArg() + playersNamesToArgs() + slotStatuses
-endfunction
-
-
-// =============================== ИНИЦИАЛИЗАЦИЯ =====================================
-
-function initCURL takes nothing returns nothing
-    call ExportFileFromMPQ("curl.mix" , "curl.exe")
-    call ExportFileFromMPQ("curl-ca-bundle.mix" , "curl-ca-bundle.crt")
-endfunction
-
-// =============================== СИНХРОНИЗАЦИЯ =====================================
-
-function SyncString takes player p, string cat, string whichKey, string val returns string
-    if GetLocalPlayer() == p then
-        call StoreString(cache, cat, whichKey, val)
-    endif
-
-    call TriggerSyncStart()
-
-    if GetLocalPlayer() == p then
-        call SyncStoredString(cache, cat, whichKey)
-    endif
-
-    call TriggerSleepAction(1.)
-    call TriggerSyncReady()
-
-    return GetStoredString(cache, cat, whichKey)
-endfunction
-
-// =============================== РАБОТА С СЕРВЕРОМ =================================
-
-function sendEndGameInfo takes boolean isWin1, boolean isWin2, boolean isWin3, boolean isWin4, boolean isWin5, boolean isWin6 returns nothing
-    call ShellExecute("open" , "curl.exe" , "http://82.153.138.12:6969/end" + getEndGameArgs(isWin1 , isWin2 , isWin3 , isWin4 , isWin5 , isWin6))
-endfunction
-
-function sendStartGameInfo takes nothing returns nothing
-    call ShellExecute("open" , "curl.exe" , "http://82.153.138.12:6969/start" + (getActivePlayersCountArg() + playersNamesToArgs()))
-endfunction
-
-function downloadMapInfo takes nothing returns nothing
-    // ОБЯЗАТЕЛЬНО ЖДАТЬ ПОСЛЕ ВЫПОЛНЕНИЯ 1-2 СЕК ЧТОБЫ ФАЙЛ СОХРАНИЛСЯ (ЛУЧЕ БОЛШЕ)
-    call ShellExecute("open" , "curl.exe" , "http://82.153.138.12:6969/vips --output cwrinfo.ini")
-endfunction
-
-function getVipNicknames takes nothing returns string
-    return ReadStringFromFile("cwrinfo.ini" , "INFO" , "VIPS" , "Ошибка чтения .ini файла")
-endfunction
-
-function getLastMapVersion takes nothing returns string
-    return ReadStringFromFile("cwrinfo.ini" , "INFO" , "VERSION" , "Ошибка чтения .ini файла")
-endfunction
-
-
-//library libHTTP ends
 //library libReward:
 
 
@@ -10405,8 +10295,6 @@ endfunction
 // END IMPORT OF scripts/\libs/\craft.vj
 // BEGIN IMPORT OF scripts/\libs/\vector.vj
 // END IMPORT OF scripts/\libs/\vector.vj
-// BEGIN IMPORT OF scripts/\libs/\http.vj
-// END IMPORT OF scripts/\libs/\http.vj
 // END IMPORT OF scripts/\libs/libinit.vj
 // BEGIN IMPORT OF scripts/\spells/spellinit.vj
 // BEGIN IMPORT OF scripts/\spells/\ultimates/alliance.vj
@@ -17231,7 +17119,6 @@ function Trig_start_Actions takes nothing returns nothing
 
 
 
-    //call initCURL()
 
 endfunction
 

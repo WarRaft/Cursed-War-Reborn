@@ -103,15 +103,6 @@ native FindCLayerUnderCursor takes nothing returns integer
 // Нажата ли клавиша (локально); код клавиши — Windows VK (0x01 — левая кнопка мыши).
 native IsKeyPressed takes integer vk_key_code returns boolean
 
-// ============================== Система и файлы ==============================
-
-// Извлечь файл из карты (MPQ) на диск, в папку игры.
-native ExportFileFromMPQ takes string source, string dest returns boolean
-// ShellExecute из WinAPI: command ("open"), path (программа), args.
-native ShellExecute takes string command, string path, string args returns nothing
-// Прочитать ключ из .ini (GetPrivateProfileString): файл, секция, ключ, значение по умолчанию.
-native ReadStringFromFile takes string sfile, string ssection, string skey, string sdefval returns string
-
 // ============================== Событие урона (имена из Reforged) ==============================
 
 // Урон от атаки (не от заклинания).

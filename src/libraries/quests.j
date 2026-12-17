@@ -1,0 +1,5 @@
+function quests___init takes nothing returns nothing
+    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Контакты", "|cffffcc00Matrix|r server: matrix.to/#/%23librehub:cutefunny.art|n|cffffcc00Discord|r server: discord.gg/invite/naGkzRN|n|cffffcc00Telegram|r server: t.me/librehub|nСвязь с |cffffcc00ImNoobTarenas|r в Discord: imnoobtarenas", "ReplaceableTextures\\CommandButtons\\BTNDarkSummoning.blp")
+    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "VIP статус", "VIP статус, в первую очередь, сделан для тех, кто хочет материально поддержать карту. Приобрести его можно на нашем Discord, Matrix сервере или Telegram чате.", "ReplaceableTextures\\CommandButtons\\BTNMGexchange.tga")
+    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Легенды", "1. |cffffcc00loliconshik3|r aka |cffffcc00Лучшая девочка|r aka |cffffcc00sdlvt|r aka |cffffcc00kulebyaka|r - создатель.|n2. |cffffcc00ImNoobTarenas|r - создатель.|n3. |cffffcc00Ram|r aka |cffffcc00Саня Драчирли|r - тестер.|n4. |cffffcc00ValeraVarulll|r - тестер.|n5. |cffffcc00Daniil1|r - тестер.", "ReplaceableTextures\\CommandButtons\\BTNSpiritLink.blp")
+endfunction

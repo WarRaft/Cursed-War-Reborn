@@ -1,0 +1,118 @@
+﻿IncludeFile "UI\FrameDef\UI\EscMenuTemplates.fdf", //Frames from that fdf can be inherited in this file
+IncludeFile "UI\FrameDef\UI\QuestDialog.fdf",
+
+Frame "SPRITE" "Selector1" {
+    BackgroundArt "selecter1.mdx",
+}
+Frame "SPRITE" "Selector2" {
+    BackgroundArt "selecter2.mdx",
+}
+Frame "SPRITE" "Selector3" {
+    BackgroundArt "selecter3.mdx",
+}
+Frame "SPRITE" "Selector4" {
+    BackgroundArt "selecter4.mdx",
+}
+Frame "SPRITE" "Selector5" {
+    BackgroundArt "selecter5.mdx",
+}
+
+
+Frame "BACKDROP" "HeroBackdrop" {
+    BackdropBackground  "ReplaceableTextures\CommandButtons\BTNRallyPoint.blp",
+    BackdropCornerFlags "UL|UR|BL|BR|T|L|B|R",
+    BackdropCornerSize  0.0125,
+    BackdropBackgroundInsets 0.005 0.005 0.005 0.005,
+    BackdropEdgeFile  "UI\Widgets\ToolTips\Human\human-tooltip-border.blp",
+}
+
+Frame "BACKDROP" "ChatHistoryBackdrop" {
+    DecorateFileNames,
+    BackdropTileBackground,
+    BackdropBackground  "EscMenuBackground",
+    BackdropCornerFlags "UL|UR|BL|BR|T|L|B|R",
+    BackdropCornerSize  0.0125,
+    BackdropBackgroundSize  0.256,
+    BackdropBackgroundInsets 0.005 0.005 0.005 0.005,
+    BackdropEdgeFile  "EscMenuBorder",
+}
+
+Frame "GLUETEXTBUTTON" "ButtonChat" INHERITS WITHCHILDREN "EscMenuButtonTemplate" {
+    UseActiveContext,
+    ButtonText "ScriptDialogButtonText",
+    Frame "TEXT" "ScriptDialogButtonText" INHERITS "EscMenuButtonTextTemplate" {
+        Text "",
+    }
+}   
+
+Frame "TEXT" "ChatText1" {
+    DecorateFileNames,
+    FrameFont "EscMenuTextFont", 0.011, "",
+    FontJustificationH JUSTIFYCENTER,
+    FontJustificationV JUSTIFYMIDDLE,    
+    FontFlags "FIXEDSIZE",
+    FontColor 0.99 0.827 0.0705 1.0,
+    FontHighlightColor 1.0 1.0 1.0 1.0,
+    FontDisabledColor 0.5 0.5 0.5 1.0,
+    FontShadowColor 0.0 0.0 0.0 0.9,    
+    FontShadowOffset 0.002 -0.002,  
+}
+
+Frame "TEXT" "ChatText2" {
+    DecorateFileNames,
+    FrameFont "EscMenuTextFont", 0.015, "",
+    FontJustificationH JUSTIFYLEFT,
+    FontJustificationV JUSTIFYMIDDLE,    
+    FontFlags "FIXEDSIZE",
+    FontColor 0.99 0.827 0.0705 1.0,
+    FontHighlightColor 1.0 1.0 1.0 1.0,
+    FontDisabledColor 0.2 0.2 0.2 1.0,
+    FontShadowColor 0.0 0.0 0.0 0.9,    
+    FontShadowOffset 0.002 -0.002,  
+}
+
+Frame "TEXT" "ChatText3" {
+    DecorateFileNames,
+    FrameFont "EscMenuTextFont", 0.009, "",
+    FontJustificationH JUSTIFYLEFT,
+    FontJustificationV JUSTIFYMIDDLE,    
+    FontFlags "FIXEDSIZE",
+    FontColor 0.99 0.827 0.0705 1.0,
+    FontHighlightColor 1.0 1.0 1.0 1.0,
+    FontDisabledColor 0.2 0.2 0.2 1.0,
+    FontShadowColor 0.0 0.0 0.0 0.9,    
+    FontShadowOffset 0.002 -0.002,  
+}
+
+Texture "MyNormalTexture" {
+        File "ReplaceableTextures\CommandButtons\BTNSelectHeroOn.blp",
+    }
+
+    Texture "MyPushedTexture" {
+//0.008-0.0010 если размер MyPushedTexture меньше от реального 0.039x0.039, то получается эффект продавливания. Только учтите, если триггерно задать размер кнопки MySimpleButton, то будет очень сильное продавливаться, что не очень хорошо. Триггерно размеры MyPushedTexture изменить нельзя
+        Width 0.039,
+        Height 0.039,
+        File "ReplaceableTextures\CommandButtons\BTNSelectHeroOn.blp",
+    }
+
+    Texture "MyDisabledTexture" {
+        File "ReplaceableTextures\CommandButtonsDisabled\DISBTNSelectHeroOn.blp",
+    }
+
+    Texture "MyButtonHighlight" {
+        File "UI\Widgets\EscMenu\Orc\orc-options-button-highlight.blp",
+        AlphaMode "ADD",
+        //File "UI\Glues\ScoreScreen\scorescreen-tab-hilight.blp",
+        //AlphaMode "ADD",
+    }
+
+Frame "SIMPLEBUTTON" "MySimpleButton" {
+    Width 0.039,
+    Height 0.039,
+    //ButtonPushedTextOffset 0.001 -0.001, //<- эта строчка для текста, а не для иконок
+    NormalTexture "MyNormalTexture",
+    PushedTexture "MyPushedTexture",
+    DisabledTexture "MyDisabledTexture",
+    UseHighlight "MyButtonHighlight",
+}
+

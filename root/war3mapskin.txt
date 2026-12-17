@@ -1,0 +1,9 @@
+[CmdRally]
+Hotkey=F
+[FrameDef]
+ITEM_PAWN_TOOLTIP=|cff808080Можно продать.|R
+ITEM_USE_TOOLTIP=|CFFFED312Можно использовать.|R|n
+KEY_QUESTS=Информация
+QUESTNOTDISCOVERED=Информация еще не получена
+QUESTS=Информация
+UPPER_BUTTON_QUEST_TIP=Информация (|Cfffed312F9|R)

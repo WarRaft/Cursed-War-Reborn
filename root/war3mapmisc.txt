@@ -1,0 +1,13 @@
+[Misc]
+DamageBonusChaos=1.20,1.20,1.20,0.80,1.20,0.80,1.20,1.20
+DamageBonusMagic=1.25,0.75,1.65,0.35,1.00,0.50,0.05,1.00
+DamageBonusPierce=1.45,0.75,1.00,0.35,1.00,0.50,0.05,1.20
+GlobalExperience=0
+GrantNormalXP=0
+GrantNormalXPFormulaA=0
+GrantNormalXPFormulaB=0
+GrantNormalXPFormulaC=0
+HeroFactorXP=0
+IntRegenBonus=0.1
+MaxHeroLevel=20
+SummonedKillFactor=0

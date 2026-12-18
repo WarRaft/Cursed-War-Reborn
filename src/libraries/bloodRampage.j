@@ -6,7 +6,6 @@ function bloodRampage_periodic takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local unit caster = LoadUnitHandle(hash, GetHandleId(t), StringHash("unit"))
 
-
     if UnitHasBuffBJ(caster, LORD_BLOOD_RAMPAGE_BUFF_ID) then
         call dealSpellDamage(caster , caster , bloodRampage_DAMAGE / 10)
     else

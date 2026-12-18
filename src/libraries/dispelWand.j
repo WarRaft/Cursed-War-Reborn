@@ -23,7 +23,7 @@ function dispelWand_actions takes nothing returns nothing
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
-        call s__periodicSpell_dispelAll(dummy)
+        call periodicSpell.dispelAll(dummy)
         call GroupRemoveUnit(g, dummy)
     endloop
 

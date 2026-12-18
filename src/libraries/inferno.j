@@ -8,24 +8,24 @@ constant string inferno_EFFECT_PATH = "Abilities\\Spells\\Undead\\DeathCoil\\Dea
 constant string inferno_EFFECT_END_PATH = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
 
 function inferno_onEnd takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
 
-    call instantEffectTarget(inferno_EFFECT_END_PATH , s__Spell_target[spell] , "origin" , 1.)
+    call instantEffectTarget(inferno_EFFECT_END_PATH , spell.target , "origin" , 1.)
 
     set ps = 0
     set spell = 0
 endfunction
 
 function inferno_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
 
-    call dealSpellDamage(s__Spell_caster[spell] , s__Spell_target[spell] , s__Spell_damage[spell])
-    set s__Spell_damage[spell] = s__Spell_damage[spell] + inferno_DAMAGE_PER_ITERATION
+    call dealSpellDamage(spell.caster , spell.target , spell.damage)
+    set spell.damage = spell.damage + inferno_DAMAGE_PER_ITERATION
 
-    if not UnitAlive(s__Spell_target[spell]) then
-        call s__periodicSpell_destroy(ps)
+    if not UnitAlive(spell.target) then
+        call ps.destroy()
     endif
 
     set ps = 0
@@ -33,21 +33,21 @@ function inferno_onLoop takes nothing returns nothing
 endfunction
 
 function inferno_spellActions takes nothing returns nothing
-    local integer spell = s__Spell_make()
+    local Spell spell = Spell.make()
 
-    set s__Spell_name[spell] = "Inferno"
-    set s__Spell_caster[spell] = GetTriggerUnit()
-    set s__Spell_target[spell] = GetSpellTargetUnit()
-    set s__Spell_eff[spell] = AddSpecialEffectTarget(inferno_EFFECT_PATH, s__Spell_target[spell], "overhead")
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_damage[spell] = inferno_BASE_DAMAGE + GetHeroLevel(s__Spell_caster[spell]) * inferno_DAMAGE_PER_LEVEL
-    set s__Spell_time[spell] = inferno_TIME
-    set s__Spell_periodic[spell] = inferno_PERIODIC
-    set s__Spell_isDispersible[spell] = true
-    set s__Spell_onLoopMethod[spell] = "inferno_onLoop"
-    set s__Spell_onEndMethod[spell] = "inferno_onEnd"
+    set spell.name = "Inferno"
+    set spell.caster = GetTriggerUnit()
+    set spell.target = GetSpellTargetUnit()
+    set spell.eff = AddSpecialEffectTarget(inferno_EFFECT_PATH, spell.target, "overhead")
+    set spell.isExpired = true
+    set spell.damage = inferno_BASE_DAMAGE + GetHeroLevel(spell.caster) * inferno_DAMAGE_PER_LEVEL
+    set spell.time = inferno_TIME
+    set spell.periodic = inferno_PERIODIC
+    set spell.isDispersible = true
+    set spell.onLoopMethod = "inferno_onLoop"
+    set spell.onEndMethod = "inferno_onEnd"
 
-    call s__periodicSpell_newWithStruct(spell)
+    call periodicSpell.newWithStruct(spell)
 
     set spell = 0
 endfunction

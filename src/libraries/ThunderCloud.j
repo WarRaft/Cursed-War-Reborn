@@ -47,7 +47,7 @@ endfunction
 
 function ThunderCloud_makeThunder takes unit caster returns nothing
     local integer level = getThunderCloudBuffLevel(caster)
-    local integer user = sc__User_get(getOwnerId(getThunderCloudBuffOwner(caster)))
+    local User user = User.get(getOwnerId(getThunderCloudBuffOwner(caster)))
     local real damage = GetRandomInt(ThunderCloud_MIN_DAMAGE_PER_LEVEL * level, ThunderCloud_MAX_DAMAGE_PER_LEVEL * level)
     local real casterX = GetUnitX(caster)
     local real casterY = GetUnitY(caster)
@@ -55,7 +55,7 @@ function ThunderCloud_makeThunder takes unit caster returns nothing
     local boolexpr filter = null
     local unit dummy = null
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set damage = ThunderCloud_MAX_DAMAGE_PER_LEVEL * level
     endif
 

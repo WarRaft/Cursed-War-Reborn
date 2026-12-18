@@ -58,23 +58,23 @@ function hasHeroizm takes player target returns boolean
 endfunction
 
 function libReward_teamShareXp takes player owner, real xp, real x, real y returns nothing
-    local integer user = sc__User_get(GetPlayerId(owner))
+    local User user = User.get(GetPlayerId(owner))
     local real range = libReward_TEAM_XP_RANGE
     local real coef = libReward_TEAM_XP_COEF
     local integer i = 0
 
-    if s__User_hasTeamPlay(user) then
+    if user.hasTeamPlay() then
         set range = libReward_TEAMPLAY_RANGE
         set coef = libReward_TEAMPLAY_COEF
     endif
 
     loop
         exitwhen i > 5
-        set user = sc__User_get(i)
+        set user = User.get(i)
         if owner != Player(i) and isAlly(owner , Player(i)) then
-            if distanceBetweenPoints(x , y , GetUnitX(s__User_hero[user]) , GetUnitY(s__User_hero[user])) <= range then
-                call AddHeroXP(s__User_hero[user], R2I(xp * coef), true)
-                call createXpTextTag(s__User_playerObj[user] , R2I(xp * coef) , GetUnitX(s__User_hero[user]) , GetUnitY(s__User_hero[user]))
+            if distanceBetweenPoints(x , y , GetUnitX(user.hero) , GetUnitY(user.hero)) <= range then
+                call AddHeroXP(user.hero, R2I(xp * coef), true)
+                call createXpTextTag(user.playerObj , R2I(xp * coef) , GetUnitX(user.hero) , GetUnitY(user.hero))
             endif
         endif
         set i = i + 1
@@ -84,7 +84,7 @@ endfunction
 function libReward_onUnitDie takes nothing returns nothing
     local unit killer = GetKillingUnit()
     local unit target = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(killer))
+    local User user = User.get(getOwnerId(killer))
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
     local integer gold = 0
@@ -116,26 +116,26 @@ function libReward_onUnitDie takes nothing returns nothing
         set gold = R2I(gold * GOLD_AURA_GOLD_COEF)
     endif
 
-    set gold = gold + R2I(gold * ( GetPlayerTechCount(s__User_playerObj[user], libGrades_GOLD_DIGGER_ID, true) * libReward_GOLD_DIGGER_LEVEL_BUFF ))
+    set gold = gold + R2I(gold * ( GetPlayerTechCount(user.playerObj, libGrades_GOLD_DIGGER_ID, true) * libReward_GOLD_DIGGER_LEVEL_BUFF ))
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set gold = gold + R2I(gold * libReward_SOLO_HERO_GOLD_BUFF)
         set xp = xp + R2I(xp * libReward_SOLO_HERO_XP_BUFF)
     endif
 
-    if s__User_hasBookWorm(user) then
+    if user.hasBookWorm() then
         set xp = xp + R2I(xp * libReward_BOOKWORM_BUFF)
     endif
 
-    if hasHeroizm(s__User_playerObj[user]) then
+    if hasHeroizm(user.playerObj) then
         set xp = R2I(xp * libReward_HEROIZM_XP_BUFF)
     endif
 
-    call createGoldTextTag(s__User_playerObj[user] , gold , x , y)
-    call createXpTextTag(s__User_playerObj[user] , xp , x + 75 , y)
-    call AdjustPlayerStateBJ(gold, s__User_playerObj[user], PLAYER_STATE_RESOURCE_GOLD)
-    call AddHeroXP(s__User_hero[user], xp, true)
-    call libReward_teamShareXp(s__User_playerObj[user] , xp , x , y)
+    call createGoldTextTag(user.playerObj , gold , x , y)
+    call createXpTextTag(user.playerObj , xp , x + 75 , y)
+    call AdjustPlayerStateBJ(gold, user.playerObj, PLAYER_STATE_RESOURCE_GOLD)
+    call AddHeroXP(user.hero, xp, true)
+    call libReward_teamShareXp(user.playerObj , xp , x , y)
 
 endfunction
 

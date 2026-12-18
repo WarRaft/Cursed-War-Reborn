@@ -6,23 +6,23 @@ constant string alianceUltimate_EFFECT_PATH = "Alliance\\Effect\\Holy Light.mdx"
 constant string alianceUltimate_REVIVE_PATH = "Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl"
 
 function onUnitTimedBonusDamageEnd takes nothing returns nothing
-    local integer spell = s__periodicSpell_structFromTimer(bj_timer)
-    call AddUnitBonusDamage(s__Spell_target[s__periodicSpell_spellStruct[spell]] , R2I(- s__Spell_damage[s__periodicSpell_spellStruct[spell]]))
+    local periodicSpell spell = periodicSpell.structFromTimer(bj_timer)
+    call AddUnitBonusDamage(spell.spellStruct.target , R2I(- spell.spellStruct.damage))
 endfunction
 
 function unitAddTimedBonusDamage takes unit target, integer damage, real time returns nothing
-    local integer spellStruct = s__Spell_make()
+    local Spell spellStruct = Spell.make()
 
-    set s__Spell_target[spellStruct] = target
-    set s__Spell_time[spellStruct] = time
-    set s__Spell_periodic[spellStruct] = time
-    set s__Spell_isExpired[spellStruct] = true
-    set s__Spell_damage[spellStruct] = damage
-    set s__Spell_onEndMethod[spellStruct] = "onUnitTimedBonusDamageEnd"
+    set spellStruct.target = target
+    set spellStruct.time = time
+    set spellStruct.periodic = time
+    set spellStruct.isExpired = true
+    set spellStruct.damage = damage
+    set spellStruct.onEndMethod = "onUnitTimedBonusDamageEnd"
 
     call AddUnitBonusDamage(target , damage)
 
-    call s__periodicSpell_newWithStruct(spellStruct)
+    call periodicSpell.newWithStruct(spellStruct)
 endfunction
 
 function alianceUltimate_onResurrect takes nothing returns nothing
@@ -35,10 +35,10 @@ function alianceUltimate_onBuff takes nothing returns nothing
 endfunction
 
 function alianceUltimate_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
     local boolexpr filter
 
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
     call UnitRemoveAbility(GetTriggerUnit(), alianceUltimate_SPELL_ID)
 
     set lj_unit = GetTriggerUnit()

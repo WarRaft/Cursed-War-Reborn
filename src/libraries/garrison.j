@@ -13,7 +13,7 @@ function garrison_actions takes nothing returns nothing
     local real y = GetUnitY(caster)
     local real ddamage = GetEventDamage()
     local real damage = LoadReal(hash, GetHandleId(caster), garrison_GARRISON_KEY) + ddamage
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local integer i = 0
 
     if damage >= garrison_NEED_DAMAGE then
@@ -21,7 +21,7 @@ function garrison_actions takes nothing returns nothing
         loop
             exitwhen i >= garrison_FIRST_COUNT
 
-            call CreateUnit(s__User_playerObj[user], garrison_FIRST_UNIT_ID, x, y, 270)
+            call CreateUnit(user.playerObj, garrison_FIRST_UNIT_ID, x, y, 270)
 
             set i = i + 1
         endloop
@@ -31,7 +31,7 @@ function garrison_actions takes nothing returns nothing
         loop
             exitwhen i >= garrison_SECOND_COUNT
 
-            call CreateUnit(s__User_playerObj[user], garrison_SECOND_UNIT_ID, x, y, 270)
+            call CreateUnit(user.playerObj, garrison_SECOND_UNIT_ID, x, y, 270)
 
             set i = i + 1
         endloop

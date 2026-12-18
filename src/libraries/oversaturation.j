@@ -104,7 +104,6 @@ function oversaturation_stopActions takes nothing returns nothing
     local timer tEnd = CreateTimer()
     local real duration = oversaturation_DURATION_BASE
 
-
     call FlushChildHashtable(hash, GetHandleId(t))
     call PauseTimer(t)
     call DestroyTimer(t)

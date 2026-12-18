@@ -1,7 +1,7 @@
-function s__TimerUI_createFrame takes string id, integer parent, real time, integer pos returns integer
+function s__TimerUI_createFrame takes string id, integer parent, real time, Vector2 pos returns integer
     local integer obj = sc__TimerUI_make(id)
 
-    set s__TimerUI_text[obj] = s__Text_make("TimerText|" + id , parent , R2SW(time, 0, 2) , pos)
+    set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
     set s__TimerUI_time[obj] = time
     set s__TimerUI_timeout[obj] = s__Signal_make("TimerTimeout|" + id)
     call s__Signal_connect(s__TimerUI_timeout[obj], "s__TimerUI_onTimeout")
@@ -11,7 +11,7 @@ function s__TimerUI_createFrame takes string id, integer parent, real time, inte
 endfunction
 
 function s__TimerUI_hide takes integer this_ returns nothing
-    call s__Text_hide(s__TimerUI_text[this_])
+    call Text(s__TimerUI_text[this_]).hide()
 endfunction
 
 function s__TimerUI_make takes string id returns integer
@@ -25,7 +25,7 @@ endfunction
 
 function s__TimerUI_onPeriodic takes integer this_, real period returns nothing
     set s__TimerUI_time[this_] = s__TimerUI_time[this_] - period
-    call s__Text_setText(s__TimerUI_text[this_], R2SW(s__TimerUI_time[this_], 0, 2))
+    call Text(s__TimerUI_text[this_]).setText(R2SW(s__TimerUI_time[this_], 0, 2))
 
     if s__TimerUI_time[this_] <= 0 then
         set lj_int = this_
@@ -40,7 +40,7 @@ function s__TimerUI_onTimeout takes nothing returns nothing
 endfunction
 
 function s__TimerUI_show takes integer this_ returns nothing
-    call s__Text_show(s__TimerUI_text[this_])
+    call Text(s__TimerUI_text[this_]).show()
 endfunction
 
 function s__TimerUI_stop takes integer this_ returns nothing
@@ -73,7 +73,7 @@ function s__TimerUI__allocate takes nothing returns integer
 endfunction
 
 //Generated method caller for TimerUI.createFrame
-function sc__TimerUI_createFrame takes string id, integer parent, real time, integer pos returns integer
+function sc__TimerUI_createFrame takes string id, integer parent, real time, Vector2 pos returns integer
     set f__arg_string1 = id
     set f__arg_integer1 = parent
     set f__arg_real1 = time
@@ -118,7 +118,7 @@ function sa__TimerUI_onPeriodic takes nothing returns boolean
     local integer this_ = f__arg_this
     local real period = f__arg_real1
     set s__TimerUI_time[this_] = s__TimerUI_time[this_] - period
-    call s__Text_setText(s__TimerUI_text[this_], R2SW(s__TimerUI_time[this_], 0, 2))
+    call Text(s__TimerUI_text[this_]).setText(R2SW(s__TimerUI_time[this_], 0, 2))
     if s__TimerUI_time[this_] <= 0 then
         set lj_int = this_
         call s__Signal_emit(s__TimerUI_timeout[this_])
@@ -130,9 +130,9 @@ function sa__TimerUI_createFrame takes nothing returns boolean
     local string id = f__arg_string1
     local integer parent = f__arg_integer1
     local real time = f__arg_real1
-    local integer pos = f__arg_integer2
+    local Vector2 pos = f__arg_integer2
     local integer obj = sc__TimerUI_make(id)
-    set s__TimerUI_text[obj] = s__Text_make("TimerText|" + id , parent , R2SW(time, 0, 2) , pos)
+    set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
     set s__TimerUI_time[obj] = time
     set s__TimerUI_timeout[obj] = s__Signal_make("TimerTimeout|" + id)
     call s__Signal_connect(s__TimerUI_timeout[obj], "s__TimerUI_onTimeout")
@@ -150,13 +150,13 @@ endfunction
 
 function sa__TimerUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Text_show(s__TimerUI_text[this_])
+    call Text(s__TimerUI_text[this_]).show()
     return true
 endfunction
 
 function sa__TimerUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Text_hide(s__TimerUI_text[this_])
+    call Text(s__TimerUI_text[this_]).hide()
     return true
 endfunction
 

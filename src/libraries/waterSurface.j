@@ -49,7 +49,6 @@ function waterSurface_periodic takes nothing returns nothing
         call GroupRemoveUnit(g, dummy)
     endloop
 
-
     set lj_casterUnit = caster
     set lj_unit = caster
 

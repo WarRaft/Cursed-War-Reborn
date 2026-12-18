@@ -1,18 +1,18 @@
 trigger st__PickTimerUI_getByStrId
-function s__PickTimerUI_createFrame takes string id, real time, integer pos returns integer
+function s__PickTimerUI_createFrame takes string id, real time, Vector2 pos returns integer
     local integer obj = sc__PickTimerUI_make(id)
 
-    set s__PickTimerUI_bg[obj] = s__Background_make("BackgroundTimer|" + id , pos , s__Vector2_makeFromPoint(.12 , .035))
-    set s__PickTimerUI_title[obj] = s__Text_make("TimerTitle|" + id , s__Background_frame[s__PickTimerUI_bg[obj]] , "Осталось времени: " , s__Vector2_makeFromPoint(sc__Vector2_getX(pos) - .05 , sc__Vector2_getY(pos) + .005))
-    set s__PickTimerUI_timerui[obj] = sc__TimerUI_createFrame("TimerUI" + id , s__Background_frame[s__PickTimerUI_bg[obj]] , time , s__Vector2_makeFromPoint(sc__Vector2_getX(pos) + .03 , sc__Vector2_getY(pos) + .005))
+    set s__PickTimerUI_bg[obj] = Background.make("BackgroundTimer|" + id, pos, Vector2.makeFromPoint(.12, .035))
+    set s__PickTimerUI_title[obj] = Text.make("TimerTitle|" + id, Background(s__PickTimerUI_bg[obj]).frame, "Осталось времени: ", Vector2.makeFromPoint(pos.getX() - .05, pos.getY() + .005))
+    set s__PickTimerUI_timerui[obj] = sc__TimerUI_createFrame("TimerUI" + id , Background(s__PickTimerUI_bg[obj]).frame , time , Vector2.makeFromPoint(pos.getX() + .03, pos.getY() + .005))
     call sc__PickTimerUI_show(obj)
 
     return obj
 endfunction
 
 function s__PickTimerUI_hide takes integer this_ returns nothing
-    call s__Background_hide(s__PickTimerUI_bg[this_])
-    call s__Text_hide(s__PickTimerUI_title[this_])
+    call Background(s__PickTimerUI_bg[this_]).hide()
+    call Text(s__PickTimerUI_title[this_]).hide()
     call sc__TimerUI_hide(s__PickTimerUI_timerui[this_])
 endfunction
 
@@ -26,8 +26,8 @@ function s__PickTimerUI_make takes string id returns integer
 endfunction
 
 function s__PickTimerUI_show takes integer this_ returns nothing
-    call s__Background_show(s__PickTimerUI_bg[this_])
-    call s__Text_show(s__PickTimerUI_title[this_])
+    call Background(s__PickTimerUI_bg[this_]).show()
+    call Text(s__PickTimerUI_title[this_]).show()
     call sc__TimerUI_show(s__PickTimerUI_timerui[this_])
 endfunction
 
@@ -76,11 +76,11 @@ endfunction
 function sa__PickTimerUI_createFrame takes nothing returns boolean
     local string id = f__arg_string1
     local real time = f__arg_real1
-    local integer pos = f__arg_integer1
+    local Vector2 pos = f__arg_integer1
     local integer obj = sc__PickTimerUI_make(id)
-    set s__PickTimerUI_bg[obj] = s__Background_make("BackgroundTimer|" + id , pos , s__Vector2_makeFromPoint(.12 , .035))
-    set s__PickTimerUI_title[obj] = s__Text_make("TimerTitle|" + id , s__Background_frame[s__PickTimerUI_bg[obj]] , "Осталось времени: " , s__Vector2_makeFromPoint(sc__Vector2_getX(pos) - .05 , sc__Vector2_getY(pos) + .005))
-    set s__PickTimerUI_timerui[obj] = sc__TimerUI_createFrame("TimerUI" + id , s__Background_frame[s__PickTimerUI_bg[obj]] , time , s__Vector2_makeFromPoint(sc__Vector2_getX(pos) + .03 , sc__Vector2_getY(pos) + .005))
+    set s__PickTimerUI_bg[obj] = Background.make("BackgroundTimer|" + id, pos, Vector2.makeFromPoint(.12, .035))
+    set s__PickTimerUI_title[obj] = Text.make("TimerTitle|" + id, Background(s__PickTimerUI_bg[obj]).frame, "Осталось времени: ", Vector2.makeFromPoint(pos.getX() - .05, pos.getY() + .005))
+    set s__PickTimerUI_timerui[obj] = sc__TimerUI_createFrame("TimerUI" + id , Background(s__PickTimerUI_bg[obj]).frame , time , Vector2.makeFromPoint(pos.getX() + .03, pos.getY() + .005))
     call sc__PickTimerUI_show(obj)
     set f__result_integer = obj
     return true
@@ -88,16 +88,16 @@ endfunction
 
 function sa__PickTimerUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Background_show(s__PickTimerUI_bg[this_])
-    call s__Text_show(s__PickTimerUI_title[this_])
+    call Background(s__PickTimerUI_bg[this_]).show()
+    call Text(s__PickTimerUI_title[this_]).show()
     call sc__TimerUI_show(s__PickTimerUI_timerui[this_])
     return true
 endfunction
 
 function sa__PickTimerUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Background_hide(s__PickTimerUI_bg[this_])
-    call s__Text_hide(s__PickTimerUI_title[this_])
+    call Background(s__PickTimerUI_bg[this_]).hide()
+    call Text(s__PickTimerUI_title[this_]).hide()
     call sc__TimerUI_hide(s__PickTimerUI_timerui[this_])
     return true
 endfunction

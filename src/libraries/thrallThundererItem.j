@@ -11,29 +11,29 @@ function thrallThundererItem_actions takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local real mana = GetEventDamage() * thrallThundererItem_MANA_COEF
 
-    local integer spell = s__periodicSpell_fromUnit(caster , "thrallThunderer | Spell")
+    local Spell spell = periodicSpell.fromUnit(caster, "thrallThunderer | Spell")
 
     if GetUnitState(target, UNIT_STATE_MANA) < mana then
         set mana = GetUnitState(target, UNIT_STATE_MANA)
     endif
 
     if spell == 0 then
-        set spell = s__Spell_make()
-        set s__Spell_name[spell] = "ThrallThunderer"
-        set s__Spell_mana[spell] = mana
-        call s__Spell_toUnit(spell, caster , "thrallThunderer | Spell")
+        set spell = Spell.make()
+        set spell.name = "ThrallThunderer"
+        set spell.mana = mana
+        call spell.toUnit(caster, "thrallThunderer | Spell")
     else
-        set s__Spell_mana[spell] = s__Spell_mana[spell] + mana
+        set spell.mana = spell.mana + mana
     endif
 
     call addUnitMana(caster , mana)
     call addUnitMana(target , - mana)
 
-    if s__Spell_mana[spell] >= thrallThundererItem_NEED_MANA then
+    if spell.mana >= thrallThundererItem_NEED_MANA then
         call instantEffect(thrallThundererItem_LIGHTNING_PATH , GetUnitX(target) , GetUnitY(target) , 1.)
         call instantEffect(thrallThundererItem_STOMP_PATH , GetUnitX(target) , GetUnitY(target) , 1.)
         call dealSpellDamage(caster , target , GetUnitState(caster, UNIT_STATE_MANA) * thrallThundererItem_DAMAGE_COEF)
-        set s__Spell_mana[spell] = s__Spell_mana[spell] - thrallThundererItem_NEED_MANA
+        set spell.mana = spell.mana - thrallThundererItem_NEED_MANA
     endif
 
     call instantEffectTarget(thrallThundererItem_BURN_EFFECT_PATH , target , "origin" , 1.)

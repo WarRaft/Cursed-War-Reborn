@@ -31,5 +31,5 @@ function hasHolyArmorBuff takes unit target returns boolean
 endfunction
 
 function hasValorShieldUp takes unit target returns boolean
-    return s__Spell_isSavedWithUnit(target , VALOR_SHIELD_ID)
+    return Spell.isSavedWithUnit(target, VALOR_SHIELD_ID)
 endfunction

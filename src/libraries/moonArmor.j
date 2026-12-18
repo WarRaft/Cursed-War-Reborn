@@ -14,7 +14,6 @@ function moonArmor_actions takes nothing returns nothing
     local unit dummy
     local boolexpr filter
 
-
     loop
         exitwhen count >= max
         set lj_unit = caster

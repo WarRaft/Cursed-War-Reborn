@@ -1,229 +1,173 @@
-integer si__periodicSpell_F = 0
-integer si__periodicSpell_I = 0
-integer array si__periodicSpell_V
-integer array s__periodicSpell_spellStruct
-trigger st__periodicSpell_destroy
+struct periodicSpell
+    Spell spellStruct = 0
 
-//Generated method caller for periodicSpell.destroy
-function sc__periodicSpell_destroy takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__periodicSpell_destroy)
-endfunction
+    method structToTimer takes timer t returns nothing
+        call SaveInteger(hash, GetHandleId(t), StringHash("periodicSpell"), this)
+    endmethod
 
-//Generated allocator of periodicSpell
-function s__periodicSpell__allocate takes nothing returns integer
-    local integer this_ = si__periodicSpell_F
-    if this_ != 0 then
-        set si__periodicSpell_F = si__periodicSpell_V[this_]
-    else
-        set si__periodicSpell_I = si__periodicSpell_I + 1
-        set this_ = si__periodicSpell_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    static method structFromTimer takes timer t returns periodicSpell
+        return LoadInteger(hash, GetHandleId(t), StringHash("periodicSpell"))
+    endmethod
 
-    set s__periodicSpell_spellStruct[this_] = 0
-    set si__periodicSpell_V[this_] = -1
-    return this_
-endfunction
+    static method getCurrentStruct takes nothing returns periodicSpell
+        return periodicSpell.structFromTimer(bj_timer)
+    endmethod
 
-//Generated destructor of periodicSpell
-function s__periodicSpell_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__periodicSpell_V[this_] != -1 then
-        return
-    endif
-    set si__periodicSpell_V[this_] = si__periodicSpell_F
-    set si__periodicSpell_F = this_
-endfunction
+    method toUnit takes unit target, string id returns nothing
+        call SaveInteger(hash, GetHandleId(target), StringHash(id), this)
+    endmethod
 
-function s__periodicSpell_structToTimer takes integer this_, timer t returns nothing
-    call SaveInteger(hash, GetHandleId(t), StringHash("periodicSpell"), this_)
-endfunction
+    static method fromUnit takes unit target, string id returns Spell
+        return LoadInteger(hash, GetHandleId(target), StringHash(id))
+    endmethod
 
-function s__periodicSpell_structFromTimer takes timer t returns integer
-    return LoadInteger(hash, GetHandleId(t), StringHash("periodicSpell"))
-endfunction
-
-function s__periodicSpell_getCurrentStruct takes nothing returns integer
-    return s__periodicSpell_structFromTimer(bj_timer)
-endfunction
-
-function s__periodicSpell_toUnit takes integer this_, unit target, string id returns nothing
-    call SaveInteger(hash, GetHandleId(target), StringHash(id), this_)
-endfunction
-
-function s__periodicSpell_fromUnit takes unit target, string id returns integer
-    return LoadInteger(hash, GetHandleId(target), StringHash(id))
-endfunction
-
-function s__periodicSpell_clearUnit takes integer this_, unit target, string id returns nothing
-    if target == null and s__Spell_handleId[s__periodicSpell_spellStruct[this_]] > 0 then
-        call SaveInteger(hash, s__Spell_handleId[s__periodicSpell_spellStruct[this_]], StringHash(id), 0)
-    else
-        call SaveInteger(hash, GetHandleId(target), StringHash(id), 0)
-    endif
-endfunction
-
-function s__periodicSpell_saveToDispersibleList takes integer this_ returns nothing
-    local integer handleId = GetHandleId(s__Spell_target[s__periodicSpell_spellStruct[this_]])
-    local integer i = LoadInteger(hash, handleId, StringHash("Dispersible | Count")) + 1
-
-    set s__Spell_dispersibleId[s__periodicSpell_spellStruct[this_]] = i
-    call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), this_)
-    call SaveInteger(hash, handleId, StringHash("Dispersible | Count"), i)
-endfunction
-
-function s__periodicSpell_removeFromDispersibleList takes integer this_ returns nothing
-    local integer handleId = GetHandleId(s__Spell_target[s__periodicSpell_spellStruct[this_]])
-    local integer count = LoadInteger(hash, handleId, StringHash("Dispersible | Count"))
-    local integer i = s__Spell_dispersibleId[s__periodicSpell_spellStruct[this_]] + 1
-    local integer ps = 0
-
-    call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(s__Spell_dispersibleId[s__periodicSpell_spellStruct[this_]])), 0)
-
-    loop
-        exitwhen i > count
-        set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)))
-        if ps != 0 then
-            set s__Spell_dispersibleId[s__periodicSpell_spellStruct[ps]] = s__Spell_dispersibleId[s__periodicSpell_spellStruct[ps]] - 1
-        endif
-
-        call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), 0)
-        call SaveInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)), ps)
-        set i = i + 1
-    endloop
-
-    set i = s__Spell_dispersibleId[s__periodicSpell_spellStruct[this_]] + 1
-
-    loop
-        exitwhen i > count
-        set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)))
-        call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(s__Spell_dispersibleId[s__periodicSpell_spellStruct[ps]])), ps)
-        call SaveInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)), 0)
-        set i = i + 1
-    endloop
-endfunction
-
-function s__periodicSpell_dispelAll takes unit target returns nothing
-    local integer handleId = GetHandleId(target)
-    local integer i = LoadInteger(hash, handleId, StringHash("Dispersible | Count")) + 1
-    local integer ps = 0
-
-    loop
-        exitwhen i <= 0
-        set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)))
-        if ps != 0 then
-            call sc__periodicSpell_destroy(ps)
-        endif
-        call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), 0)
-        set i = i - 1
-    endloop
-endfunction
-
-function s__periodicSpell_onLoop takes nothing returns nothing
-    local integer spell = s__periodicSpell_structFromTimer(GetExpiredTimer())
-
-    if s__periodicSpell_spellStruct[spell] == 0 then
-        call error("Empty Spell struct at periodicSpell")
-        return
-    endif
-
-    if s__Spell_isExpired[s__periodicSpell_spellStruct[spell]] then
-        set s__Spell_time[s__periodicSpell_spellStruct[spell]] = s__Spell_time[s__periodicSpell_spellStruct[spell]] - s__Spell_periodic[s__periodicSpell_spellStruct[spell]]
-    endif
-
-    if s__Spell_time[s__periodicSpell_spellStruct[spell]] > 0. then
-        set lj_unit = s__Spell_caster[s__periodicSpell_spellStruct[spell]]
-        set bj_timer = s__Spell_t[s__periodicSpell_spellStruct[spell]]
-        call ExecuteFunc(s__Spell_onLoopMethod[s__periodicSpell_spellStruct[spell]])
-    else
-        if s__Spell_isOnce[s__periodicSpell_spellStruct[spell]] then
-            call sc__periodicSpell_destroy(spell)
+    method clearUnit takes unit target, string id returns nothing
+        if target == null and this.spellStruct.handleId > 0 then
+            call SaveInteger(hash, this.spellStruct.handleId, StringHash(id), 0)
         else
-            set bj_timer = s__Spell_t[s__periodicSpell_spellStruct[spell]]
-            call ExecuteFunc(s__Spell_onEndMethod[s__periodicSpell_spellStruct[spell]])
+            call SaveInteger(hash, GetHandleId(target), StringHash(id), 0)
         endif
-    endif
-endfunction
+    endmethod
 
-function s__periodicSpell_reload takes integer this_, real newTime, real newPeriodic, boolean isExpired returns nothing
-    if s__periodicSpell_spellStruct[this_] == 0 then
-        call error("Empty Spell struct at periodicSpell")
-        return
-    endif
+    method saveToDispersibleList takes nothing returns nothing
+        local integer handleId = GetHandleId(this.spellStruct.target)
+        local integer i = LoadInteger(hash, handleId, StringHash("Dispersible | Count")) + 1
 
-    call FlushChildHashtable(hash, GetHandleId(s__Spell_t[s__periodicSpell_spellStruct[this_]]))
-    call DestroyTimer(s__Spell_t[s__periodicSpell_spellStruct[this_]])
+        set this.spellStruct.dispersibleId = i
+        call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), this)
+        call SaveInteger(hash, handleId, StringHash("Dispersible | Count"), i)
+    endmethod
 
-    set s__Spell_time[s__periodicSpell_spellStruct[this_]] = newTime
-    set s__Spell_periodic[s__periodicSpell_spellStruct[this_]] = newPeriodic
-    set s__Spell_isExpired[s__periodicSpell_spellStruct[this_]] = isExpired
+    method removeFromDispersibleList takes nothing returns nothing
+        local integer handleId = GetHandleId(this.spellStruct.target)
+        local integer count = LoadInteger(hash, handleId, StringHash("Dispersible | Count"))
+        local integer i = this.spellStruct.dispersibleId + 1
+        local periodicSpell ps = 0
 
-    set s__Spell_t[s__periodicSpell_spellStruct[this_]] = CreateTimer()
-    call s__periodicSpell_structToTimer(this_, s__Spell_t[s__periodicSpell_spellStruct[this_]])
-    call TimerStart(s__Spell_t[s__periodicSpell_spellStruct[this_]], newPeriodic, true, function s__periodicSpell_onLoop)
-endfunction 
+        call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(this.spellStruct.dispersibleId)), 0)
 
-function s__periodicSpell_newWithStruct takes integer spell returns integer
-    local integer obj = s__periodicSpell__allocate()
+        loop
+            exitwhen i > count
+            set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)))
+            if ps != 0 then
+                set ps.spellStruct.dispersibleId = ps.spellStruct.dispersibleId - 1
+            endif
 
-    set PERIODIC_SPELLS_COUNT = PERIODIC_SPELLS_COUNT + 1
+            call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), 0)
+            call SaveInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)), ps)
+            set i = i + 1
+        endloop
 
-    set s__periodicSpell_spellStruct[obj] = spell
+        set i = this.spellStruct.dispersibleId + 1
 
-    set s__Spell_t[s__periodicSpell_spellStruct[obj]] = CreateTimer()
-    set bj_timer = s__Spell_t[s__periodicSpell_spellStruct[obj]]
-    call s__periodicSpell_structToTimer(obj, s__Spell_t[s__periodicSpell_spellStruct[obj]])
+        loop
+            exitwhen i > count
+            set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)))
+            call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(ps.spellStruct.dispersibleId)), ps)
+            call SaveInteger(hash, handleId, StringHash("Dispersible | Temp | Spell" + I2S(i)), 0)
+            set i = i + 1
+        endloop
+    endmethod
 
-    if s__Spell_isDispersible[spell] and s__Spell_target[spell] != null then
-        call s__periodicSpell_saveToDispersibleList(obj)
-    endif
+    static method dispelAll takes unit target returns nothing
+        local integer handleId = GetHandleId(target)
+        local integer i = LoadInteger(hash, handleId, StringHash("Dispersible | Count")) + 1
+        local periodicSpell ps = 0
 
-    call ExecuteFunc(s__Spell_onCastMethod[spell])
+        loop
+            exitwhen i <= 0
+            set ps = LoadInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)))
+            if ps != 0 then
+                call ps.destroy()
+            endif
+            call SaveInteger(hash, handleId, StringHash("Dispersible | Spell" + I2S(i)), 0)
+            set i = i - 1
+        endloop
+    endmethod
 
-    call TimerStart(s__Spell_t[s__periodicSpell_spellStruct[obj]], s__Spell_periodic[spell], true, function s__periodicSpell_onLoop)
-    return obj
-endfunction
+    static method onLoop takes nothing returns nothing
+        local periodicSpell spell = periodicSpell.structFromTimer(GetExpiredTimer())
 
-function s__periodicSpell_destroy takes integer this_ returns nothing
-    local integer timerHandle = GetHandleId(s__Spell_t[s__periodicSpell_spellStruct[this_]])
+        if spell.spellStruct == 0 then
+            call error("Empty Spell struct at periodicSpell")
+            return
+        endif
 
-    set PERIODIC_SPELLS_COUNT = PERIODIC_SPELLS_COUNT - 1
+        if spell.spellStruct.isExpired then
+            set spell.spellStruct.time = spell.spellStruct.time - spell.spellStruct.periodic
+        endif
 
-    if s__periodicSpell_spellStruct[this_] == 0 then
-        call error(s__Spell_name[s__periodicSpell_spellStruct[this_]] + " - Empty Spell struct at periodicSpell")
-    endif
+        if spell.spellStruct.time > 0. then
+            set lj_unit = spell.spellStruct.caster
+            set bj_timer = spell.spellStruct.t
+            call ExecuteFunc(spell.spellStruct.onLoopMethod)
+        else
+            if spell.spellStruct.isOnce then
+                call spell.destroy()
+            else
+                set bj_timer = spell.spellStruct.t
+                call ExecuteFunc(spell.spellStruct.onEndMethod)
+            endif
+        endif
+    endmethod
 
-    set bj_timer = s__Spell_t[s__periodicSpell_spellStruct[this_]]
-    if s__Spell_isDispersible[s__periodicSpell_spellStruct[this_]] then
-        call s__periodicSpell_removeFromDispersibleList(this_)
-    endif
-    call sc__Spell_destroy(s__periodicSpell_spellStruct[this_])
-    call SaveInteger(hash, timerHandle, StringHash("periodicSpell"), 0)
+    method reload takes real newTime, real newPeriodic, boolean isExpired returns nothing
+        if this.spellStruct == 0 then
+            call error("Empty Spell struct at periodicSpell")
+            return
+        endif
 
-    set s__periodicSpell_spellStruct[this_] = 0
+        call FlushChildHashtable(hash, GetHandleId(this.spellStruct.t))
+        call DestroyTimer(this.spellStruct.t)
 
-    call s__periodicSpell_deallocate(this_)
-endfunction
+        set this.spellStruct.time = newTime
+        set this.spellStruct.periodic = newPeriodic
+        set this.spellStruct.isExpired = isExpired
 
-//Functions for BigArrays:
-function sa__periodicSpell_destroy takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer timerHandle = GetHandleId(s__Spell_t[s__periodicSpell_spellStruct[this_]])
-    set PERIODIC_SPELLS_COUNT = PERIODIC_SPELLS_COUNT - 1
-    if s__periodicSpell_spellStruct[this_] == 0 then
-        call error(s__Spell_name[s__periodicSpell_spellStruct[this_]] + " - Empty Spell struct at periodicSpell")
-    endif
-    set bj_timer = s__Spell_t[s__periodicSpell_spellStruct[this_]]
-    if s__Spell_isDispersible[s__periodicSpell_spellStruct[this_]] then
-        call s__periodicSpell_removeFromDispersibleList(this_)
-    endif
-    call sc__Spell_destroy(s__periodicSpell_spellStruct[this_])
-    call SaveInteger(hash, timerHandle, StringHash("periodicSpell"), 0)
-    set s__periodicSpell_spellStruct[this_] = 0
-    call s__periodicSpell_deallocate(this_)
-    return true
-endfunction
+        set this.spellStruct.t = CreateTimer()
+        call this.structToTimer(this.spellStruct.t)
+        call TimerStart(this.spellStruct.t, newPeriodic, true, function periodicSpell.onLoop)
+    endmethod
+
+    static method newWithStruct takes Spell spell returns periodicSpell
+        local periodicSpell obj = periodicSpell.allocate()
+
+        set PERIODIC_SPELLS_COUNT = PERIODIC_SPELLS_COUNT + 1
+
+        set obj.spellStruct = spell
+
+        set obj.spellStruct.t = CreateTimer()
+        set bj_timer = obj.spellStruct.t
+        call obj.structToTimer(obj.spellStruct.t)
+
+        if spell.isDispersible and spell.target != null then
+            call obj.saveToDispersibleList()
+        endif
+
+        call ExecuteFunc(spell.onCastMethod)
+
+        call TimerStart(obj.spellStruct.t, spell.periodic, true, function periodicSpell.onLoop)
+        return obj
+    endmethod
+
+    method destroy takes nothing returns nothing
+        local integer timerHandle = GetHandleId(this.spellStruct.t)
+
+        set PERIODIC_SPELLS_COUNT = PERIODIC_SPELLS_COUNT - 1
+
+        if this.spellStruct == 0 then
+            call error(this.spellStruct.name + " - Empty Spell struct at periodicSpell")
+        endif
+
+        set bj_timer = this.spellStruct.t
+        if this.spellStruct.isDispersible then
+            call this.removeFromDispersibleList()
+        endif
+        call this.spellStruct.destroy()
+        call SaveInteger(hash, timerHandle, StringHash("periodicSpell"), 0)
+
+        set this.spellStruct = 0
+
+        call this.deallocate()
+    endmethod
+endstruct

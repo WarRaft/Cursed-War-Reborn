@@ -64,7 +64,7 @@ function sc__Talent_onPick takes integer this_, integer user returns nothing
 endfunction
 
 //Generated method caller for Talent.pick
-function sc__Talent_pick takes integer this_, integer user returns nothing
+function sc__Talent_pick takes integer this_, User user returns nothing
     set f__arg_this = this_
     set f__arg_integer1 = user
     call TriggerEvaluate(st__Talent_pick[si__Talent_type[this_]])

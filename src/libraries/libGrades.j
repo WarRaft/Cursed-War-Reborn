@@ -22,15 +22,15 @@ constant integer libGrades_TOWER_THIRD_ABILITY_ID = 'R00R'
 constant integer libGrades_TOWER_FOURTH_ABILITY_ID = 'R00E'
 
 function libGrades_onFinish takes nothing returns nothing
-    local integer user = sc__User_get(GetPlayerId(GetTriggerPlayer()))
+    local User user = User.get(GetPlayerId(GetTriggerPlayer()))
     local integer tech = GetResearched()
 
     if tech == libGrades_ARMY_ROTATION_ID then
-        call sc__User_decreaseSpawnTime(user, libGrades_ARMY_ROTATION_PERIODIC_BUFF)
-        if sc__User_hasHolodomor(user) then
-            set s__User_maxUnits[user] = s__User_maxUnits[user] + 2
+        call user.decreaseSpawnTime(libGrades_ARMY_ROTATION_PERIODIC_BUFF)
+        if user.hasHolodomor() then
+            set user.maxUnits = user.maxUnits + 2
         else
-            set s__User_maxUnits[user] = s__User_maxUnits[user] + 6
+            set user.maxUnits = user.maxUnits + 6
         endif
     endif
 
@@ -43,8 +43,8 @@ function libGrades_onFinish takes nothing returns nothing
     if tech == libGrades_HEROIZM_ID then
         //call SetHeroLevel(hero[userId], GetHeroLevel(hero[userId]) + 2, true)
         //set HEROIZM_BLOCK_RES_TIME_LEVEL[userId] = GetHeroLevel(hero[userId])
-        call SetHeroLevel(s__User_hero[user], GetHeroLevel(s__User_hero[user]) + 2, true)
-        set s__User_heroLevelAtHeroizmStart[user] = GetHeroLevel(s__User_hero[user])
+        call SetHeroLevel(user.hero, GetHeroLevel(user.hero) + 2, true)
+        set user.heroLevelAtHeroizmStart = GetHeroLevel(user.hero)
     endif
 
 endfunction

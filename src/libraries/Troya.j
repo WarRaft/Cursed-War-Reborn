@@ -3,18 +3,18 @@ constant integer Troya_UNIT_COUNT = 3
 
 function Troya_deathActions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
-    local integer target = s__User_currentUnit[user]
-    local integer raceObj = s__Race_get(s__User_raceId[user])
+    local User user = User.get(getOwnerId(caster))
+    local integer target = user.currentUnit
+    local Race raceObj = Race.get(user.raceId)
     local integer count = 0
 
-    if isUnitElite(s__User_currentUnit[user]) or not s__User_canBuildUnits(user) then
-        set target = s__Race_unitId[raceObj]
+    if isUnitElite(user.currentUnit) or not user.canBuildUnits() then
+        set target = raceObj.unitId
     endif
 
     loop
         exitwhen count >= Troya_UNIT_COUNT
-        call CreateUnit(s__User_playerObj[user], target, GetUnitX(caster), GetUnitY(caster), GetUnitFacing(caster))
+        call CreateUnit(user.playerObj, target, GetUnitX(caster), GetUnitY(caster), GetUnitFacing(caster))
         set count = count + 1
     endloop
 

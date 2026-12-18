@@ -14,7 +14,7 @@ function magictouch_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local unit target = GetSpellTargetUnit()
     local integer level = GetUnitAbilityLevel(caster, magictouch_SPELL_ID)
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local boolexpr filter
     local unit dummy
     local real current = 1
@@ -24,19 +24,17 @@ function magictouch_actions takes nothing returns nothing
     local real damage = magictouch_DAMAGE_PER_LEVEL * level + magictouch_DAMAGE_BASE
     local real adddamage
 
-
     call instantEffectTarget(magictouch_EFFECT_PATH , target , "origin" , 1.)
 
-
     call dealSpellDamage(caster , target , damage)
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         call addUnitHealth(caster , damage * magictouch_SOLOHERO_PERCENT)
     endif
     if GetUnitState(target, UNIT_STATE_MANA) < mana then
         set adddamage = ( mana - GetUnitState(target, UNIT_STATE_MANA) ) / 2
         call addUnitMana(target , GetUnitState(target, UNIT_STATE_MANA) * - 1)
         call dealSpellDamage(caster , target , adddamage)
-        if s__User_hasSoloHero(user) then
+        if user.hasSoloHero() then
             call addUnitHealth(caster , adddamage * magictouch_SOLOHERO_PERCENT)
         endif
     else
@@ -52,14 +50,14 @@ function magictouch_actions takes nothing returns nothing
         exitwhen dummy == null or current >= max
         if target != dummy then
             call dealSpellDamage(caster , dummy , damage)
-            if s__User_hasSoloHero(user) then
+            if user.hasSoloHero() then
                 call addUnitHealth(caster , damage * magictouch_SOLOHERO_PERCENT)
             endif
             if GetUnitState(dummy, UNIT_STATE_MANA) < mana then
                 set adddamage = ( mana - GetUnitState(dummy, UNIT_STATE_MANA) ) / 2
                 call addUnitMana(dummy , GetUnitState(dummy, UNIT_STATE_MANA) * - 1)
                 call dealSpellDamage(caster , dummy , adddamage)
-                if s__User_hasSoloHero(user) then
+                if user.hasSoloHero() then
                     call addUnitHealth(caster , adddamage * magictouch_SOLOHERO_PERCENT)
                 endif
             else

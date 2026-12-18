@@ -17,7 +17,7 @@ function libSetup_actions takes nothing returns nothing
         if GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_EMPTY then
             call CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'n00Q', GetPlayerStartLocationX(Player(i)), GetPlayerStartLocationY(Player(i)), 270.)
         endif
-        call s__User_make(i)
+        call User.make(i)
 
         if GetPlayerName(Player(i)) == "Tarkow" then
             call CustomDefeatBJ(Player(i), "Вы изгнаны из игры!")

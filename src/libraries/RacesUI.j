@@ -6,10 +6,10 @@ trigger st__RacesUI_getByStrId
 function s__RacesUI_hide takes integer this_ returns nothing
     local integer i = 0
 
-    call s__Background_hide(s__RacesUI_bg[this_])
-    call s__Title_hide(s__RacesUI_title[this_])
-    call s__Title_hide(s__RacesUI_name[this_])
-    call s__Text_hide(s__RacesUI_description[this_])
+    call Background(s__RacesUI_bg[this_]).hide()
+    call Title(s__RacesUI_title[this_]).hide()
+    call Title(s__RacesUI_name[this_]).hide()
+    call Text(s__RacesUI_description[this_]).hide()
 
     loop
         exitwhen i > PICK_FRAMES_COUNT
@@ -19,16 +19,16 @@ function s__RacesUI_hide takes integer this_ returns nothing
 endfunction
 
 function s__RacesUI_onUIInit takes integer this_ returns nothing
-    set s__RacesUI_bg[this_] = s__Background_make("RacesBg" , s__Vector2_makeFromPoint(.4 , .365) , s__Vector2_makeFromPoint(.4 , .3))
-    set s__RacesUI_title[this_] = s__Title_make("RacesTitle" , s__Background_frame[s__RacesUI_bg[this_]] , "ВЫБОР РАСЫ" , s__Vector2_makeFromPoint(.32 , .5))
-    set s__RacesUI_name[this_] = s__Title_make("RaceName" , s__Background_frame[s__RacesUI_bg[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .3))
-    set s__RacesUI_description[this_] = s__Text_make("RaceDescription" , s__Background_frame[s__RacesUI_bg[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .28))
-    call SetCLayoutFrameWidth(s__Text_frame[s__RacesUI_description[this_]] , .35)
+    set s__RacesUI_bg[this_] = Background.make("RacesBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.4, .3))
+    set s__RacesUI_title[this_] = Title.make("RacesTitle", Background(s__RacesUI_bg[this_]).frame, "ВЫБОР РАСЫ", Vector2.makeFromPoint(.32, .5))
+    set s__RacesUI_name[this_] = Title.make("RaceName", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .3))
+    set s__RacesUI_description[this_] = Text.make("RaceDescription", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .28))
+    call SetCLayoutFrameWidth(Text(s__RacesUI_description[this_]).frame , .35)
 
     set lj_int = this_
     call ExecuteFunc("s__RacesUI_makeButtons")
 
-    set lj_selector = s__Selector_make("raceSelector" , s__Vector2_makeFromPoint(.0 , .0) , s__Vector2_makeFromPoint(.05 , .05))
+    set lj_selector = Selector.make("raceSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
 
     call sc__RacesUI_hide(this_)
 endfunction
@@ -36,8 +36,8 @@ endfunction
 function s__RacesUI_show takes integer this_ returns nothing
     local integer i = 0
 
-    call s__Background_show(s__RacesUI_bg[this_])
-    call s__Title_show(s__RacesUI_title[this_])
+    call Background(s__RacesUI_bg[this_]).show()
+    call Title(s__RacesUI_title[this_]).show()
 
     loop
         exitwhen i > PICK_FRAMES_COUNT
@@ -47,11 +47,11 @@ function s__RacesUI_show takes integer this_ returns nothing
 endfunction
 
 function s__RacesUI_updateInfo takes integer this_, integer raceId returns nothing
-    call s__Title_setText(s__RacesUI_name[this_], s__RaceTitle[raceId])
-    call s__Text_setText(s__RacesUI_description[this_], s__RaceDesc[raceId])
+    call Title(s__RacesUI_name[this_]).setText(s__RaceTitle[raceId])
+    call Text(s__RacesUI_description[this_]).setText(s__RaceDesc[raceId])
 
-    call s__Title_show(s__RacesUI_name[this_])
-    call s__Text_show(s__RacesUI_description[this_])
+    call Title(s__RacesUI_name[this_]).show()
+    call Text(s__RacesUI_description[this_]).show()
 endfunction
 
 //Generated method caller for RacesUI.hide
@@ -133,14 +133,14 @@ endfunction
 
 function sa__RacesUI_onUIInit takes nothing returns boolean
     local integer this_ = f__arg_this
-    set s__RacesUI_bg[this_] = s__Background_make("RacesBg" , s__Vector2_makeFromPoint(.4 , .365) , s__Vector2_makeFromPoint(.4 , .3))
-    set s__RacesUI_title[this_] = s__Title_make("RacesTitle" , s__Background_frame[s__RacesUI_bg[this_]] , "ВЫБОР РАСЫ" , s__Vector2_makeFromPoint(.32 , .5))
-    set s__RacesUI_name[this_] = s__Title_make("RaceName" , s__Background_frame[s__RacesUI_bg[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .3))
-    set s__RacesUI_description[this_] = s__Text_make("RaceDescription" , s__Background_frame[s__RacesUI_bg[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .28))
-    call SetCLayoutFrameWidth(s__Text_frame[s__RacesUI_description[this_]] , .35)
+    set s__RacesUI_bg[this_] = Background.make("RacesBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.4, .3))
+    set s__RacesUI_title[this_] = Title.make("RacesTitle", Background(s__RacesUI_bg[this_]).frame, "ВЫБОР РАСЫ", Vector2.makeFromPoint(.32, .5))
+    set s__RacesUI_name[this_] = Title.make("RaceName", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .3))
+    set s__RacesUI_description[this_] = Text.make("RaceDescription", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .28))
+    call SetCLayoutFrameWidth(Text(s__RacesUI_description[this_]).frame , .35)
     set lj_int = this_
     call ExecuteFunc("s__RacesUI_makeButtons")
-    set lj_selector = s__Selector_make("raceSelector" , s__Vector2_makeFromPoint(.0 , .0) , s__Vector2_makeFromPoint(.05 , .05))
+    set lj_selector = Selector.make("raceSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
     call sc__RacesUI_hide(this_)
     return true
 endfunction
@@ -148,10 +148,10 @@ endfunction
 function sa__RacesUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer i = 0
-    call s__Background_hide(s__RacesUI_bg[this_])
-    call s__Title_hide(s__RacesUI_title[this_])
-    call s__Title_hide(s__RacesUI_name[this_])
-    call s__Text_hide(s__RacesUI_description[this_])
+    call Background(s__RacesUI_bg[this_]).hide()
+    call Title(s__RacesUI_title[this_]).hide()
+    call Title(s__RacesUI_name[this_]).hide()
+    call Text(s__RacesUI_description[this_]).hide()
     loop
         exitwhen i > PICK_FRAMES_COUNT
         call sc__RaceButtonUI_hide(s___RacesUI_btns[s__RacesUI_btns[this_] + i])
@@ -163,8 +163,8 @@ endfunction
 function sa__RacesUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer i = 0
-    call s__Background_show(s__RacesUI_bg[this_])
-    call s__Title_show(s__RacesUI_title[this_])
+    call Background(s__RacesUI_bg[this_]).show()
+    call Title(s__RacesUI_title[this_]).show()
     loop
         exitwhen i > PICK_FRAMES_COUNT
         call sc__RaceButtonUI_show(s___RacesUI_btns[s__RacesUI_btns[this_] + i])

@@ -36,7 +36,7 @@ endfunction
 
 function libIncome_income takes nothing returns nothing
     local group g = CreateGroup()
-    local integer user = 0
+    local User user = 0
     local integer index = 0
     local integer i = 0
     local integer gold
@@ -57,13 +57,13 @@ function libIncome_income takes nothing returns nothing
             exitwhen dummy == null
             set gold = s__libIncome___goldCount[index]
             if UnitAlive(dummy) then
-                set user = sc__User_get(getOwnerId(dummy))
+                set user = User.get(getOwnerId(dummy))
                 set incomeUser = user
                 set currentIncome = gold
                 set incomeForTeam = s__libIncome___isForTeam[index]
                 set incomeBuilding = dummy
 
-                if sc__User_isUnitPlayerBase(user, dummy) and sc__User_hasDoubleIncomeFromTownHall(user) then
+                if user.isUnitPlayerBase(dummy) and user.hasDoubleIncomeFromTownHall() then
                     set currentIncome = currentIncome + 1
                 endif
 
@@ -82,15 +82,15 @@ function libIncome_income takes nothing returns nothing
                     loop
                         exitwhen i > 5
                         set p = Player(i)
-                        if isAlly(s__User_playerObj[user] , p) then
+                        if isAlly(user.playerObj , p) then
                             call createGoldTextTag(p , currentIncome , GetUnitX(dummy) , GetUnitY(dummy))
                             call playerAddGold(p , currentIncome)
                         endif
                         set i = i + 1
                     endloop
                 else
-                    call createGoldTextTag(s__User_playerObj[user] , currentIncome , GetUnitX(dummy) , GetUnitY(dummy))
-                    call playerAddGold(s__User_playerObj[user] , currentIncome)
+                    call createGoldTextTag(user.playerObj , currentIncome , GetUnitX(dummy) , GetUnitY(dummy))
+                    call playerAddGold(user.playerObj , currentIncome)
                 endif
             endif
 

@@ -50,7 +50,6 @@ function hellFire_actions takes nothing returns nothing
 
             call dealSpellDamage(caster , dummy , hellFire_DAMAGE_EXPLOSION)
 
-
             exitwhen dummy == null
             call GroupRemoveUnit(g, dummy)
 
@@ -66,8 +65,6 @@ function hellFire_actions takes nothing returns nothing
             call SaveTimerHandle(hash, GetHandleId(target), hellFire_HELL_TIMER, t)
             call SaveUnitHandle(hash, GetHandleId(t), StringHash("caster"), caster)
             call SaveUnitHandle(hash, GetHandleId(t), StringHash("target"), target)
-
-
 
             call TimerStart(t, hellFire_PERIODIC, true, function hellFire_periodic)
         endif

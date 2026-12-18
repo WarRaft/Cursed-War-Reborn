@@ -10,8 +10,8 @@ endfunction
 
 //===========================================================================
 function morph_conditions takes nothing returns boolean
-    local integer user = sc__User_get(getOwnerId(GetKillingUnit()))
-    return GetUnitTypeId(GetKillingUnit()) == morph_DEMON_ID and not isUnitAlly(GetTriggerUnit() , GetKillingUnit()) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE) and s__User_hasSoloHero(user)
+    local User user = User.get(getOwnerId(GetKillingUnit()))
+    return GetUnitTypeId(GetKillingUnit()) == morph_DEMON_ID and not isUnitAlly(GetTriggerUnit() , GetKillingUnit()) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE) and user.hasSoloHero()
 endfunction
 
 function morph_init takes nothing returns nothing

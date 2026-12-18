@@ -50,8 +50,8 @@ function s__circleEffect_onLoop takes nothing returns nothing
     loop
         exitwhen i >= s__circleEffect_count[eff]
         set angle = GetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[eff] + i])
-        set eX = polarX(sc__Vector2_getX(s__circleEffect_vector[eff]) , s__circleEffect_range[eff] , angle)
-        set eY = polarY(sc__Vector2_getY(s__circleEffect_vector[eff]) , s__circleEffect_range[eff] , angle)
+        set eX = polarX(Vector2(s__circleEffect_vector[eff]).getX() , s__circleEffect_range[eff] , angle)
+        set eY = polarY(Vector2(s__circleEffect_vector[eff]).getY() , s__circleEffect_range[eff] , angle)
 
         call SetEffectX(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , eX)
         call SetEffectY(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , eY)
@@ -64,7 +64,7 @@ function s__circleEffect_toTimer takes integer this_ returns nothing
     call SaveInteger(hash, GetHandleId(s__circleEffect_t[this_]), StringHash("circleEffect|Struct"), this_)
 endfunction
 
-function s__circleEffect_make takes string path, integer count, integer vector, real range, boolean isSpinning returns integer
+function s__circleEffect_make takes string path, integer count, Vector2 vector, real range, boolean isSpinning returns integer
     local integer eff = s__circleEffect__allocate()
     local real angle = 0
     local integer i = 0
@@ -81,8 +81,8 @@ function s__circleEffect_make takes string path, integer count, integer vector, 
 
     loop
         exitwhen i >= s__circleEffect_count[eff]
-        set eX = polarX(sc__Vector2_getX(vector) , range , angle * i)
-        set eY = polarY(sc__Vector2_getY(vector) , range , angle * i)
+        set eX = polarX(vector.getX() , range , angle * i)
+        set eY = polarY(vector.getY() , range , angle * i)
         set s___circleEffect_effects[s__circleEffect_effects[eff] + i] = AddSpecialEffect(path, eX, eY)
         call SetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , angle * i)
         set i = i + 1
@@ -99,7 +99,7 @@ function s__circleEffect_make takes string path, integer count, integer vector, 
 endfunction
 
 // Метод для перемещения всех эффектов
-function s__circleEffect_setPosition takes integer this_, integer vector returns nothing
+function s__circleEffect_setPosition takes integer this_, Vector2 vector returns nothing
     local real angle = 0
     local integer i = 0
     local real eX = 0
@@ -109,8 +109,8 @@ function s__circleEffect_setPosition takes integer this_, integer vector returns
 
     loop
         exitwhen i >= s__circleEffect_count[this_]
-        set eX = polarX(sc__Vector2_getX(vector) , s__circleEffect_range[this_] , angle * i)
-        set eY = polarY(sc__Vector2_getY(vector) , s__circleEffect_range[this_] , angle * i)
+        set eX = polarX(vector.getX() , s__circleEffect_range[this_] , angle * i)
+        set eY = polarY(vector.getY() , s__circleEffect_range[this_] , angle * i)
         call SetEffectX(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , eX)
         call SetEffectY(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , eY)
         call SetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , angle * i)

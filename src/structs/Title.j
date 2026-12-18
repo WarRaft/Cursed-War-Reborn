@@ -1,82 +1,53 @@
-integer si__Title_F = 0
-integer si__Title_I = 0
-integer array si__Title_V
-string array s__Title_id
-integer array s__Title_index
-integer array s__Title_frame
-string array s__Title_text
-integer array s__Title_pos
+struct Title
+    string id
+    integer index
+    integer frame
+    string text
+    Vector2 pos
 
-//Generated allocator of Title
-function s__Title__allocate takes nothing returns integer
-    local integer this_ = si__Title_F
-    if this_ != 0 then
-        set si__Title_F = si__Title_V[this_]
-    else
-        set si__Title_I = si__Title_I + 1
-        set this_ = si__Title_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    method setText takes string text returns nothing
+        set this.text = text
+        call SetFrameText(this.frame , text)
+    endmethod
 
-    set si__Title_V[this_] = -1
-    return this_
-endfunction
+    method hide takes nothing returns nothing
+        call HideCLayer(this.frame)
+    endmethod
 
-//Generated destructor of Title
-function s__Title_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__Title_V[this_] != -1 then
-        return
-    endif
-    set si__Title_V[this_] = si__Title_F
-    set si__Title_F = this_
-endfunction
+    method show takes nothing returns nothing
+        call ShowCLayer(this.frame)
+    endmethod
 
-function s__Title_setText takes integer this_, string text returns nothing
-    set s__Title_text[this_] = text
-    call SetFrameText(s__Title_frame[this_] , text)
-endfunction
+    static method get takes string id returns integer
+        return LoadInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID))
+    endmethod
 
-function s__Title_hide takes integer this_ returns nothing
-    call HideCLayer(s__Title_frame[this_])
-endfunction        
+    static method setObj takes string id, Title obj returns nothing
+        call SaveInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID), obj)
+    endmethod
 
-function s__Title_show takes integer this_ returns nothing
-    call ShowCLayer(s__Title_frame[this_])
-endfunction     
+    static method incIndex takes nothing returns nothing
+        set libFrameTitle_CUR_INDEX = libFrameTitle_CUR_INDEX + 1
+        if libFrameTitle_CUR_INDEX > libFrameTitle_START + libFrameTitle_SIZE then
+            set libFrameTitle_CUR_INDEX = libFrameTitle_START
+        endif
+    endmethod
 
-function s__Title_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID))
-endfunction
+    static method make takes string id, integer parent, string text, Vector2 pos returns Title
+        local Title obj = Title.allocate()
 
-function s__Title_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID), obj)
-endfunction
+        set obj.id = id
+        set obj.index = libFrameTitle_START + libFrameTitle_CUR_INDEX
+        set obj.frame = CreateCFrameByTagNameEx(libFrameTitle_FRAME_TYPE , parent , 0 , 0 , obj.index)
+        set obj.pos = pos
 
-function s__Title_incIndex takes nothing returns nothing
-    set libFrameTitle_CUR_INDEX = libFrameTitle_CUR_INDEX + 1
-    if libFrameTitle_CUR_INDEX > libFrameTitle_START + libFrameTitle_SIZE then
-        set libFrameTitle_CUR_INDEX = libFrameTitle_START
-    endif
-endfunction
+        call SetFrameAbsolutePoint(obj.frame , 0 , pos.getX() , pos.getY())
+        call SetFrameText(obj.frame , text)
+        call HideCLayer(obj.frame)
 
-function s__Title_make takes string id, integer parent, string text, integer pos returns integer
-    local integer obj = s__Title__allocate()
+        call Title.incIndex()
+        call Title.setObj(id, obj)
 
-    set s__Title_id[obj] = id
-    set s__Title_index[obj] = libFrameTitle_START + libFrameTitle_CUR_INDEX
-    set s__Title_frame[obj] = CreateCFrameByTagNameEx(libFrameTitle_FRAME_TYPE , parent , 0 , 0 , s__Title_index[obj])
-    set s__Title_pos[obj] = pos
-
-    call SetFrameAbsolutePoint(s__Title_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))
-    call SetFrameText(s__Title_frame[obj] , text)
-    call HideCLayer(s__Title_frame[obj])
-
-    call s__Title_incIndex()
-    call s__Title_setObj(id , obj)
-
-    return obj
-endfunction 
+        return obj
+    endmethod
+endstruct

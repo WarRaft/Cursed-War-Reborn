@@ -5,13 +5,13 @@ constant real DemonSummon_RANGE = 140.
 constant string DemonSummon_EFFECT_PATH = "Abilities\\Spells\\Other\\Doom\\DoomTarget.mdl"
 
 function DemonSummon_onEnd takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
-    call SetUnitOwner(s__Spell_target[s__periodicSpell_spellStruct[ps]], s__Spell_owner[s__periodicSpell_spellStruct[ps]], true)
-    call SetUnitState(s__Spell_target[s__periodicSpell_spellStruct[ps]], UNIT_STATE_MANA, s__Spell_mana[s__periodicSpell_spellStruct[ps]])
-    call s__periodicSpell_clearUnit(ps, s__Spell_target[s__periodicSpell_spellStruct[ps]] , "DemonSummon | Spell")
+    call SetUnitOwner(ps.spellStruct.target, ps.spellStruct.owner, true)
+    call SetUnitState(ps.spellStruct.target, UNIT_STATE_MANA, ps.spellStruct.mana)
+    call ps.clearUnit(ps.spellStruct.target, "DemonSummon | Spell")
 
-    call ReplaceUnitBJ(s__Spell_target[s__periodicSpell_spellStruct[ps]], s__Spell_unitId[s__periodicSpell_spellStruct[ps]], bj_UNIT_STATE_METHOD_RELATIVE)
+    call ReplaceUnitBJ(ps.spellStruct.target, ps.spellStruct.unitId, bj_UNIT_STATE_METHOD_RELATIVE)
     if UnitAlive(bj_lastReplacedUnit) then
         call instantEffectTarget(DemonSummon_EFFECT_PATH , bj_lastReplacedUnit , "origin" , 1.)
     endif
@@ -20,14 +20,14 @@ function DemonSummon_onEnd takes nothing returns nothing
 endfunction
 
 function DemonSummon_spellFilter takes nothing returns boolean
-    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit()) and not isUnitInvul(GetFilterUnit()) and s__periodicSpell_fromUnit(GetFilterUnit() , "DemonSummon | Spell") == 0 and not isUnitElite(GetUnitTypeId(GetFilterUnit())) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_MECHANICAL)
+    return not IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) and UnitAlive(GetFilterUnit()) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and not isUnitAlly(lj_unit , GetFilterUnit()) and not isUnitInvul(GetFilterUnit()) and periodicSpell.fromUnit(GetFilterUnit(), "DemonSummon | Spell") == 0 and not isUnitElite(GetUnitTypeId(GetFilterUnit())) and not IsUnitType(GetFilterUnit(), UNIT_TYPE_MECHANICAL)
 endfunction
 
 function DemonSummon_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local group g = CreateGroup()
-    local integer ps = 0
-    local integer spell = 0
+    local periodicSpell ps = 0
+    local Spell spell = 0
     local boolexpr filter
     local unit dummy
 
@@ -40,29 +40,29 @@ function DemonSummon_actions takes nothing returns nothing
         exitwhen dummy == null
         call instantEffectTarget(DemonSummon_EFFECT_PATH , dummy , "origin" , 1.)
 
-        set spell = s__Spell_make()
+        set spell = Spell.make()
 
-        set s__Spell_caster[spell] = caster
-        set s__Spell_owner[spell] = GetOwningPlayer(dummy)
+        set spell.caster = caster
+        set spell.owner = GetOwningPlayer(dummy)
 
-        set s__Spell_mana[spell] = GetUnitState(dummy, UNIT_STATE_MANA)
-        set s__Spell_time[spell] = DemonSummon_TIME
-        set s__Spell_periodic[spell] = s__Spell_time[spell]
-        set s__Spell_isExpired[spell] = true
-        set s__Spell_isDispersible[spell] = true
-        set s__Spell_onEndMethod[spell] = "DemonSummon_onEnd"
-        set s__Spell_unitId[spell] = GetUnitTypeId(dummy)
+        set spell.mana = GetUnitState(dummy, UNIT_STATE_MANA)
+        set spell.time = DemonSummon_TIME
+        set spell.periodic = spell.time
+        set spell.isExpired = true
+        set spell.isDispersible = true
+        set spell.onEndMethod = "DemonSummon_onEnd"
+        set spell.unitId = GetUnitTypeId(dummy)
 
         call SetUnitOwner(dummy, GetOwningPlayer(caster), true)
         call GroupRemoveUnit(g, dummy)
         call ReplaceUnitBJ(dummy, DemonSummon_SUMMON_ID, bj_UNIT_STATE_METHOD_RELATIVE)
         call instantEffectTarget(DemonSummon_EFFECT_PATH , bj_lastReplacedUnit , "origin" , 1.)
-        set s__Spell_target[spell] = bj_lastReplacedUnit
-        set s__Spell_handleId[spell] = GetHandleId(s__Spell_target[spell])
-        call UnitAddType(s__Spell_target[spell], UNIT_TYPE_SUMMONED)
+        set spell.target = bj_lastReplacedUnit
+        set spell.handleId = GetHandleId(spell.target)
+        call UnitAddType(spell.target, UNIT_TYPE_SUMMONED)
 
-        set ps = s__periodicSpell_newWithStruct(spell)
-        call s__periodicSpell_toUnit(ps, bj_lastReplacedUnit , "DemonSummon | Spell")
+        set ps = periodicSpell.newWithStruct(spell)
+        call ps.toUnit(bj_lastReplacedUnit, "DemonSummon | Spell")
 
     endloop
 

@@ -1,3 +1,3 @@
-function startPeriodicSpellWithStruct takes integer spell returns integer
-    return s__periodicSpell_newWithStruct(spell)
+function startPeriodicSpellWithStruct takes Spell spell returns periodicSpell
+    return periodicSpell.newWithStruct(spell)
 endfunction

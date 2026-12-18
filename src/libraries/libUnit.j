@@ -118,29 +118,29 @@ function healUnitAround takes unit caster, real value, boolean isPercent, string
 endfunction
 
 function onHexEnd takes nothing returns nothing
-    local integer spell = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell spell = periodicSpell.structFromTimer(bj_timer)
 
-    call instantEffect("Abilities\\Spells\\Human\\Polymorph\\PolyMorphTarget.mdl" , GetUnitX(s__Spell_target[s__periodicSpell_spellStruct[spell]]) , GetUnitY(s__Spell_target[s__periodicSpell_spellStruct[spell]]) , 1.)
-    call UnitApplySilence(s__Spell_target[s__periodicSpell_spellStruct[spell]] , false)
-    call UnitDisableAttack(s__Spell_target[s__periodicSpell_spellStruct[spell]])
-    call SetUnitModel(s__Spell_target[s__periodicSpell_spellStruct[spell]] , GetUnitBaseModel(s__Spell_target[s__periodicSpell_spellStruct[spell]]) , true)
+    call instantEffect("Abilities\\Spells\\Human\\Polymorph\\PolyMorphTarget.mdl" , GetUnitX(spell.spellStruct.target) , GetUnitY(spell.spellStruct.target) , 1.)
+    call UnitApplySilence(spell.spellStruct.target , false)
+    call UnitDisableAttack(spell.spellStruct.target)
+    call SetUnitModel(spell.spellStruct.target , GetUnitBaseModel(spell.spellStruct.target) , true)
 endfunction
 
 function hexUnit takes unit target, real time returns nothing
-    local integer spellStruct = s__Spell_make()
+    local Spell spellStruct = Spell.make()
 
     call instantEffect("Abilities\\Spells\\Human\\Polymorph\\PolyMorphTarget.mdl" , GetUnitX(target) , GetUnitY(target) , 1.)
-    set s__Spell_target[spellStruct] = target
-    set s__Spell_time[spellStruct] = time
-    set s__Spell_periodic[spellStruct] = time
-    set s__Spell_isExpired[spellStruct] = true
-    set s__Spell_onEndMethod[spellStruct] = "onHexEnd"
+    set spellStruct.target = target
+    set spellStruct.time = time
+    set spellStruct.periodic = time
+    set spellStruct.isExpired = true
+    set spellStruct.onEndMethod = "onHexEnd"
 
     call SetUnitModel(target , "units\\critters\\Frog\\Frog.mdl" , true)
     call UnitApplySilence(target , true)
     call UnitEnableAttack(target)
 
-    call s__periodicSpell_newWithStruct(spellStruct)
+    call periodicSpell.newWithStruct(spellStruct)
 endfunction
 
 function isUnitAlive takes unit target returns boolean
@@ -200,49 +200,49 @@ endfunction
 
 // import "heroes/farseer/electroBarrier.vj"
 function s__electroShield_onLoopActions takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
-    local integer user = sc__User_get(getOwnerId(s__Spell_caster[spell]))
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
+    local User user = User.get(getOwnerId(spell.caster))
     local boolexpr filter = null
 
-    if s__User_hasSoloHero(user) then
-        set lj_unit = s__Spell_caster[spell]
+    if user.hasSoloHero() then
+        set lj_unit = spell.caster
         set filter = Filter(function enemyLifeFilter)
     else
         set filter = Filter(function anyLifeFilterWithCaster)
     endif
 
-    if s__Spell_target[spell] != null and not UnitAlive(s__Spell_target[spell]) then
-        set s__Spell_vector[spell] = s__Vector2_makeFromPoint(sc__Vector2_getX(s__Spell_vector[spell]) , sc__Vector2_getY(s__Spell_vector[spell]))
-        set s__Spell_target[spell] = null
-        call DestroyEffect(s__Spell_eff[spell])
-        set s__Spell_eff[spell] = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, sc__Vector2_getX(s__Spell_vector[spell]), sc__Vector2_getY(s__Spell_vector[spell]))
+    if spell.target != null and not UnitAlive(spell.target) then
+        set spell.vector = Vector2.makeFromPoint(spell.vector.getX(), spell.vector.getY())
+        set spell.target = null
+        call DestroyEffect(spell.eff)
+        set spell.eff = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, spell.vector.getX(), spell.vector.getY())
     endif
 
-    call dealSpellDamageAround(s__Spell_caster[spell] , s__Spell_damage[spell] , false , s__electroShield_EFFECT_PATH , sc__Vector2_getX(s__Spell_vector[spell]) , sc__Vector2_getY(s__Spell_vector[spell]) , s__Spell_range[spell] , filter)
+    call dealSpellDamageAround(spell.caster , spell.damage , false , s__electroShield_EFFECT_PATH , spell.vector.getX() , spell.vector.getY() , spell.range , filter)
 
     call DestroyBoolExpr(filter)
 
 endfunction
 
 function onTimedInvulEnd takes nothing returns nothing
-    local integer spell = s__periodicSpell_structFromTimer(bj_timer)
-    call SetUnitInvulnerable(s__Spell_target[s__periodicSpell_spellStruct[spell]], false)
+    local periodicSpell spell = periodicSpell.structFromTimer(bj_timer)
+    call SetUnitInvulnerable(spell.spellStruct.target, false)
 endfunction
 
 function setTimedInvul takes unit target, real time returns nothing
-    local integer spellStruct = s__Spell_make()
+    local Spell spellStruct = Spell.make()
 
-    set s__Spell_eff[spellStruct] = AddSpecialEffectTarget("Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl", target, "origin")
-    set s__Spell_target[spellStruct] = target
-    set s__Spell_time[spellStruct] = time
-    set s__Spell_periodic[spellStruct] = time
-    set s__Spell_isExpired[spellStruct] = true
-    set s__Spell_onEndMethod[spellStruct] = "onTimedInvulEnd"
+    set spellStruct.eff = AddSpecialEffectTarget("Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl", target, "origin")
+    set spellStruct.target = target
+    set spellStruct.time = time
+    set spellStruct.periodic = time
+    set spellStruct.isExpired = true
+    set spellStruct.onEndMethod = "onTimedInvulEnd"
 
     call SetUnitInvulnerable(target, true)
 
-    call s__periodicSpell_newWithStruct(spellStruct)
+    call periodicSpell.newWithStruct(spellStruct)
 endfunction
 
 function setUnitHealth takes unit target, real health returns nothing
@@ -302,28 +302,28 @@ endfunction
 
 function sa__electroShield_onCast takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
-    local integer spell = s__Spell_make()
-    set s__Spell_caster[spell] = s__spellData_caster[data]
-    set s__Spell_target[spell] = s__spellData_target[data]
-    set s__Spell_damage[spell] = s__electroShield_BASE_DAMAGE[this_] + s__electroShield_DAMAGE_PER_LEVEL[this_] * s__spellData_level[data]
-    set s__Spell_range[spell] = s__electroShield_RANGE[this_]
-    set s__Spell_isDispersible[spell] = true
-    set s__Spell_time[spell] = s__electroShield_TIME[this_]
-    set s__Spell_periodic[spell] = .03
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_onLoopMethod[spell] = "s__electroShield_onLoopActions"
-    if s__Spell_target[spell] != null then
-        if IsUnitType(s__Spell_target[spell], UNIT_TYPE_HERO) then
-            set s__Spell_time[spell] = s__Spell_time[spell] * 0.5
+    local spellData data = f__arg_integer1
+    local Spell spell = Spell.make()
+    set spell.caster = data.caster
+    set spell.target = data.target
+    set spell.damage = s__electroShield_BASE_DAMAGE[this_] + s__electroShield_DAMAGE_PER_LEVEL[this_] * data.level
+    set spell.range = s__electroShield_RANGE[this_]
+    set spell.isDispersible = true
+    set spell.time = s__electroShield_TIME[this_]
+    set spell.periodic = .03
+    set spell.isExpired = true
+    set spell.onLoopMethod = "s__electroShield_onLoopActions"
+    if spell.target != null then
+        if IsUnitType(spell.target, UNIT_TYPE_HERO) then
+            set spell.time = spell.time * 0.5
         endif
-        set s__Spell_vector[spell] = s__spellData_targetPos[data]
-        set s__Spell_eff[spell] = AddSpecialEffectTarget(s__electroShield_GENERATOR_EFF_PATH, s__Spell_target[spell], "origin")
+        set spell.vector = data.targetPos
+        set spell.eff = AddSpecialEffectTarget(s__electroShield_GENERATOR_EFF_PATH, spell.target, "origin")
     else
-        set s__Spell_vector[spell] = s__spellData_pointPos[data]
-        set s__Spell_eff[spell] = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, sc__Vector2_getX(s__Spell_vector[spell]), sc__Vector2_getY(s__Spell_vector[spell]))
+        set spell.vector = data.pointPos
+        set spell.eff = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, spell.vector.getX(), spell.vector.getY())
     endif
-    call s__periodicSpell_newWithStruct(spell)
+    call periodicSpell.newWithStruct(spell)
     return true
 endfunction
 

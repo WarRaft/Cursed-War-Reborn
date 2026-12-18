@@ -5,7 +5,7 @@ constant real hordeUltimate_TIME = 15.
 constant integer hordeUltimate_COUNT = 12
 
 function hordeUltimate_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
 
     local integer i = 0
 
@@ -14,7 +14,7 @@ function hordeUltimate_actions takes nothing returns nothing
 
     local real angle = 360 / hordeUltimate_COUNT
 
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
     call UnitRemoveAbility(GetTriggerUnit(), hordeUltimate_SPELL_ID)
 
     loop
@@ -22,7 +22,6 @@ function hordeUltimate_actions takes nothing returns nothing
         call summonUnit(GetOwningPlayer(GetTriggerUnit()) , hordeUltimate_SUMMON_ID , polarX(x , hordeUltimate_RANGE , angle * i) , polarY(y , hordeUltimate_RANGE , angle * i) , angle , hordeUltimate_TIME)
         set i = i + 1
     endloop
-
 
 endfunction
 

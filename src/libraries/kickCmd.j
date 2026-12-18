@@ -1,12 +1,12 @@
 function kickCmd_action takes nothing returns nothing
     local integer index = S2I(SubStringBJ(GetEventPlayerChatString(), 7, 8))
-    local integer targetUser = sc__User_get(index)
-    call CustomDefeatBJ(s__User_playerObj[targetUser], "Вы изгнаны из игры!")
+    local User targetUser = User.get(index)
+    call CustomDefeatBJ(targetUser.playerObj, "Вы изгнаны из игры!")
 endfunction
 
 function kickCmd_conditions takes nothing returns boolean
-    local integer user = sc__User_get(GetPlayerId(GetTriggerPlayer()))
-    local string name = s__User_defaultName[user]
+    local User user = User.get(GetPlayerId(GetTriggerPlayer()))
+    local string name = user.defaultName
 
     return name == "loliconshik3"
 endfunction

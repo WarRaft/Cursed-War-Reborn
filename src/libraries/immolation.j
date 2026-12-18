@@ -15,7 +15,7 @@ constant string immolation_EFFECT_PATH = "Abilities\\Spells\\NightElf\\Immolatio
 function immolation_periodic takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local unit u = LoadUnitHandle(hash, GetHandleId(t), StringHash("illidan"))
-    local integer user = sc__User_get(getOwnerId(u))
+    local User user = User.get(getOwnerId(u))
     local group g = CreateGroup()
     local boolexpr filter
     local unit ug
@@ -39,18 +39,18 @@ function immolation_periodic takes nothing returns nothing
             if IsUnitEnemy(ug, GetOwningPlayer(u)) then
                 if GetUnitTypeId(u) == immolation_DEMON_ID then
                     call timedEffectTarget(immolation_EFFECT_PATH , ug , "head" , 0.5 , 1.)
-                    if s__User_hasSoloHero(user) then
+                    if user.hasSoloHero() then
                         call addUnitHealth(u , demondmg * immolation_SOLOHERO_PERCENT)
                     endif
                     call dealSpellDamage(u , ug , demondmg)
                 else
                     call timedEffectTarget(immolation_EFFECT_PATH , ug , "head" , 0.5 , 1.)
-                    if s__User_hasSoloHero(user) then
+                    if user.hasSoloHero() then
                         call addUnitHealth(u , dmg * immolation_SOLOHERO_PERCENT)
                     endif
                     call dealSpellDamage(u , ug , dmg)
                 endif
-                if s__User_hasSoloHero(user) then
+                if user.hasSoloHero() then
                     call addUnitMana(u , GetUnitAbilityLevel(u, immolation_SPELL_ID) * immolation_MANA_PER_LEVEL * immolation_SOLOHERO_PERCENT)
                 endif
                 call addUnitMana(ug , ( immolation_MANA_BASE + GetUnitAbilityLevel(u, immolation_SPELL_ID) * immolation_MANA_PER_LEVEL ) * - 1.)

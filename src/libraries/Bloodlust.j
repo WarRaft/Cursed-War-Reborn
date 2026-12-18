@@ -9,35 +9,35 @@ function Bloodlust_actions takes nothing returns nothing
     local unit caster = GetEventDamageSource()
     local unit target = GetTriggerUnit()
 
-    local integer spell = s__periodicSpell_fromUnit(caster , Bloodlust_HASH_ID)
+    local Spell spell = periodicSpell.fromUnit(caster, Bloodlust_HASH_ID)
     if spell == 0 then
-        set spell = s__Spell_make()
-        set s__Spell_caster[spell] = caster
-        set s__Spell_target[spell] = target
-        set s__Spell_heal[spell] = Bloodlust_BASE_HEAL_COEF
-        call s__Spell_toUnit(spell, caster , Bloodlust_HASH_ID)
+        set spell = Spell.make()
+        set spell.caster = caster
+        set spell.target = target
+        set spell.heal = Bloodlust_BASE_HEAL_COEF
+        call spell.toUnit(caster, Bloodlust_HASH_ID)
     else
-        if s__Spell_target[spell] == target then
-            set s__Spell_heal[spell] = s__Spell_heal[spell] + Bloodlust_HEAL_COEF_PER_SHOT
+        if spell.target == target then
+            set spell.heal = spell.heal + Bloodlust_HEAL_COEF_PER_SHOT
         else
-            set s__Spell_heal[spell] = Bloodlust_BASE_HEAL_COEF
+            set spell.heal = Bloodlust_BASE_HEAL_COEF
         endif
     endif
 
-    if s__Spell_heal[spell] > Bloodlust_MAX_HEAL_COEF then
-        set s__Spell_heal[spell] = Bloodlust_MAX_HEAL_COEF
+    if spell.heal > Bloodlust_MAX_HEAL_COEF then
+        set spell.heal = Bloodlust_MAX_HEAL_COEF
     endif
 
-    call healUnit(caster , caster , GetEventDamage() * s__Spell_heal[spell] , false , false , true)
+    call healUnit(caster , caster , GetEventDamage() * spell.heal , false , false , true)
     call instantEffectTarget(Bloodlust_EFFECT_PATH , caster , "origin" , 1.)
 
 endfunction
 
 function Bloodlust_onDeath takes nothing returns nothing
-    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust_HASH_ID)
+    local Spell spell = periodicSpell.fromUnit(GetTriggerUnit(), Bloodlust_HASH_ID)
 
-    call s__Spell_deleteStructWithUnit(spell, s__Spell_caster[spell] , Bloodlust_HASH_ID)
-    call s__Spell_destroy(spell)
+    call spell.deleteStructWithUnit(spell.caster, Bloodlust_HASH_ID)
+    call spell.destroy()
 endfunction
 
 //============================================
@@ -46,7 +46,7 @@ function Bloodlust_conditions takes nothing returns boolean
 endfunction
 
 function Bloodlust_onDeathConditions takes nothing returns boolean
-    return s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust_HASH_ID) > 0
+    return periodicSpell.fromUnit(GetTriggerUnit(), Bloodlust_HASH_ID) > 0
 endfunction
 
 function Bloodlust_init takes nothing returns nothing

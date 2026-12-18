@@ -6,28 +6,28 @@ quest cannibalAchievement_QUEST = null
 questitem cannibalAchievement_TASK_ITEM = null
 
 function cannibalAchievement_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
-    local integer killUser = 0
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
+    local User killUser = 0
 
-    set s__Stats_unitsDead[s__User_stats[user]] = s__Stats_unitsDead[s__User_stats[user]] + 1
+    set user.stats.unitsDead = user.stats.unitsDead + 1
 
     if GetKillingUnit() != null then
-        set killUser = sc__User_get(getOwnerId(GetKillingUnit()))
-        set s__Stats_unitsKilled[s__User_stats[killUser]] = s__Stats_unitsKilled[s__User_stats[killUser]] + 1
+        set killUser = User.get(getOwnerId(GetKillingUnit()))
+        set killUser.stats.unitsKilled = killUser.stats.unitsKilled + 1
     endif
 
-    if s__Stats_unitsDead[s__User_stats[user]] == 200 then
-        if s__User_isLocalPlayer(user) then
+    if user.stats.unitsDead == 200 then
+        if user.isLocalPlayer() then
             call QuestSetCompleted(cannibalAchievement_QUEST, true)
             call QuestItemSetCompleted(cannibalAchievement_TASK_ITEM, true)
         endif
-    elseif s__Stats_unitsDead[s__User_stats[user]] > 200 then
-        call AdjustPlayerStateBJ(1, s__User_playerObj[user], PLAYER_STATE_RESOURCE_GOLD)
-        call createGoldTextTag(s__User_playerObj[user] , 1 , GetUnitX(GetTriggerUnit()) , GetUnitY(GetTriggerUnit()))
+    elseif user.stats.unitsDead > 200 then
+        call AdjustPlayerStateBJ(1, user.playerObj, PLAYER_STATE_RESOURCE_GOLD)
+        call createGoldTextTag(user.playerObj , 1 , GetUnitX(GetTriggerUnit()) , GetUnitY(GetTriggerUnit()))
     endif
 
-    if s__User_isLocalPlayer(user) then
-        call QuestItemSetDescription(cannibalAchievement_TASK_ITEM, "Потерять 200 юнитов (" + I2S(s__Stats_unitsDead[s__User_stats[user]]) + "/200)")
+    if user.isLocalPlayer() then
+        call QuestItemSetDescription(cannibalAchievement_TASK_ITEM, "Потерять 200 юнитов (" + I2S(user.stats.unitsDead) + "/200)")
     endif
 endfunction
 

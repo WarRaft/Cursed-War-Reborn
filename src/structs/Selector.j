@@ -1,83 +1,54 @@
-integer si__Selector_F = 0
-integer si__Selector_I = 0
-integer array si__Selector_V
-string array s__Selector_id
-integer array s__Selector_index
-integer array s__Selector_frame
-integer array s__Selector_pos
-integer array s__Selector_size
+struct Selector
+    string id
+    integer index
+    integer frame
+    Vector2 pos
+    Vector2 size
 
-//Generated allocator of Selector
-function s__Selector__allocate takes nothing returns integer
-    local integer this_ = si__Selector_F
-    if this_ != 0 then
-        set si__Selector_F = si__Selector_V[this_]
-    else
-        set si__Selector_I = si__Selector_I + 1
-        set this_ = si__Selector_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    method hide takes nothing returns nothing
+        call HideCLayer(this.frame)
+    endmethod
 
-    set si__Selector_V[this_] = -1
-    return this_
-endfunction
+    method show takes nothing returns nothing
+        call ShowCLayer(this.frame)
+    endmethod
 
-//Generated destructor of Selector
-function s__Selector_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__Selector_V[this_] != -1 then
-        return
-    endif
-    set si__Selector_V[this_] = si__Selector_F
-    set si__Selector_F = this_
-endfunction
+    static method get takes string id returns Selector
+        return LoadInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID))
+    endmethod
 
-function s__Selector_hide takes integer this_ returns nothing
-    call HideCLayer(s__Selector_frame[this_])
-endfunction        
+    static method setObj takes string id, Selector obj returns nothing
+        call SaveInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID), obj)
+    endmethod
 
-function s__Selector_show takes integer this_ returns nothing
-    call ShowCLayer(s__Selector_frame[this_])
-endfunction     
+    static method incIndex takes nothing returns nothing
+        set libFrameSelector_CUR_INDEX = libFrameSelector_CUR_INDEX + 1
+        if libFrameSelector_CUR_INDEX > libFrameSelector_START + libFrameSelector_SIZE then
+            set libFrameSelector_CUR_INDEX = libFrameSelector_START
+        endif
+    endmethod
 
-function s__Selector_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID))
-endfunction
+    method setPos takes Vector2 position returns nothing
+        set this.pos = Vector2.makeFromPoint(position.getX(), position.getY() + .05)
+        call SetFrameAbsolutePoint(this.frame , 0 , this.pos.getX() , this.pos.getY())
+    endmethod
 
-function s__Selector_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID), obj)
-endfunction
+    static method make takes string id, Vector2 pos, Vector2 size returns Selector
+        local Selector obj = Selector.allocate()
 
-function s__Selector_incIndex takes nothing returns nothing
-    set libFrameSelector_CUR_INDEX = libFrameSelector_CUR_INDEX + 1
-    if libFrameSelector_CUR_INDEX > libFrameSelector_START + libFrameSelector_SIZE then
-        set libFrameSelector_CUR_INDEX = libFrameSelector_START
-    endif
-endfunction
+        set obj.id = id
+        set obj.index = libFrameSelector_START + libFrameSelector_CUR_INDEX
+        set obj.frame = CreateCFrameByTagNameEx(libFrameSelector_FRAME_TYPE , GetGameUI() , 0 , 0 , obj.index)
+        set obj.pos = pos
+        set obj.size = size
 
-function s__Selector_setPos takes integer this_, integer position returns nothing
-    set s__Selector_pos[this_] = sc__Vector2_makeFromPoint(sc__Vector2_getX(position) , sc__Vector2_getY(position) + .05)
-    call SetFrameAbsolutePoint(s__Selector_frame[this_] , 0 , sc__Vector2_getX(s__Selector_pos[this_]) , sc__Vector2_getY(s__Selector_pos[this_]))
-endfunction
+        call SetCLayoutFrameSize(obj.frame , size.getX() , size.getY())
+        call SetFrameAbsolutePoint(obj.frame , 0 , pos.getX() , pos.getY())
+        call HideCLayer(obj.frame)
 
-function s__Selector_make takes string id, integer pos, integer size returns integer
-    local integer obj = s__Selector__allocate()
+        call Selector.incIndex()
+        call Selector.setObj(id, obj)
 
-    set s__Selector_id[obj] = id
-    set s__Selector_index[obj] = libFrameSelector_START + libFrameSelector_CUR_INDEX
-    set s__Selector_frame[obj] = CreateCFrameByTagNameEx(libFrameSelector_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Selector_index[obj])
-    set s__Selector_pos[obj] = pos
-    set s__Selector_size[obj] = size
-
-    call SetCLayoutFrameSize(s__Selector_frame[obj] , sc__Vector2_getX(size) , sc__Vector2_getY(size))
-    call SetFrameAbsolutePoint(s__Selector_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))
-    call HideCLayer(s__Selector_frame[obj])
-
-    call s__Selector_incIndex()
-    call s__Selector_setObj(id , obj)
-
-    return obj
-endfunction 
+        return obj
+    endmethod
+endstruct

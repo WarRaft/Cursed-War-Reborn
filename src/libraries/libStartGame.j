@@ -27,7 +27,7 @@ integer array s__playerGoldIcon
 integer array s__playerUnitsIcon
 
 //Generated method caller for PickTimerUI.createFrame
-function sc__PickTimerUI_createFrame takes string id, real time, integer pos returns integer
+function sc__PickTimerUI_createFrame takes string id, real time, Vector2 pos returns integer
     set f__arg_string1 = id
     set f__arg_real1 = time
     set f__arg_integer1 = pos
@@ -47,7 +47,6 @@ endfunction
 //добавить ландшафт
 function SetTerrainRectMatching takes rect re, integer terrainType, integer terrainTypeCurrent returns nothing
 
-
     local real r = 128.00
     local real x = GetRectMinX(re)
     local real y
@@ -66,7 +65,6 @@ function SetTerrainRectMatching takes rect re, integer terrainType, integer terr
         endloop
         set x = x + r
     endloop
-
 
 endfunction
 
@@ -321,7 +319,7 @@ endfunction
 
 function startGame takes nothing returns nothing
     local integer tlwindow = sc__WaitForPlayersUI_getByStrId("TalentsWindow")
-    local integer timerui = sc__PickTimerUI_createFrame("PickTimer" , PICK_TIME , s__Vector2_makeFromPoint(.15 , .52))
+    local integer timerui = sc__PickTimerUI_createFrame("PickTimer" , PICK_TIME , Vector2.makeFromPoint(.15, .52))
     local integer index = 0
     local integer i = 0
 
@@ -408,14 +406,12 @@ function startGame takes nothing returns nothing
     call PauseAllUnitsBJ(false)
     set GAME_START = true
 
-
 endfunction
 
 function libStartGame_init takes nothing returns nothing
 
     set libStartGame_pickedPlayerName = choosePlayer()
     call PauseAllUnitsBJ(true)
-
 
     call TriggerRegisterTimerEvent(libStartGame_sgl_settingsTrigger, 0.01, false)
     call TriggerAddAction(libStartGame_sgl_settingsTrigger, function displaySettings)

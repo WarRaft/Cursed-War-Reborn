@@ -1,6 +1,6 @@
 function libCustomSpell_onCastActions takes nothing returns nothing
     local integer spell = 0
-    local integer data = 0
+    local spellData data = 0
     local integer i = 0
 
     loop
@@ -8,16 +8,16 @@ function libCustomSpell_onCastActions takes nothing returns nothing
         set spell = LoadInteger(hash, StringHash("customSpell" + "|" + I2S(i)), StringHash("customSpellObj"))
         if GetSpellAbilityId() == s__customSpell_abilityId[spell] and sc__customSpell_conditions(spell) then
 
-            set data = s__spellData__allocate()
-            set s__spellData_abilityId[data] = s__customSpell_abilityId[spell]
-            set s__spellData_caster[data] = GetTriggerUnit()
-            set s__spellData_level[data] = GetUnitAbilityLevel(s__spellData_caster[data], s__spellData_abilityId[data])
-            set s__spellData_target[data] = GetSpellTargetUnit()
-            set s__spellData_casterPos[data] = s__Vector2_makeFromUnit(s__spellData_caster[data])
-            set s__spellData_targetPos[data] = s__Vector2_makeFromUnit(s__spellData_target[data])
-            set s__spellData_pointPos[data] = s__Vector2_makeFromPoint(GetSpellTargetX() , GetSpellTargetY())
-            set s__spellData_user[data] = sc__User_get(getOwnerId(s__spellData_caster[data]))
-            set s__spellData_isTargetAlly[data] = isUnitAlly(s__spellData_caster[data] , s__spellData_target[data])
+            set data = spellData.allocate()
+            set data.abilityId = s__customSpell_abilityId[spell]
+            set data.caster = GetTriggerUnit()
+            set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
+            set data.target = GetSpellTargetUnit()
+            set data.casterPos = Vector2.makeFromUnit(data.caster)
+            set data.targetPos = Vector2.makeFromUnit(data.target)
+            set data.pointPos = Vector2.makeFromPoint(GetSpellTargetX(), GetSpellTargetY())
+            set data.user = User.get(getOwnerId(data.caster))
+            set data.isTargetAlly = isUnitAlly(data.caster , data.target)
 
             call sc__customSpell_onCast(spell, data)
         endif
@@ -33,7 +33,7 @@ function libCustomSpell_onPeriodicActions takes nothing returns nothing
     local group g = CreateGroup()
     local boolexpr filter = null
     local integer spell = 0
-    local integer data = 0
+    local spellData data = 0
     local integer i = 0
     local unit dummy
 
@@ -52,11 +52,11 @@ function libCustomSpell_onPeriodicActions takes nothing returns nothing
                     set dummy = FirstOfGroup(g)
                     exitwhen dummy == null
                     if sc__customSpell_periodicConditions(spell, dummy) then
-                        set data = s__spellData__allocate()
-                        set s__spellData_abilityId[data] = s__customSpell_abilityId[spell]
-                        set s__spellData_caster[data] = dummy
-                        set s__spellData_level[data] = GetUnitAbilityLevel(s__spellData_caster[data], s__spellData_abilityId[data])
-                        set s__spellData_user[data] = sc__User_get(getOwnerId(s__spellData_caster[data]))
+                        set data = spellData.allocate()
+                        set data.abilityId = s__customSpell_abilityId[spell]
+                        set data.caster = dummy
+                        set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
+                        set data.user = User.get(getOwnerId(data.caster))
 
                         call sc__customSpell_onPeriodic(spell, data)
                     endif
@@ -74,7 +74,7 @@ endfunction
 
 function libCustomSpell_onDeathActions takes nothing returns nothing
     local integer spell = 0
-    local integer data = 0
+    local spellData data = 0
     local integer i = 0
 
     loop
@@ -82,11 +82,11 @@ function libCustomSpell_onDeathActions takes nothing returns nothing
         set spell = LoadInteger(hash, StringHash("customSpell" + "|" + I2S(i)), StringHash("customSpellObj"))
         if not s__customSpell_needAbilityForDeath[spell] or GetUnitAbilityLevel(GetTriggerUnit(), s__customSpell_abilityId[spell]) > 0 and sc__customSpell_deathConditions(spell, GetTriggerUnit()) then
 
-            set data = s__spellData__allocate()
-            set s__spellData_abilityId[data] = s__customSpell_abilityId[spell]
-            set s__spellData_caster[data] = GetTriggerUnit()
-            set s__spellData_level[data] = GetUnitAbilityLevel(s__spellData_caster[data], s__spellData_abilityId[data])
-            set s__spellData_user[data] = sc__User_get(getOwnerId(s__spellData_caster[data]))
+            set data = spellData.allocate()
+            set data.abilityId = s__customSpell_abilityId[spell]
+            set data.caster = GetTriggerUnit()
+            set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
+            set data.user = User.get(getOwnerId(data.caster))
 
             call sc__customSpell_onDeath(spell, data)
         endif

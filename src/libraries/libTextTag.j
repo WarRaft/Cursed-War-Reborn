@@ -94,7 +94,7 @@ function healUnit takes unit caster, unit target, real value, boolean isPercent,
     local real health = GetUnitState(target, UNIT_STATE_LIFE)
     local real maxHealth = GetUnitState(target, UNIT_STATE_MAX_LIFE)
 
-    if s__Spell_isSavedWithUnit(target , VALOR_SHIELD_ID) then
+    if Spell.isSavedWithUnit(target, VALOR_SHIELD_ID) then
         set value = value * VALOR_SHIELD_HEAL_BUFF
     endif
 
@@ -141,73 +141,73 @@ function createSpawnTextTag takes player target, real time, real x, real y retur
 endfunction
 
 function libSpawn_onEnd takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer user = sc__User_get(s__Spell_ownerId[s__periodicSpell_spellStruct[ps]])
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local User user = User.get(ps.spellStruct.ownerId)
     local real price = 0
 
-    if sc__User_canBuildUnits(user) then
-        if isUnitElite(s__User_currentUnit[user]) then
-            if not sc__User_hasElitary(user) then
-                set price = getEliteUnitPrice(s__User_currentUnit[user])
+    if user.canBuildUnits() then
+        if isUnitElite(user.currentUnit) then
+            if not user.hasElitary() then
+                set price = getEliteUnitPrice(user.currentUnit)
             else
-                set price = getEliteUnitPrice(s__User_currentUnit[user]) * ELITARY_PRICE_COEF
+                set price = getEliteUnitPrice(user.currentUnit) * ELITARY_PRICE_COEF
             endif
 
-            if sc__User_canBuildEliteUnit(user) then
+            if user.canBuildEliteUnit() then
                 set lj_int = ps
-                call libSpawn_spawn(s__User_id[user])
-                call AdjustPlayerStateBJ(- R2I(price), s__User_playerObj[user], PLAYER_STATE_RESOURCE_GOLD)
+                call libSpawn_spawn(user.id)
+                call AdjustPlayerStateBJ(- R2I(price), user.playerObj, PLAYER_STATE_RESOURCE_GOLD)
             endif
         else
             set lj_int = ps
-            call libSpawn_spawn(s__User_id[user])
+            call libSpawn_spawn(user.id)
         endif
     endif
 
-    set s__Spell_time[s__periodicSpell_spellStruct[ps]] = sc__User_getUnitSpawnTime(user)
-    call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[ps]], "0.0", 0.030)
+    set ps.spellStruct.time = user.getUnitSpawnTime()
+    call SetTextTagText(ps.spellStruct.tt, "0.0", 0.030)
 
     set ps = 0
 endfunction
 
 function libSpawn_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
-    call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[ps]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[ps]], 0, 1), 0.030)
+    call SetTextTagText(ps.spellStruct.tt, R2SW(ps.spellStruct.time, 0, 1), 0.030)
 
-    if not UnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) or s__Spell_ownerId[s__periodicSpell_spellStruct[ps]] != getOwnerId(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
-        call s__periodicSpell_destroy(ps)
+    if not UnitAlive(ps.spellStruct.target) or ps.spellStruct.ownerId != getOwnerId(ps.spellStruct.target) then
+        call ps.destroy()
     endif
 
     set ps = 0
 endfunction
 
 function startSpawn takes unit caster, unit target returns nothing
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local integer ps = 0
-    local integer spell = 0
+    local Spell spell = 0
 
-    set ps = s__periodicSpell_fromUnit(target , "SpawnUnit | Spawner")
+    set ps = periodicSpell.fromUnit(target, "SpawnUnit | Spawner")
     if ps != 0 then
-        call s__periodicSpell_destroy(ps)
+        call periodicSpell(ps).destroy()
     endif
 
-    set spell = s__Spell_make()
+    set spell = Spell.make()
 
-    set s__Spell_name[spell] = "UnitSpawn"
-    set s__Spell_caster[spell] = caster
-    set s__Spell_target[spell] = target
-    set s__Spell_time[spell] = sc__User_getUnitSpawnTime(user)
-    set s__Spell_tt[spell] = createSpawnTextTag(s__User_playerObj[user] , s__Spell_time[spell] , GetUnitX(caster) , GetUnitY(caster))
-    set s__Spell_ownerId[spell] = s__User_id[user]
-    set s__Spell_periodic[spell] = 0.1
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_isOnce[spell] = false
-    set s__Spell_onLoopMethod[spell] = "libSpawn_onLoop"
-    set s__Spell_onEndMethod[spell] = "libSpawn_onEnd"
+    set spell.name = "UnitSpawn"
+    set spell.caster = caster
+    set spell.target = target
+    set spell.time = user.getUnitSpawnTime()
+    set spell.tt = createSpawnTextTag(user.playerObj , spell.time , GetUnitX(caster) , GetUnitY(caster))
+    set spell.ownerId = user.id
+    set spell.periodic = 0.1
+    set spell.isExpired = true
+    set spell.isOnce = false
+    set spell.onLoopMethod = "libSpawn_onLoop"
+    set spell.onEndMethod = "libSpawn_onEnd"
 
-    set ps = s__periodicSpell_newWithStruct(spell)
-    call s__periodicSpell_toUnit(ps, target , "SpawnUnit | Spawner")
+    set ps = periodicSpell.newWithStruct(spell)
+    call periodicSpell(ps).toUnit(target, "SpawnUnit | Spawner")
 
     set ps = 0
     set spell = 0

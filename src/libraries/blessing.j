@@ -19,11 +19,9 @@ function blessing_actions takes nothing returns nothing
     local real value = blessing_HEAL_PER_LEVEL * level + blessing_BASE_HEAL
     local real max_count = blessing_MAX_COUNT_LEVEL * level + blessing_BASE_MAX_COUNT
 
-
     set lj_unit = caster
 
     set filter = Filter(function allyLifeFilter)
-
 
     call healUnit(caster , caster , value , false , false , true)
     call GroupEnumUnitsInRange(g, GetUnitX(caster), GetUnitY(caster), blessing_RANGE, filter)

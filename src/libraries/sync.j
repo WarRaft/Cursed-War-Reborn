@@ -36,12 +36,12 @@ endfunction
 
 function checkIsAllUsersPicked takes nothing returns nothing
     local integer i = 0
-    local integer u
+    local User u
 
     loop
         exitwhen i == 6
-        set u = sc__User_get(i)
-        if s__User_isActive(u) and not s__User_isReady(u) then
+        set u = User.get(i)
+        if u.isActive() and not u.isReady() then
             return
         endif
         set i = i + 1
@@ -51,16 +51,16 @@ function checkIsAllUsersPicked takes nothing returns nothing
 endfunction
 
 function CreateRace takes integer n, player p returns nothing
-    local integer u = sc__User_get(GetPlayerId(p))
+    local User u = User.get(GetPlayerId(p))
 
-    set s__User_prePickedRaceId[u] = s__RaceId[n]
+    set u.prePickedRaceId = s__RaceId[n]
     call checkIsAllUsersPicked()
     //call pickRace(GetPlayerId(p), RaceId[n])
 endfunction
 
 function CreateTalent takes integer n, player p returns nothing
-    local integer u = sc__User_get(GetPlayerId(p))
-    set s__User_prePickedTalentId[u] = s__TalentsId[n]
+    local User u = User.get(GetPlayerId(p))
+    set u.prePickedTalentId = s__TalentsId[n]
     //call pickTalent(GetPlayerId(p), TalentsId[n])
 endfunction
 

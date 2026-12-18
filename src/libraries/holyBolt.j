@@ -10,11 +10,11 @@ function s__holyBolt_getValue takes integer this_, real baseDamage, real valuePe
     return valuePerLevel * level + baseDamage
 endfunction
 
-function s__holyBolt_onCast takes integer this_, integer data returns nothing
+function s__holyBolt_onCast takes integer this_, spellData data returns nothing
     local group g = CreateGroup()
 
-    local real heal = s__holyBolt_getValue(this_, s__holyBolt_BASE_HEAL[this_] , s__holyBolt_HEAL_PER_LEVEL[this_] , s__spellData_level[data])
-    local real damage = s__holyBolt_getValue(this_, s__holyBolt_BASE_DAMAGE[this_] , s__holyBolt_DAMAGE_PER_LEVEL[this_] , s__spellData_level[data])
+    local real heal = s__holyBolt_getValue(this_, s__holyBolt_BASE_HEAL[this_] , s__holyBolt_HEAL_PER_LEVEL[this_] , data.level)
+    local real damage = s__holyBolt_getValue(this_, s__holyBolt_BASE_DAMAGE[this_] , s__holyBolt_DAMAGE_PER_LEVEL[this_] , data.level)
     local real rangeHeal = s__holyBolt_getRangeValue(this_, heal , s__holyBolt_RANGE_EFFECT_COEF[this_])
     local real rangeDamage = s__holyBolt_getRangeValue(this_, damage , s__holyBolt_RANGE_EFFECT_COEF[this_])
 
@@ -22,42 +22,42 @@ function s__holyBolt_onCast takes integer this_, integer data returns nothing
     local real value = 0.
     local unit dummy
 
-    if s__User_hasSoloHero(s__spellData_user[data]) then
+    if data.user.hasSoloHero() then
         set heal = heal * s__holyBolt_SOLOHERO_COEF[this_]
         set damage = damage * s__holyBolt_SOLOHERO_COEF[this_]
         set rangeHeal = heal
         set rangeDamage = damage
     endif
 
-    set lj_casterUnit = s__spellData_caster[data]
-    set lj_unit = s__spellData_target[data]
-    call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , s__spellData_target[data] , "origin" , 1.)
+    set lj_casterUnit = data.caster
+    set lj_unit = data.target
+    call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , data.target , "origin" , 1.)
 
-    if s__spellData_isTargetAlly[data] then
+    if data.isTargetAlly then
         set filter = Filter(function allyAliveOrganicFilterWithCaster)
-        call healUnit(s__spellData_caster[data] , s__spellData_target[data] , heal , false , false , true)
+        call healUnit(data.caster , data.target , heal , false , false , true)
     else
         set filter = Filter(function enemyAliveOrganicFilterWithCaster)
-        call dealSpellDamage(s__spellData_caster[data] , s__spellData_target[data] , damage)
+        call dealSpellDamage(data.caster , data.target , damage)
     endif
 
-    call GroupEnumUnitsInRange(g, sc__Vector2_getX(s__spellData_targetPos[data]), sc__Vector2_getY(s__spellData_targetPos[data]), s__holyBolt_RANGE[this_], filter)
+    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__holyBolt_RANGE[this_], filter)
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
 
-        if s__spellData_isTargetAlly[data] then
+        if data.isTargetAlly then
             set value = rangeHeal
             if IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
                 set value = value / s__holyBolt_UNDEAD_COEF[this_]
             endif
-            call healUnit(s__spellData_caster[data] , dummy , value , false , false , true)
+            call healUnit(data.caster , dummy , value , false , false , true)
         else
             set value = rangeDamage
             if IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
                 set value = value * s__holyBolt_UNDEAD_COEF[this_]
             endif
-            call dealSpellDamage(s__spellData_caster[data] , dummy , value)
+            call dealSpellDamage(data.caster , dummy , value)
         endif
         call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , dummy , "origin" , 1.)
 
@@ -122,47 +122,47 @@ endfunction
 
 function sa__holyBolt_onCast takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
+    local spellData data = f__arg_integer1
     local group g = CreateGroup()
-    local real heal = s__holyBolt_getValue(this_, s__holyBolt_BASE_HEAL[this_] , s__holyBolt_HEAL_PER_LEVEL[this_] , s__spellData_level[data])
-    local real damage = s__holyBolt_getValue(this_, s__holyBolt_BASE_DAMAGE[this_] , s__holyBolt_DAMAGE_PER_LEVEL[this_] , s__spellData_level[data])
+    local real heal = s__holyBolt_getValue(this_, s__holyBolt_BASE_HEAL[this_] , s__holyBolt_HEAL_PER_LEVEL[this_] , data.level)
+    local real damage = s__holyBolt_getValue(this_, s__holyBolt_BASE_DAMAGE[this_] , s__holyBolt_DAMAGE_PER_LEVEL[this_] , data.level)
     local real rangeHeal = s__holyBolt_getRangeValue(this_, heal , s__holyBolt_RANGE_EFFECT_COEF[this_])
     local real rangeDamage = s__holyBolt_getRangeValue(this_, damage , s__holyBolt_RANGE_EFFECT_COEF[this_])
     local boolexpr filter
     local real value = 0.
     local unit dummy
-    if s__User_hasSoloHero(s__spellData_user[data]) then
+    if data.user.hasSoloHero() then
         set heal = heal * s__holyBolt_SOLOHERO_COEF[this_]
         set damage = damage * s__holyBolt_SOLOHERO_COEF[this_]
         set rangeHeal = heal
         set rangeDamage = damage
     endif
-    set lj_casterUnit = s__spellData_caster[data]
-    set lj_unit = s__spellData_target[data]
-    call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , s__spellData_target[data] , "origin" , 1.)
-    if s__spellData_isTargetAlly[data] then
+    set lj_casterUnit = data.caster
+    set lj_unit = data.target
+    call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , data.target , "origin" , 1.)
+    if data.isTargetAlly then
         set filter = Filter(function allyAliveOrganicFilterWithCaster)
-        call healUnit(s__spellData_caster[data] , s__spellData_target[data] , heal , false , false , true)
+        call healUnit(data.caster , data.target , heal , false , false , true)
     else
         set filter = Filter(function enemyAliveOrganicFilterWithCaster)
-        call dealSpellDamage(s__spellData_caster[data] , s__spellData_target[data] , damage)
+        call dealSpellDamage(data.caster , data.target , damage)
     endif
-    call GroupEnumUnitsInRange(g, sc__Vector2_getX(s__spellData_targetPos[data]), sc__Vector2_getY(s__spellData_targetPos[data]), s__holyBolt_RANGE[this_], filter)
+    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__holyBolt_RANGE[this_], filter)
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
-        if s__spellData_isTargetAlly[data] then
+        if data.isTargetAlly then
             set value = rangeHeal
             if IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
                 set value = value / s__holyBolt_UNDEAD_COEF[this_]
             endif
-            call healUnit(s__spellData_caster[data] , dummy , value , false , false , true)
+            call healUnit(data.caster , dummy , value , false , false , true)
         else
             set value = rangeDamage
             if IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
                 set value = value * s__holyBolt_UNDEAD_COEF[this_]
             endif
-            call dealSpellDamage(s__spellData_caster[data] , dummy , value)
+            call dealSpellDamage(data.caster , dummy , value)
         endif
         call instantEffectTarget(s__holyBolt_EFFECT_PATH[this_] , dummy , "origin" , 1.)
         call GroupRemoveUnit(g, dummy)

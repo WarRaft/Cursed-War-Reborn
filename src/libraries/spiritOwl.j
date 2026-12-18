@@ -9,7 +9,6 @@ function spiritOwl_deathActions takes nothing returns nothing
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
 
-
     call summonUnit(GetOwningPlayer(target) , spiritOwl_UNIT_ID , x , y , 270. , spiritOwl_TIME)
     call instantEffect(spiritOwl_EFFECT_PATH , x , y , 1.)
 

@@ -44,45 +44,45 @@ function cloakOfPuryfication_actions takes nothing returns nothing
 endfunction
 
 function cloakOfPuryfication_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
-    if UnitAlive(s__Spell_caster[s__periodicSpell_spellStruct[ps]]) then
-        call ShowEffect(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , true)
-        call SetEffectX(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , GetUnitX(s__Spell_caster[s__periodicSpell_spellStruct[ps]]))
-        call SetEffectY(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , GetUnitY(s__Spell_caster[s__periodicSpell_spellStruct[ps]]))
+    if UnitAlive(ps.spellStruct.caster) then
+        call ShowEffect(ps.spellStruct.eff , true)
+        call SetEffectX(ps.spellStruct.eff , GetUnitX(ps.spellStruct.caster))
+        call SetEffectY(ps.spellStruct.eff , GetUnitY(ps.spellStruct.caster))
     else
-        call ShowEffect(s__Spell_eff[s__periodicSpell_spellStruct[ps]] , false)
+        call ShowEffect(ps.spellStruct.eff , false)
     endif
 
     set ps = 0
 endfunction
 
 function cloakOfPuryfication_onPickup takes nothing returns nothing
-    local integer spell = s__Spell_make()
-    local integer ps = 0
+    local Spell spell = Spell.make()
+    local periodicSpell ps = 0
 
-    set s__Spell_eff[spell] = AddSpecialEffect(cloakOfPuryfication_AURA_PATH, GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-    call SetEffectScale(s__Spell_eff[spell] , cloakOfPuryfication_AURA_EFFECT_SCALE)
-    call SetEffectZ(s__Spell_eff[spell] , 10)
+    set spell.eff = AddSpecialEffect(cloakOfPuryfication_AURA_PATH, GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
+    call SetEffectScale(spell.eff , cloakOfPuryfication_AURA_EFFECT_SCALE)
+    call SetEffectZ(spell.eff , 10)
 
-    set s__Spell_name[spell] = "CloakOfPuryfication"
-    set s__Spell_caster[spell] = GetTriggerUnit()
-    set s__Spell_time[spell] = 1.
-    set s__Spell_periodic[spell] = 0.03
-    set s__Spell_isExpired[spell] = false
-    set s__Spell_onLoopMethod[spell] = "cloakOfPuryfication_onLoop"
+    set spell.name = "CloakOfPuryfication"
+    set spell.caster = GetTriggerUnit()
+    set spell.time = 1.
+    set spell.periodic = 0.03
+    set spell.isExpired = false
+    set spell.onLoopMethod = "cloakOfPuryfication_onLoop"
 
-    set ps = s__periodicSpell_newWithStruct(spell)
-    call s__periodicSpell_toUnit(ps, GetTriggerUnit() , "cloakOfPuryfication")
+    set ps = periodicSpell.newWithStruct(spell)
+    call ps.toUnit(GetTriggerUnit(), "cloakOfPuryfication")
 
     set spell = 0
 endfunction
 
 function cloakOfPuryfication_onDrop takes nothing returns nothing
-    local integer ps = s__periodicSpell_fromUnit(GetTriggerUnit() , "cloakOfPuryfication")
+    local integer ps = periodicSpell.fromUnit(GetTriggerUnit(), "cloakOfPuryfication")
 
     if ps != 0 then
-        call s__periodicSpell_destroy(ps)
+        call periodicSpell(ps).destroy()
     endif
 
     set ps = 0

@@ -40,7 +40,7 @@ function isGameEnd takes nothing returns boolean
 endfunction
 
 function libEndGame_actions takes nothing returns nothing
-    local integer user = 0
+    local User user = 0
     local integer i = 0
 
     call TriggerSleepAction(1.)
@@ -64,11 +64,11 @@ function libEndGame_actions takes nothing returns nothing
     else
         loop
             exitwhen i > 5
-            set user = sc__User_get(i)
-            if s__User_isBaseAlive(user) then
-                call CustomVictoryBJ(s__User_playerObj[user], true, true)
+            set user = User.get(i)
+            if user.isBaseAlive() then
+                call CustomVictoryBJ(user.playerObj, true, true)
             else
-                call CustomDefeatBJ(s__User_playerObj[user], "Вы проиграли!")
+                call CustomDefeatBJ(user.playerObj, "Вы проиграли!")
             endif
             set i = i + 1
         endloop
@@ -76,8 +76,8 @@ function libEndGame_actions takes nothing returns nothing
 endfunction
 
 function libEndGame_conditions takes nothing returns boolean
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
-    return sc__User_isUnitPlayerBase(user, GetTriggerUnit()) and isGameEnd()
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
+    return user.isUnitPlayerBase(GetTriggerUnit()) and isGameEnd()
 endfunction
 
 function libEndGame_leaveConditions takes nothing returns boolean

@@ -7,7 +7,7 @@ constant string Zap_EFFECT_PATH = "Abilities\\Spells\\Other\\Monsoon\\MonsoonBol
 
 function Zap_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local integer level = GetUnitAbilityLevel(caster, Zap_SPELL_ID)
     local group g = CreateGroup()
     local boolexpr filter
@@ -31,7 +31,7 @@ function Zap_actions takes nothing returns nothing
             call stunUnit(dummy , Zap_STUN_TIME_PER_LEVEL * level)
         endif
 
-        if s__User_hasSoloHero(user) and IsUnitType(dummy, UNIT_TYPE_SUMMONED) then
+        if user.hasSoloHero() and IsUnitType(dummy, UNIT_TYPE_SUMMONED) then
             set damage = 9999.
         endif
 

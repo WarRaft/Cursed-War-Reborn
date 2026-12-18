@@ -1,19 +1,19 @@
-function s__manaExp_onCast takes integer this_, integer data returns nothing
-    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * s__spellData_level[data]
+function s__manaExp_onCast takes integer this_, spellData data returns nothing
+    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * data.level
 
     local group g = CreateGroup()
     local boolexpr filter
     local unit dummy
 
-    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , s__spellData_caster[data] , "overhead" , 1. , 1.)
+    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , data.caster , "overhead" , 1. , 1.)
 
-    set lj_unit = s__spellData_caster[data]
+    set lj_unit = data.caster
     set filter = Filter(function enemyLifeFilter)
-    call GroupEnumUnitsInRange(g, sc__Vector2_getX(s__spellData_targetPos[data]), sc__Vector2_getY(s__spellData_targetPos[data]), s__manaExp_RANGE[this_], filter)
+    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__manaExp_RANGE[this_], filter)
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
-        call dealSpellDamage(s__spellData_caster[data] , dummy , damage)
+        call dealSpellDamage(data.caster , dummy , damage)
         call instantEffectTarget(s__manaExp_TARGET_EFFECT_PATH[this_] , dummy , "origin" , 1.)
         call GroupRemoveUnit(g, dummy)
     endloop
@@ -65,19 +65,19 @@ endfunction
 
 function sa__manaExp_onCast takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
-    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * s__spellData_level[data]
+    local spellData data = f__arg_integer1
+    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * data.level
     local group g = CreateGroup()
     local boolexpr filter
     local unit dummy
-    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , s__spellData_caster[data] , "overhead" , 1. , 1.)
-    set lj_unit = s__spellData_caster[data]
+    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , data.caster , "overhead" , 1. , 1.)
+    set lj_unit = data.caster
     set filter = Filter(function enemyLifeFilter)
-    call GroupEnumUnitsInRange(g, sc__Vector2_getX(s__spellData_targetPos[data]), sc__Vector2_getY(s__spellData_targetPos[data]), s__manaExp_RANGE[this_], filter)
+    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__manaExp_RANGE[this_], filter)
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
-        call dealSpellDamage(s__spellData_caster[data] , dummy , damage)
+        call dealSpellDamage(data.caster , dummy , damage)
         call instantEffectTarget(s__manaExp_TARGET_EFFECT_PATH[this_] , dummy , "origin" , 1.)
         call GroupRemoveUnit(g, dummy)
     endloop

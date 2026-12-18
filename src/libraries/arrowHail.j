@@ -20,35 +20,35 @@ function parabolaZ takes real h, real d, real x returns real
 endfunction
 
 function arrowHail_onDamage takes nothing returns nothing
-    local integer ps = lj_int
-    local real damage = s__Spell_damage[s__periodicSpell_spellStruct[ps]]
+    local periodicSpell ps = lj_int
+    local real damage = ps.spellStruct.damage
 
     if IsUnitType(GetEnumUnit(), UNIT_TYPE_STRUCTURE) then
         set damage = damage * arrowHail_BUILD_DAMAGE_COEF
     endif
 
-    call dealSpellDamage(s__Spell_caster[s__periodicSpell_spellStruct[ps]] , GetEnumUnit() , damage)
+    call dealSpellDamage(ps.spellStruct.caster , GetEnumUnit() , damage)
     set arrowHail_counter = arrowHail_counter + 1
     set ps = 0
 endfunction
 
 function arrowHail_onEnd takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer user = sc__User_get(getOwnerId(s__Spell_caster[s__periodicSpell_spellStruct[ps]]))
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local User user = User.get(getOwnerId(ps.spellStruct.caster))
     local boolexpr filter
 
-    set lj_unit = s__Spell_caster[s__periodicSpell_spellStruct[ps]]
+    set lj_unit = ps.spellStruct.caster
     set filter = Filter(function enemyFilter)
 
     set lj_int = ps
     set arrowHail_counter = 0
-    call doActionInRange(function arrowHail_onDamage , s__Spell_x[s__periodicSpell_spellStruct[ps]] , s__Spell_y[s__periodicSpell_spellStruct[ps]] , arrowHail_DAMAGE_RANGE , filter)
+    call doActionInRange(function arrowHail_onDamage , ps.spellStruct.x , ps.spellStruct.y , arrowHail_DAMAGE_RANGE , filter)
     //call dealSpellDamageAround(ps.spellStruct.caster, ps.spellStruct.damage, false, "", ps.spellStruct.x, ps.spellStruct.y, DAMAGE_RANGE, filter)
-    call instantEffect(s__Spell_effectPath[s__periodicSpell_spellStruct[ps]] , s__Spell_x[s__periodicSpell_spellStruct[ps]] , s__Spell_y[s__periodicSpell_spellStruct[ps]] , 0.6)
+    call instantEffect(ps.spellStruct.effectPath , ps.spellStruct.x , ps.spellStruct.y , 0.6)
 
-    if s__Spell_level[s__periodicSpell_spellStruct[ps]] > 0 and arrowHail_counter == 0 then
-        set bj_lastCreatedUnit = createDarkSkeleton(s__User_playerObj[user] , s__Spell_level[s__periodicSpell_spellStruct[ps]] - 1 , s__Spell_x[s__periodicSpell_spellStruct[ps]] , s__Spell_y[s__periodicSpell_spellStruct[ps]])
-        if s__User_hasSoloHero(user) then
+    if ps.spellStruct.level > 0 and arrowHail_counter == 0 then
+        set bj_lastCreatedUnit = createDarkSkeleton(user.playerObj , ps.spellStruct.level - 1 , ps.spellStruct.x , ps.spellStruct.y)
+        if user.hasSoloHero() then
             call UnitAddAbility(bj_lastCreatedUnit, 'AZ00')
         endif
     endif
@@ -59,27 +59,27 @@ function arrowHail_onEnd takes nothing returns nothing
 endfunction
 
 function arrowHail_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local real z = parabolaZ(s__Spell_maxDistance[s__periodicSpell_spellStruct[ps]] / 4 , s__Spell_maxDistance[s__periodicSpell_spellStruct[ps]] , distanceBetweenPoints(s__Spell_startX[s__periodicSpell_spellStruct[ps]] , s__Spell_startY[s__periodicSpell_spellStruct[ps]] , s__Spell_x[s__periodicSpell_spellStruct[ps]] , s__Spell_y[s__periodicSpell_spellStruct[ps]]))
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local real z = parabolaZ(ps.spellStruct.maxDistance / 4 , ps.spellStruct.maxDistance , distanceBetweenPoints(ps.spellStruct.startX , ps.spellStruct.startY , ps.spellStruct.x , ps.spellStruct.y))
 
-    set s__Spell_x[s__periodicSpell_spellStruct[ps]] = polarX(s__Spell_x[s__periodicSpell_spellStruct[ps]] , arrowHail_SPEED , s__Spell_angle[s__periodicSpell_spellStruct[ps]] + s__Spell_chance[s__periodicSpell_spellStruct[ps]])
-    set s__Spell_y[s__periodicSpell_spellStruct[ps]] = polarY(s__Spell_y[s__periodicSpell_spellStruct[ps]] , arrowHail_SPEED , s__Spell_angle[s__periodicSpell_spellStruct[ps]] + s__Spell_chance[s__periodicSpell_spellStruct[ps]])
+    set ps.spellStruct.x = polarX(ps.spellStruct.x , arrowHail_SPEED , ps.spellStruct.angle + ps.spellStruct.chance)
+    set ps.spellStruct.y = polarY(ps.spellStruct.y , arrowHail_SPEED , ps.spellStruct.angle + ps.spellStruct.chance)
 
-    set s__Spell_distance[s__periodicSpell_spellStruct[ps]] = s__Spell_distance[s__periodicSpell_spellStruct[ps]] - arrowHail_SPEED
+    set ps.spellStruct.distance = ps.spellStruct.distance - arrowHail_SPEED
 
-    if s__Spell_distance[s__periodicSpell_spellStruct[ps]] < s__Spell_maxDistance[s__periodicSpell_spellStruct[ps]] / 2 and not s__Spell_isPercent[s__periodicSpell_spellStruct[ps]] then
-        set s__Spell_chance[s__periodicSpell_spellStruct[ps]] = - s__Spell_chance[s__periodicSpell_spellStruct[ps]]
-        set s__Spell_isPercent[s__periodicSpell_spellStruct[ps]] = true
+    if ps.spellStruct.distance < ps.spellStruct.maxDistance / 2 and not ps.spellStruct.isPercent then
+        set ps.spellStruct.chance = - ps.spellStruct.chance
+        set ps.spellStruct.isPercent = true
     endif
 
-    call SetEffectZ(s__Spell_missle[s__periodicSpell_spellStruct[ps]] , z)
-    call SetEffectX(s__Spell_missle[s__periodicSpell_spellStruct[ps]] , s__Spell_x[s__periodicSpell_spellStruct[ps]])
-    call SetEffectY(s__Spell_missle[s__periodicSpell_spellStruct[ps]] , s__Spell_y[s__periodicSpell_spellStruct[ps]])
-    call SetEffectYaw(s__Spell_missle[s__periodicSpell_spellStruct[ps]] , s__Spell_angle[s__periodicSpell_spellStruct[ps]] + s__Spell_chance[s__periodicSpell_spellStruct[ps]])
+    call SetEffectZ(ps.spellStruct.missle , z)
+    call SetEffectX(ps.spellStruct.missle , ps.spellStruct.x)
+    call SetEffectY(ps.spellStruct.missle , ps.spellStruct.y)
+    call SetEffectYaw(ps.spellStruct.missle , ps.spellStruct.angle + ps.spellStruct.chance)
     //call SetEffectPitch(ps.spellStruct.missle, z)
 
-    if s__Spell_distance[s__periodicSpell_spellStruct[ps]] < 50. then
-        call s__periodicSpell_destroy(ps)
+    if ps.spellStruct.distance < 50. then
+        call ps.destroy()
     endif
 
     set ps = 0
@@ -91,41 +91,41 @@ function arrowHail_actions takes nothing returns nothing
     local integer count = arrowHail_DEFAULT_ARROWS_COUNT + arrowHail_ARROWS_PER_LEVEL * level
     local real damage = arrowHail_DEFAULT_DAMAGE + arrowHail_DAMAGE_PER_LEVEL * level
     local string arrowPath = arrowHail_DEFAULT_ARROW_PATH
-    local integer spell = 0
+    local Spell spell = 0
 
     loop
         exitwhen count == 0
-        set spell = s__Spell_make()
+        set spell = Spell.make()
 
-        set s__Spell_name[spell] = "ArrowHail"
-        set s__Spell_effectPath[spell] = arrowHail_DEFAULT_EFFECT_PATH
-        set s__Spell_caster[spell] = caster
-        set s__Spell_level[spell] = GetUnitAbilityLevel(s__Spell_caster[spell], arrowHail_DARK_ARROW_ABILITY_ID)
-        if s__Spell_level[spell] > 0 then
+        set spell.name = "ArrowHail"
+        set spell.effectPath = arrowHail_DEFAULT_EFFECT_PATH
+        set spell.caster = caster
+        set spell.level = GetUnitAbilityLevel(spell.caster, arrowHail_DARK_ARROW_ABILITY_ID)
+        if spell.level > 0 then
             set arrowPath = arrowHail_DARK_ARROW_PATH
-            set s__Spell_effectPath[spell] = arrowHail_DARK_EFFECT_PATH
+            set spell.effectPath = arrowHail_DARK_EFFECT_PATH
         endif
 
-        set s__Spell_missle[spell] = AddSpecialEffect(arrowPath, GetUnitX(caster), GetUnitY(caster))
-        set s__Spell_damage[spell] = damage
-        set s__Spell_x[spell] = GetUnitX(caster)
-        set s__Spell_y[spell] = GetUnitY(caster)
-        set s__Spell_startX[spell] = GetUnitX(caster)
-        set s__Spell_startY[spell] = GetUnitY(caster)
-        set s__Spell_targetX[spell] = getRandomXInRange(GetSpellTargetX() , arrowHail_RANGE)
-        set s__Spell_targetY[spell] = getRandomXInRange(GetSpellTargetY() , arrowHail_RANGE)
-        set s__Spell_chance[spell] = GetRandomInt(- 45, 45)
-        set s__Spell_isPercent[spell] = false
-        set s__Spell_angle[spell] = Angle(s__Spell_x[spell] , s__Spell_y[spell] , s__Spell_targetX[spell] , s__Spell_targetY[spell])
-        set s__Spell_distance[spell] = distanceBetweenPoints(s__Spell_startX[spell] , s__Spell_startY[spell] , s__Spell_targetX[spell] , s__Spell_targetY[spell])
-        set s__Spell_maxDistance[spell] = s__Spell_distance[spell]
+        set spell.missle = AddSpecialEffect(arrowPath, GetUnitX(caster), GetUnitY(caster))
+        set spell.damage = damage
+        set spell.x = GetUnitX(caster)
+        set spell.y = GetUnitY(caster)
+        set spell.startX = GetUnitX(caster)
+        set spell.startY = GetUnitY(caster)
+        set spell.targetX = getRandomXInRange(GetSpellTargetX() , arrowHail_RANGE)
+        set spell.targetY = getRandomXInRange(GetSpellTargetY() , arrowHail_RANGE)
+        set spell.chance = GetRandomInt(- 45, 45)
+        set spell.isPercent = false
+        set spell.angle = Angle(spell.x , spell.y , spell.targetX , spell.targetY)
+        set spell.distance = distanceBetweenPoints(spell.startX , spell.startY , spell.targetX , spell.targetY)
+        set spell.maxDistance = spell.distance
 
-        set s__Spell_onLoopMethod[spell] = "arrowHail_onLoop"
-        set s__Spell_onEndMethod[spell] = "arrowHail_onEnd"
-        set s__Spell_isExpired[spell] = false
-        set s__Spell_time[spell] = 1.
-        set s__Spell_periodic[spell] = 0.04
-        call s__periodicSpell_newWithStruct(spell)
+        set spell.onLoopMethod = "arrowHail_onLoop"
+        set spell.onEndMethod = "arrowHail_onEnd"
+        set spell.isExpired = false
+        set spell.time = 1.
+        set spell.periodic = 0.04
+        call periodicSpell.newWithStruct(spell)
 
         set count = count - 1
     endloop

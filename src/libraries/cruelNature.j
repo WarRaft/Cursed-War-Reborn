@@ -6,43 +6,43 @@ constant string cruelNature_EFFECT_PATH = "Objects\\Spawnmodels\\Undead\\UndeadD
 constant string cruelNature_NAME = "cruelNature"
 
 function cruelNature_onDeathActions takes nothing returns nothing
-    local integer spell = s__periodicSpell_fromUnit(GetKillingUnit() , cruelNature_NAME)
+    local Spell spell = periodicSpell.fromUnit(GetKillingUnit(), cruelNature_NAME)
 
     if spell == 0 then
-        set spell = s__Spell_make()
-        set s__Spell_caster[spell] = GetKillingUnit()
-        set s__Spell_count[spell] = 0
-        call s__Spell_toUnit(spell, s__Spell_caster[spell] , cruelNature_NAME)
+        set spell = Spell.make()
+        set spell.caster = GetKillingUnit()
+        set spell.count = 0
+        call spell.toUnit(spell.caster, cruelNature_NAME)
     endif
 
-    set s__Spell_count[spell] = s__Spell_count[spell] + 1
+    set spell.count = spell.count + 1
 endfunction
 
 function cruelNature_onTowerDeathActions takes nothing returns nothing
-    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , cruelNature_NAME)
+    local Spell spell = periodicSpell.fromUnit(GetTriggerUnit(), cruelNature_NAME)
     local unit caster = GetTriggerUnit()
     local group g = CreateGroup()
     local boolexpr filter
     local unit dummy
 
-    if spell > 0 and s__Spell_count[spell] > 0 then
+    if spell > 0 and spell.count > 0 then
         set lj_unit = caster
         set filter = Filter(function enemyLifeFilter)
         call GroupEnumUnitsInRange(g, GetUnitX(caster), GetUnitY(caster), cruelNature_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
-            exitwhen dummy == null or s__Spell_count[spell] <= 0
+            exitwhen dummy == null or spell.count <= 0
 
             call dealSpellDamage(caster , dummy , cruelNature_DAMAGE)
             call timedEffect(cruelNature_EFFECT_PATH , GetUnitX(dummy) , GetUnitY(dummy) , 2. , 1.)
 
-            set s__Spell_count[spell] = s__Spell_count[spell] - 1
+            set spell.count = spell.count - 1
             call GroupRemoveUnit(g, dummy)
         endloop
     endif
 
-    call s__Spell_deleteStructWithUnit(spell, caster , cruelNature_NAME)
-    call s__Spell_destroy(spell)
+    call spell.deleteStructWithUnit(caster, cruelNature_NAME)
+    call spell.destroy()
 
     call DestroyGroup(g)
     call DestroyBoolExpr(filter)

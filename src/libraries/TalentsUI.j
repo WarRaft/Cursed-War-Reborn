@@ -6,17 +6,17 @@ trigger st__TalentsUI_getByStrId
 function s__TalentsUI_hide takes integer this_ returns nothing
     local integer i = 0
 
-    call s__Background_hide(s__TalentsUI_header[this_])
-    call s__Background_hide(s__TalentsUI_attBg[this_])
-    call s__Background_hide(s__TalentsUI_resBg[this_])
-    call s__Background_hide(s__TalentsUI_heroBg[this_])
-    call s__Background_hide(s__TalentsUI_footer[this_])
-    call s__Text_hide(s__TalentsUI_attTitle[this_])
-    call s__Text_hide(s__TalentsUI_resTitle[this_])
-    call s__Text_hide(s__TalentsUI_heroTitle[this_])
-    call s__Title_hide(s__TalentsUI_title[this_])
-    call s__Title_hide(s__TalentsUI_name[this_])
-    call s__Text_hide(s__TalentsUI_description[this_])
+    call Background(s__TalentsUI_header[this_]).hide()
+    call Background(s__TalentsUI_attBg[this_]).hide()
+    call Background(s__TalentsUI_resBg[this_]).hide()
+    call Background(s__TalentsUI_heroBg[this_]).hide()
+    call Background(s__TalentsUI_footer[this_]).hide()
+    call Text(s__TalentsUI_attTitle[this_]).hide()
+    call Text(s__TalentsUI_resTitle[this_]).hide()
+    call Text(s__TalentsUI_heroTitle[this_]).hide()
+    call Title(s__TalentsUI_title[this_]).hide()
+    call Title(s__TalentsUI_name[this_]).hide()
+    call Text(s__TalentsUI_description[this_]).hide()
 
     loop
         exitwhen i > MAX_TALENT_CAT_SLOTS * 3
@@ -26,24 +26,24 @@ function s__TalentsUI_hide takes integer this_ returns nothing
 endfunction
 
 function s__TalentsUI_onUIInit takes integer this_ returns nothing
-    set s__TalentsUI_header[this_] = s__Background_make("TalentsHeaderBg" , s__Vector2_makeFromPoint(.4 , .52) , s__Vector2_makeFromPoint(.2 , .05))
+    set s__TalentsUI_header[this_] = Background.make("TalentsHeaderBg", Vector2.makeFromPoint(.4, .52), Vector2.makeFromPoint(.2, .05))
 
     //set bg = Background.make("TalentsBg", Vector2.makeFromPoint(.4, .335), Vector2.makeFromPoint(.4, .3))
 
-    set s__TalentsUI_attBg[this_] = s__Background_make("attTalentsBg" , s__Vector2_makeFromPoint(.15 , .365) , s__Vector2_makeFromPoint(.25 , .25))
-    set s__TalentsUI_resBg[this_] = s__Background_make("resTalentsBg" , s__Vector2_makeFromPoint(.4 , .365) , s__Vector2_makeFromPoint(.25 , .25))
-    set s__TalentsUI_heroBg[this_] = s__Background_make("heroTalentsBg" , s__Vector2_makeFromPoint(.65 , .365) , s__Vector2_makeFromPoint(.25 , .25))
+    set s__TalentsUI_attBg[this_] = Background.make("attTalentsBg", Vector2.makeFromPoint(.15, .365), Vector2.makeFromPoint(.25, .25))
+    set s__TalentsUI_resBg[this_] = Background.make("resTalentsBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.25, .25))
+    set s__TalentsUI_heroBg[this_] = Background.make("heroTalentsBg", Vector2.makeFromPoint(.65, .365), Vector2.makeFromPoint(.25, .25))
 
-    set s__TalentsUI_footer[this_] = s__Background_make("TalentsFooterBg" , s__Vector2_makeFromPoint(.4 , .2) , s__Vector2_makeFromPoint(.4 , .075))
+    set s__TalentsUI_footer[this_] = Background.make("TalentsFooterBg", Vector2.makeFromPoint(.4, .2), Vector2.makeFromPoint(.4, .075))
 
-    set s__TalentsUI_attTitle[this_] = s__Text_make("attTalentsTitle" , s__Background_frame[s__TalentsUI_attBg[this_]] , "Атака" , s__Vector2_makeFromPoint(.14 , .47))
-    set s__TalentsUI_resTitle[this_] = s__Text_make("resTalentsTitle" , s__Background_frame[s__TalentsUI_resBg[this_]] , "Ресурсы" , s__Vector2_makeFromPoint(.38 , .47))
-    set s__TalentsUI_heroTitle[this_] = s__Text_make("heroTalentsTitle" , s__Background_frame[s__TalentsUI_heroBg[this_]] , "Герои" , s__Vector2_makeFromPoint(.64 , .47))
+    set s__TalentsUI_attTitle[this_] = Text.make("attTalentsTitle", Background(s__TalentsUI_attBg[this_]).frame, "Атака", Vector2.makeFromPoint(.14, .47))
+    set s__TalentsUI_resTitle[this_] = Text.make("resTalentsTitle", Background(s__TalentsUI_resBg[this_]).frame, "Ресурсы", Vector2.makeFromPoint(.38, .47))
+    set s__TalentsUI_heroTitle[this_] = Text.make("heroTalentsTitle", Background(s__TalentsUI_heroBg[this_]).frame, "Герои", Vector2.makeFromPoint(.64, .47))
 
-    set s__TalentsUI_title[this_] = s__Title_make("TalentsTitle" , s__Background_frame[s__TalentsUI_header[this_]] , "ВЫБОР ТАЛАНТА" , s__Vector2_makeFromPoint(.35 , .525))
-    set s__TalentsUI_name[this_] = s__Title_make("TalentName" , s__Background_frame[s__TalentsUI_footer[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .23))
-    set s__TalentsUI_description[this_] = s__Text_make("talentDescription" , s__Background_frame[s__TalentsUI_footer[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .21))
-    call SetCLayoutFrameWidth(s__Text_frame[s__TalentsUI_description[this_]] , .35)
+    set s__TalentsUI_title[this_] = Title.make("TalentsTitle", Background(s__TalentsUI_header[this_]).frame, "ВЫБОР ТАЛАНТА", Vector2.makeFromPoint(.35, .525))
+    set s__TalentsUI_name[this_] = Title.make("TalentName", Background(s__TalentsUI_footer[this_]).frame, "???", Vector2.makeFromPoint(.225, .23))
+    set s__TalentsUI_description[this_] = Text.make("talentDescription", Background(s__TalentsUI_footer[this_]).frame, "???", Vector2.makeFromPoint(.225, .21))
+    call SetCLayoutFrameWidth(Text(s__TalentsUI_description[this_]).frame , .35)
 
     set lj_int = this_
     call ExecuteFunc("s__TalentsUI_makeAttButtons")
@@ -51,7 +51,7 @@ function s__TalentsUI_onUIInit takes integer this_ returns nothing
     call ExecuteFunc("s__TalentsUI_makeHeroButtons")
     //call ExecuteFunc("s__TalentsUI_makeAllButtons")
 
-    set lj_selector = s__Selector_make("talentSelector" , s__Vector2_makeFromPoint(.0 , .0) , s__Vector2_makeFromPoint(.05 , .05))
+    set lj_selector = Selector.make("talentSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
 
     call sc__TalentsUI_hide(this_)
 endfunction
@@ -59,15 +59,15 @@ endfunction
 function s__TalentsUI_show takes integer this_ returns nothing
     local integer i = 0
 
-    call s__Background_show(s__TalentsUI_header[this_])
-    call s__Background_show(s__TalentsUI_attBg[this_])
-    call s__Background_show(s__TalentsUI_resBg[this_])
-    call s__Background_show(s__TalentsUI_heroBg[this_])
-    call s__Background_show(s__TalentsUI_footer[this_])
-    call s__Text_show(s__TalentsUI_attTitle[this_])
-    call s__Text_show(s__TalentsUI_resTitle[this_])
-    call s__Text_show(s__TalentsUI_heroTitle[this_])
-    call s__Title_show(s__TalentsUI_title[this_])
+    call Background(s__TalentsUI_header[this_]).show()
+    call Background(s__TalentsUI_attBg[this_]).show()
+    call Background(s__TalentsUI_resBg[this_]).show()
+    call Background(s__TalentsUI_heroBg[this_]).show()
+    call Background(s__TalentsUI_footer[this_]).show()
+    call Text(s__TalentsUI_attTitle[this_]).show()
+    call Text(s__TalentsUI_resTitle[this_]).show()
+    call Text(s__TalentsUI_heroTitle[this_]).show()
+    call Title(s__TalentsUI_title[this_]).show()
 
     loop
         exitwhen i > MAX_TALENT_CAT_SLOTS * 3
@@ -78,11 +78,11 @@ endfunction
 
 function s__TalentsUI_updateInfo takes integer this_, integer talentId returns nothing
 
-    call s__Title_setText(s__TalentsUI_name[this_], s__TalentsTitle[talentId])
-    call s__Text_setText(s__TalentsUI_description[this_], s__TalentsDesc[talentId])
+    call Title(s__TalentsUI_name[this_]).setText(s__TalentsTitle[talentId])
+    call Text(s__TalentsUI_description[this_]).setText(s__TalentsDesc[talentId])
 
-    call s__Title_show(s__TalentsUI_name[this_])
-    call s__Text_show(s__TalentsUI_description[this_])
+    call Title(s__TalentsUI_name[this_]).show()
+    call Text(s__TalentsUI_description[this_]).show()
 endfunction
 
 //Generated method caller for TalentsUI.hide
@@ -171,23 +171,23 @@ endfunction
 
 function sa__TalentsUI_onUIInit takes nothing returns boolean
     local integer this_ = f__arg_this
-    set s__TalentsUI_header[this_] = s__Background_make("TalentsHeaderBg" , s__Vector2_makeFromPoint(.4 , .52) , s__Vector2_makeFromPoint(.2 , .05))
-    set s__TalentsUI_attBg[this_] = s__Background_make("attTalentsBg" , s__Vector2_makeFromPoint(.15 , .365) , s__Vector2_makeFromPoint(.25 , .25))
-    set s__TalentsUI_resBg[this_] = s__Background_make("resTalentsBg" , s__Vector2_makeFromPoint(.4 , .365) , s__Vector2_makeFromPoint(.25 , .25))
-    set s__TalentsUI_heroBg[this_] = s__Background_make("heroTalentsBg" , s__Vector2_makeFromPoint(.65 , .365) , s__Vector2_makeFromPoint(.25 , .25))
-    set s__TalentsUI_footer[this_] = s__Background_make("TalentsFooterBg" , s__Vector2_makeFromPoint(.4 , .2) , s__Vector2_makeFromPoint(.4 , .075))
-    set s__TalentsUI_attTitle[this_] = s__Text_make("attTalentsTitle" , s__Background_frame[s__TalentsUI_attBg[this_]] , "Атака" , s__Vector2_makeFromPoint(.14 , .47))
-    set s__TalentsUI_resTitle[this_] = s__Text_make("resTalentsTitle" , s__Background_frame[s__TalentsUI_resBg[this_]] , "Ресурсы" , s__Vector2_makeFromPoint(.38 , .47))
-    set s__TalentsUI_heroTitle[this_] = s__Text_make("heroTalentsTitle" , s__Background_frame[s__TalentsUI_heroBg[this_]] , "Герои" , s__Vector2_makeFromPoint(.64 , .47))
-    set s__TalentsUI_title[this_] = s__Title_make("TalentsTitle" , s__Background_frame[s__TalentsUI_header[this_]] , "ВЫБОР ТАЛАНТА" , s__Vector2_makeFromPoint(.35 , .525))
-    set s__TalentsUI_name[this_] = s__Title_make("TalentName" , s__Background_frame[s__TalentsUI_footer[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .23))
-    set s__TalentsUI_description[this_] = s__Text_make("talentDescription" , s__Background_frame[s__TalentsUI_footer[this_]] , "???" , s__Vector2_makeFromPoint(.225 , .21))
-    call SetCLayoutFrameWidth(s__Text_frame[s__TalentsUI_description[this_]] , .35)
+    set s__TalentsUI_header[this_] = Background.make("TalentsHeaderBg", Vector2.makeFromPoint(.4, .52), Vector2.makeFromPoint(.2, .05))
+    set s__TalentsUI_attBg[this_] = Background.make("attTalentsBg", Vector2.makeFromPoint(.15, .365), Vector2.makeFromPoint(.25, .25))
+    set s__TalentsUI_resBg[this_] = Background.make("resTalentsBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.25, .25))
+    set s__TalentsUI_heroBg[this_] = Background.make("heroTalentsBg", Vector2.makeFromPoint(.65, .365), Vector2.makeFromPoint(.25, .25))
+    set s__TalentsUI_footer[this_] = Background.make("TalentsFooterBg", Vector2.makeFromPoint(.4, .2), Vector2.makeFromPoint(.4, .075))
+    set s__TalentsUI_attTitle[this_] = Text.make("attTalentsTitle", Background(s__TalentsUI_attBg[this_]).frame, "Атака", Vector2.makeFromPoint(.14, .47))
+    set s__TalentsUI_resTitle[this_] = Text.make("resTalentsTitle", Background(s__TalentsUI_resBg[this_]).frame, "Ресурсы", Vector2.makeFromPoint(.38, .47))
+    set s__TalentsUI_heroTitle[this_] = Text.make("heroTalentsTitle", Background(s__TalentsUI_heroBg[this_]).frame, "Герои", Vector2.makeFromPoint(.64, .47))
+    set s__TalentsUI_title[this_] = Title.make("TalentsTitle", Background(s__TalentsUI_header[this_]).frame, "ВЫБОР ТАЛАНТА", Vector2.makeFromPoint(.35, .525))
+    set s__TalentsUI_name[this_] = Title.make("TalentName", Background(s__TalentsUI_footer[this_]).frame, "???", Vector2.makeFromPoint(.225, .23))
+    set s__TalentsUI_description[this_] = Text.make("talentDescription", Background(s__TalentsUI_footer[this_]).frame, "???", Vector2.makeFromPoint(.225, .21))
+    call SetCLayoutFrameWidth(Text(s__TalentsUI_description[this_]).frame , .35)
     set lj_int = this_
     call ExecuteFunc("s__TalentsUI_makeAttButtons")
     call ExecuteFunc("s__TalentsUI_makeResButtons")
     call ExecuteFunc("s__TalentsUI_makeHeroButtons")
-    set lj_selector = s__Selector_make("talentSelector" , s__Vector2_makeFromPoint(.0 , .0) , s__Vector2_makeFromPoint(.05 , .05))
+    set lj_selector = Selector.make("talentSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
     call sc__TalentsUI_hide(this_)
     return true
 endfunction
@@ -195,25 +195,25 @@ endfunction
 function sa__TalentsUI_updateInfo takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer talentId = f__arg_integer1
-    call s__Title_setText(s__TalentsUI_name[this_], s__TalentsTitle[talentId])
-    call s__Text_setText(s__TalentsUI_description[this_], s__TalentsDesc[talentId])
-    call s__Title_show(s__TalentsUI_name[this_])
-    call s__Text_show(s__TalentsUI_description[this_])
+    call Title(s__TalentsUI_name[this_]).setText(s__TalentsTitle[talentId])
+    call Text(s__TalentsUI_description[this_]).setText(s__TalentsDesc[talentId])
+    call Title(s__TalentsUI_name[this_]).show()
+    call Text(s__TalentsUI_description[this_]).show()
     return true
 endfunction
 
 function sa__TalentsUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer i = 0
-    call s__Background_show(s__TalentsUI_header[this_])
-    call s__Background_show(s__TalentsUI_attBg[this_])
-    call s__Background_show(s__TalentsUI_resBg[this_])
-    call s__Background_show(s__TalentsUI_heroBg[this_])
-    call s__Background_show(s__TalentsUI_footer[this_])
-    call s__Text_show(s__TalentsUI_attTitle[this_])
-    call s__Text_show(s__TalentsUI_resTitle[this_])
-    call s__Text_show(s__TalentsUI_heroTitle[this_])
-    call s__Title_show(s__TalentsUI_title[this_])
+    call Background(s__TalentsUI_header[this_]).show()
+    call Background(s__TalentsUI_attBg[this_]).show()
+    call Background(s__TalentsUI_resBg[this_]).show()
+    call Background(s__TalentsUI_heroBg[this_]).show()
+    call Background(s__TalentsUI_footer[this_]).show()
+    call Text(s__TalentsUI_attTitle[this_]).show()
+    call Text(s__TalentsUI_resTitle[this_]).show()
+    call Text(s__TalentsUI_heroTitle[this_]).show()
+    call Title(s__TalentsUI_title[this_]).show()
     loop
         exitwhen i > MAX_TALENT_CAT_SLOTS * 3
         call s__TalentButtonUI_show(s___TalentsUI_btns[s__TalentsUI_btns[this_] + i])
@@ -225,17 +225,17 @@ endfunction
 function sa__TalentsUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer i = 0
-    call s__Background_hide(s__TalentsUI_header[this_])
-    call s__Background_hide(s__TalentsUI_attBg[this_])
-    call s__Background_hide(s__TalentsUI_resBg[this_])
-    call s__Background_hide(s__TalentsUI_heroBg[this_])
-    call s__Background_hide(s__TalentsUI_footer[this_])
-    call s__Text_hide(s__TalentsUI_attTitle[this_])
-    call s__Text_hide(s__TalentsUI_resTitle[this_])
-    call s__Text_hide(s__TalentsUI_heroTitle[this_])
-    call s__Title_hide(s__TalentsUI_title[this_])
-    call s__Title_hide(s__TalentsUI_name[this_])
-    call s__Text_hide(s__TalentsUI_description[this_])
+    call Background(s__TalentsUI_header[this_]).hide()
+    call Background(s__TalentsUI_attBg[this_]).hide()
+    call Background(s__TalentsUI_resBg[this_]).hide()
+    call Background(s__TalentsUI_heroBg[this_]).hide()
+    call Background(s__TalentsUI_footer[this_]).hide()
+    call Text(s__TalentsUI_attTitle[this_]).hide()
+    call Text(s__TalentsUI_resTitle[this_]).hide()
+    call Text(s__TalentsUI_heroTitle[this_]).hide()
+    call Title(s__TalentsUI_title[this_]).hide()
+    call Title(s__TalentsUI_name[this_]).hide()
+    call Text(s__TalentsUI_description[this_]).hide()
     loop
         exitwhen i > MAX_TALENT_CAT_SLOTS * 3
         call s__TalentButtonUI_hide(s___TalentsUI_btns[s__TalentsUI_btns[this_] + i])

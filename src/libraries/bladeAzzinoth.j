@@ -13,13 +13,13 @@ function bladeAzzinoth_actions takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local real damage = GetEventDamage()
     local real count = LoadReal(hash, GetHandleId(caster), bladeAzzinoth_HashString)
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real dmgmana
     set count = count + 1
     if not isUnitAlly(caster , target) then
         if count >= bladeAzzinoth_NEED_DAMAGE then
 
-            if s__User_hasSoloHero(user) then
+            if user.hasSoloHero() then
                 set dmgmana = ( damage + damage * bladeAzzinoth_DAMAGE_COEF ) * bladeAzzinoth_SOLOHERO_COEF
 
                 if GetUnitState(target, UNIT_STATE_MANA) < dmgmana then
@@ -40,7 +40,6 @@ function bladeAzzinoth_actions takes nothing returns nothing
             call SaveReal(hash, GetHandleId(caster), bladeAzzinoth_HashString, count)
         endif
     endif
-
 
 endfunction
 

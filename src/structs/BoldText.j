@@ -1,83 +1,55 @@
 integer ChooseBackdrop
-integer si__BoldText_F = 0
-integer si__BoldText_I = 0
-integer array si__BoldText_V
-string array s__BoldText_id
-integer array s__BoldText_index
-integer array s__BoldText_frame
-string array s__BoldText_text
-integer array s__BoldText_pos
 
-//Generated allocator of BoldText
-function s__BoldText__allocate takes nothing returns integer
-    local integer this_ = si__BoldText_F
-    if this_ != 0 then
-        set si__BoldText_F = si__BoldText_V[this_]
-    else
-        set si__BoldText_I = si__BoldText_I + 1
-        set this_ = si__BoldText_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+struct BoldText
+    string id
+    integer index
+    integer frame
+    string text
+    Vector2 pos
 
-    set si__BoldText_V[this_] = -1
-    return this_
-endfunction
+    method setText takes string text returns nothing
+        set this.text = text
+        call SetFrameText(this.frame , text)
+    endmethod
 
-//Generated destructor of BoldText
-function s__BoldText_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__BoldText_V[this_] != -1 then
-        return
-    endif
-    set si__BoldText_V[this_] = si__BoldText_F
-    set si__BoldText_F = this_
-endfunction
+    method hide takes nothing returns nothing
+        call HideCLayer(this.frame)
+    endmethod
 
-function s__BoldText_setText takes integer this_, string text returns nothing
-    set s__BoldText_text[this_] = text
-    call SetFrameText(s__BoldText_frame[this_] , text)
-endfunction
+    method show takes nothing returns nothing
+        call ShowCLayer(this.frame)
+    endmethod
 
-function s__BoldText_hide takes integer this_ returns nothing
-    call HideCLayer(s__BoldText_frame[this_])
-endfunction        
+    static method get takes string id returns integer
+        return LoadInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID))
+    endmethod
 
-function s__BoldText_show takes integer this_ returns nothing
-    call ShowCLayer(s__BoldText_frame[this_])
-endfunction     
+    static method setObj takes string id, BoldText obj returns nothing
+        call SaveInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID), obj)
+    endmethod
 
-function s__BoldText_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID))
-endfunction
+    static method incIndex takes nothing returns nothing
+        set libFrameBoldText_CUR_INDEX = libFrameBoldText_CUR_INDEX + 1
+        if libFrameBoldText_CUR_INDEX > libFrameBoldText_START + libFrameBoldText_SIZE then
+            set libFrameBoldText_CUR_INDEX = libFrameBoldText_START
+        endif
+    endmethod
 
-function s__BoldText_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID), obj)
-endfunction
+    static method make takes string id, string text, Vector2 pos returns BoldText
+        local BoldText obj = BoldText.allocate()
 
-function s__BoldText_incIndex takes nothing returns nothing
-    set libFrameBoldText_CUR_INDEX = libFrameBoldText_CUR_INDEX + 1
-    if libFrameBoldText_CUR_INDEX > libFrameBoldText_START + libFrameBoldText_SIZE then
-        set libFrameBoldText_CUR_INDEX = libFrameBoldText_START
-    endif
-endfunction
+        set obj.id = id
+        set obj.index = libFrameBoldText_START + libFrameBoldText_CUR_INDEX
+        set obj.frame = CreateCFrameByTagNameEx(libFrameBoldText_FRAME_TYPE , ChooseBackdrop , 0 , 0 , obj.index)
+        set obj.pos = pos
 
-function s__BoldText_make takes string id, string text, integer pos returns integer
-    local integer obj = s__BoldText__allocate()
+        call SetFrameAbsolutePoint(obj.frame , 0 , pos.getX() , pos.getY())
+        call SetFrameText(obj.frame , text)
+        call HideCLayer(obj.frame)
 
-    set s__BoldText_id[obj] = id
-    set s__BoldText_index[obj] = libFrameBoldText_START + libFrameBoldText_CUR_INDEX
-    set s__BoldText_frame[obj] = CreateCFrameByTagNameEx(libFrameBoldText_FRAME_TYPE , ChooseBackdrop , 0 , 0 , s__BoldText_index[obj])
-    set s__BoldText_pos[obj] = pos
+        call BoldText.incIndex()
+        call BoldText.setObj(id, obj)
 
-    call SetFrameAbsolutePoint(s__BoldText_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))
-    call SetFrameText(s__BoldText_frame[obj] , text)
-    call HideCLayer(s__BoldText_frame[obj])
-
-    call s__BoldText_incIndex()
-    call s__BoldText_setObj(id , obj)
-
-    return obj
-endfunction 
+        return obj
+    endmethod
+endstruct

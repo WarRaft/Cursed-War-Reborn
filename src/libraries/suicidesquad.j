@@ -28,8 +28,8 @@ function suicidesquad_onDeathSuicideSquad takes nothing returns nothing
 endfunction
 
 function suicidesquad_onDeathSuicideSquadConditions takes nothing returns boolean
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
-    return s__User_hasSuicideSquad(user) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO)
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
+    return user.hasSuicideSquad() and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO)
 endfunction
 
 function suicidesquad_init takes nothing returns nothing

@@ -35,7 +35,6 @@ function Meteor_damage takes nothing returns nothing
             call stunUnit(dummy , Meteor_STUN_TIME)
         endif
 
-
         call dealSpellDamage(caster , dummy , ddamage)
 
         call GroupRemoveUnit(g, dummy)

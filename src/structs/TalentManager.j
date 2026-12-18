@@ -1,82 +1,53 @@
-integer si__TalentManager_F = 0
-integer si__TalentManager_I = 0
-integer array si__TalentManager_V
+struct TalentManager
 
-//Generated allocator of TalentManager
-function s__TalentManager__allocate takes nothing returns integer
-    local integer this_ = si__TalentManager_F
-    if this_ != 0 then
-        set si__TalentManager_F = si__TalentManager_V[this_]
-    else
-        set si__TalentManager_I = si__TalentManager_I + 1
-        set this_ = si__TalentManager_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    static method get takes integer id returns integer
+        return LoadInteger(hash, StringHash(TALENTS_HASH), id)
+    endmethod
 
-    set si__TalentManager_V[this_] = -1
-    return this_
-endfunction
+    static method getByStrId takes string id returns integer
+        return LoadInteger(hash, StringHash(TALENTS_HASH), StringHash(id))
+    endmethod
 
-//Generated destructor of TalentManager
-function s__TalentManager_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__TalentManager_V[this_] != -1 then
-        return
-    endif
-    set si__TalentManager_V[this_] = si__TalentManager_F
-    set si__TalentManager_F = this_
-endfunction
+    static method getRandom takes nothing returns integer
+        local integer array availableTalents
+        local integer index = 0
+        local integer i = 0
+        local integer talent
 
-function s__TalentManager_get takes integer id returns integer
-    return LoadInteger(hash, StringHash(TALENTS_HASH), id)
-endfunction
+        loop
+            set talent = TalentManager.get(i)
+            exitwhen i > TALENTS_COUNT
 
-function s__TalentManager_getByStrId takes string id returns integer
-    return LoadInteger(hash, StringHash(TALENTS_HASH), StringHash(id))
-endfunction
+            if s__Talent_isActive[talent] then
+                set availableTalents[index] = talent
+                set index = index + 1
+            endif
 
-function s__TalentManager_getRandom takes nothing returns integer
-    local integer array availableTalents
-    local integer index = 0
-    local integer i = 0
-    local integer talent
+            set i = i + 1
+        endloop
 
-    loop
-        set talent = s__TalentManager_get(i)
-        exitwhen i > TALENTS_COUNT
+        return availableTalents[GetRandomInt(0, index - 1)]
+    endmethod
 
-        if s__Talent_isActive[talent] then
-            set availableTalents[index] = talent
-            set index = index + 1
+    static method pick takes integer userId, string talentId returns nothing
+        local User user = User.get(userId)
+        local integer talent = 0
+
+        if user.isTalentPicked() then
+            return
         endif
 
-        set i = i + 1
-    endloop
+        if talentId == RANDOM_TALENT_ID then
+            set talent = TalentManager.getRandom()
+            call playerAddGold(user.playerObj , RANDOM_TALENT_GOLD)
+        else
+            set talent = TalentManager.getByStrId(talentId)
+        endif
 
-    return availableTalents[GetRandomInt(0, index - 1)]
-endfunction
+        if talentId == AQUA_ID and user.defaultName == "Sinamaru" then
+            call SetPlayerName(user.playerObj, "Фута-демон")
+        endif
 
-function s__TalentManager_pick takes integer userId, string talentId returns nothing
-    local integer user = sc__User_get(userId)
-    local integer talent = 0
-
-    if sc__User_isTalentPicked(user) then
-        return
-    endif
-
-    if talentId == RANDOM_TALENT_ID then
-        set talent = s__TalentManager_getRandom()
-        call playerAddGold(s__User_playerObj[user] , RANDOM_TALENT_GOLD)
-    else
-        set talent = s__TalentManager_getByStrId(talentId)
-    endif
-
-    if talentId == AQUA_ID and s__User_defaultName[user] == "Sinamaru" then
-        call SetPlayerName(s__User_playerObj[user], "Фута-демон")
-    endif
-
-    call sc__Talent_pick(talent, user)
-endfunction
+        call sc__Talent_pick(talent, user)
+    endmethod
+endstruct

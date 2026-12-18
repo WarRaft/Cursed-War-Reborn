@@ -7,35 +7,35 @@ constant integer lichKingCrown_MAX_STRENGTH = 25
 constant string lichKingCrown_EFFECT_PATH = "Abilities\\Spells\\Undead\\AnimateDead\\AnimateDeadTarget.mdl"
 
 function lichKingCrown_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
 
-    local real x = getRandomXInRange(GetUnitX(s__Spell_caster[spell]) , 400.)
-    local real y = getRandomXInRange(GetUnitY(s__Spell_caster[spell]) , 400.)
+    local real x = getRandomXInRange(GetUnitX(spell.caster) , 400.)
+    local real y = getRandomXInRange(GetUnitY(spell.caster) , 400.)
 
-    set s__Spell_dummy[spell] = summonUnit(GetOwningPlayer(s__Spell_caster[spell]) , lichKingCrown_SUMMON_ID , x , y , 270. , lichKingCrown_SUMMON_TIME)
-    call SetUnitAnimation(s__Spell_dummy[spell], "birth")
+    set spell.dummy = summonUnit(GetOwningPlayer(spell.caster) , lichKingCrown_SUMMON_ID , x , y , 270. , lichKingCrown_SUMMON_TIME)
+    call SetUnitAnimation(spell.dummy, "birth")
     call instantEffect(lichKingCrown_EFFECT_PATH , x , y , 1.)
-    set s__Spell_dummy[spell] = null
+    set spell.dummy = null
 
     set ps = 0
     set spell = 0
 endfunction
 
 function lichKingCrown_spellActions takes nothing returns nothing
-    local integer spell = s__Spell_make()
+    local Spell spell = Spell.make()
 
-    set s__Spell_name[spell] = "LichKingCrown"
-    set s__Spell_caster[spell] = GetTriggerUnit()
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_time[spell] = GetItemCharges(GetHeroItemById(s__Spell_caster[spell] , lichKingCrown_ITEM_ID)) * lichKingCrown_SPAWN_PERIODIC + lichKingCrown_SPAWN_PERIODIC
-    set s__Spell_periodic[spell] = lichKingCrown_SPAWN_PERIODIC
-    set s__Spell_onLoopMethod[spell] = "lichKingCrown_onLoop"
+    set spell.name = "LichKingCrown"
+    set spell.caster = GetTriggerUnit()
+    set spell.isExpired = true
+    set spell.time = GetItemCharges(GetHeroItemById(spell.caster , lichKingCrown_ITEM_ID)) * lichKingCrown_SPAWN_PERIODIC + lichKingCrown_SPAWN_PERIODIC
+    set spell.periodic = lichKingCrown_SPAWN_PERIODIC
+    set spell.onLoopMethod = "lichKingCrown_onLoop"
 
-    call SetHeroStr(s__Spell_caster[spell], GetHeroStr(s__Spell_caster[spell], false) - GetItemCharges(GetHeroItemById(s__Spell_caster[spell] , lichKingCrown_ITEM_ID)), true)
-    call SetItemCharges(GetHeroItemById(s__Spell_caster[spell] , lichKingCrown_ITEM_ID), 0)
+    call SetHeroStr(spell.caster, GetHeroStr(spell.caster, false) - GetItemCharges(GetHeroItemById(spell.caster , lichKingCrown_ITEM_ID)), true)
+    call SetItemCharges(GetHeroItemById(spell.caster , lichKingCrown_ITEM_ID), 0)
 
-    call s__periodicSpell_newWithStruct(spell)
+    call periodicSpell.newWithStruct(spell)
 
     set spell = 0
 endfunction

@@ -1,36 +1,36 @@
 real array s__monolith_RANGE
-function s__monolith_onCast takes integer this_, integer data returns nothing
-    local unit mon = CreateUnit(GetOwningPlayer(s__spellData_caster[data]), s__monolith_SUMMON_ID[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]), 270.)
-    local integer sp = s__periodicSpell_fromUnit(s__spellData_caster[data] , s__monolith_SPELL_HASH[this_])
+function s__monolith_onCast takes integer this_, spellData data returns nothing
+    local unit mon = CreateUnit(GetOwningPlayer(data.caster), s__monolith_SUMMON_ID[this_], data.pointPos.getX(), data.pointPos.getY(), 270.)
+    local Spell sp = periodicSpell.fromUnit(data.caster, s__monolith_SPELL_HASH[this_])
 
     if sp > 0 then
-        call KillUnit(s__Spell_target[sp])
-        call ShowUnit(s__Spell_target[sp], false)
-        call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
-        call s__Spell_destroy(sp)
+        call KillUnit(sp.target)
+        call ShowUnit(sp.target, false)
+        call sp.deleteStructWithUnit(sp.caster, s__monolith_SPELL_HASH[this_])
+        call sp.destroy()
     endif
 
-    set sp = s__Spell_make()
-    set s__Spell_caster[sp] = s__spellData_caster[data]
-    set s__Spell_target[sp] = mon
-    call s__Spell_toUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
+    set sp = Spell.make()
+    set sp.caster = data.caster
+    set sp.target = mon
+    call sp.toUnit(sp.caster, s__monolith_SPELL_HASH[this_])
 
     set sp = 0
 endfunction
 
-function s__monolith_onDeath takes integer this_, integer data returns nothing
-    local integer sp = s__periodicSpell_fromUnit(s__spellData_caster[data] , s__monolith_SPELL_HASH[this_])
+function s__monolith_onDeath takes integer this_, spellData data returns nothing
+    local Spell sp = periodicSpell.fromUnit(data.caster, s__monolith_SPELL_HASH[this_])
 
-    call ReviveHero(s__Spell_caster[sp], GetUnitX(s__Spell_target[sp]), GetUnitY(s__Spell_target[sp]), true)
-    call UnitResetCooldown(s__Spell_caster[sp])
-    call setUnitHealth(s__Spell_caster[sp] , GetUnitState(s__Spell_caster[sp], UNIT_STATE_MAX_LIFE))
-    call setUnitMana(s__Spell_caster[sp] , GetUnitState(s__Spell_caster[sp], UNIT_STATE_MAX_MANA))
-    call setTimedInvul(s__Spell_caster[sp] , 1.)
-    call KillUnit(s__Spell_target[sp])
-    call ShowUnit(s__Spell_target[sp], false)
+    call ReviveHero(sp.caster, GetUnitX(sp.target), GetUnitY(sp.target), true)
+    call UnitResetCooldown(sp.caster)
+    call setUnitHealth(sp.caster , GetUnitState(sp.caster, UNIT_STATE_MAX_LIFE))
+    call setUnitMana(sp.caster , GetUnitState(sp.caster, UNIT_STATE_MAX_MANA))
+    call setTimedInvul(sp.caster , 1.)
+    call KillUnit(sp.target)
+    call ShowUnit(sp.target, false)
 
-    call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
-    call s__Spell_destroy(sp)
+    call sp.deleteStructWithUnit(sp.caster, s__monolith_SPELL_HASH[this_])
+    call sp.destroy()
 endfunction
 
 //Generated allocator of monolith
@@ -61,15 +61,15 @@ function s__monolith__allocate takes nothing returns integer
 endfunction
 
 function s__monolith_deathConditions takes integer this_, unit caster returns boolean
-    local integer sp = s__periodicSpell_fromUnit(caster , s__monolith_SPELL_HASH[this_])
+    local Spell sp = periodicSpell.fromUnit(caster, s__monolith_SPELL_HASH[this_])
 
     if sp <= 0 then
         return false
     endif
 
-    if not UnitAlive(s__Spell_target[sp]) then
-        call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
-        call s__Spell_destroy(sp)
+    if not UnitAlive(sp.target) then
+        call sp.deleteStructWithUnit(sp.caster, s__monolith_SPELL_HASH[this_])
+        call sp.destroy()
         return false
     endif
 
@@ -90,19 +90,19 @@ endfunction
 
 function sa__monolith_onCast takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
-    local unit mon = CreateUnit(GetOwningPlayer(s__spellData_caster[data]), s__monolith_SUMMON_ID[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]), 270.)
-    local integer sp = s__periodicSpell_fromUnit(s__spellData_caster[data] , s__monolith_SPELL_HASH[this_])
+    local spellData data = f__arg_integer1
+    local unit mon = CreateUnit(GetOwningPlayer(data.caster), s__monolith_SUMMON_ID[this_], data.pointPos.getX(), data.pointPos.getY(), 270.)
+    local Spell sp = periodicSpell.fromUnit(data.caster, s__monolith_SPELL_HASH[this_])
     if sp > 0 then
-        call KillUnit(s__Spell_target[sp])
-        call ShowUnit(s__Spell_target[sp], false)
-        call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
-        call s__Spell_destroy(sp)
+        call KillUnit(sp.target)
+        call ShowUnit(sp.target, false)
+        call sp.deleteStructWithUnit(sp.caster, s__monolith_SPELL_HASH[this_])
+        call sp.destroy()
     endif
-    set sp = s__Spell_make()
-    set s__Spell_caster[sp] = s__spellData_caster[data]
-    set s__Spell_target[sp] = mon
-    call s__Spell_toUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
+    set sp = Spell.make()
+    set sp.caster = data.caster
+    set sp.target = mon
+    call sp.toUnit(sp.caster, s__monolith_SPELL_HASH[this_])
     set sp = 0
     return true
 endfunction
@@ -114,17 +114,17 @@ endfunction
 
 function sa__monolith_onDeath takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
-    local integer sp = s__periodicSpell_fromUnit(s__spellData_caster[data] , s__monolith_SPELL_HASH[this_])
-    call ReviveHero(s__Spell_caster[sp], GetUnitX(s__Spell_target[sp]), GetUnitY(s__Spell_target[sp]), true)
-    call UnitResetCooldown(s__Spell_caster[sp])
-    call setUnitHealth(s__Spell_caster[sp] , GetUnitState(s__Spell_caster[sp], UNIT_STATE_MAX_LIFE))
-    call setUnitMana(s__Spell_caster[sp] , GetUnitState(s__Spell_caster[sp], UNIT_STATE_MAX_MANA))
-    call setTimedInvul(s__Spell_caster[sp] , 1.)
-    call KillUnit(s__Spell_target[sp])
-    call ShowUnit(s__Spell_target[sp], false)
-    call s__Spell_deleteStructWithUnit(sp, s__Spell_caster[sp] , s__monolith_SPELL_HASH[this_])
-    call s__Spell_destroy(sp)
+    local spellData data = f__arg_integer1
+    local Spell sp = periodicSpell.fromUnit(data.caster, s__monolith_SPELL_HASH[this_])
+    call ReviveHero(sp.caster, GetUnitX(sp.target), GetUnitY(sp.target), true)
+    call UnitResetCooldown(sp.caster)
+    call setUnitHealth(sp.caster , GetUnitState(sp.caster, UNIT_STATE_MAX_LIFE))
+    call setUnitMana(sp.caster , GetUnitState(sp.caster, UNIT_STATE_MAX_MANA))
+    call setTimedInvul(sp.caster , 1.)
+    call KillUnit(sp.target)
+    call ShowUnit(sp.target, false)
+    call sp.deleteStructWithUnit(sp.caster, s__monolith_SPELL_HASH[this_])
+    call sp.destroy()
     return true
 endfunction
 

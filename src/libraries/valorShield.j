@@ -23,28 +23,28 @@ endfunction
 function valorShield_onDamageActions takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local real damage = GetEventDamage()
-    local integer spell = s__periodicSpell_fromUnit(target , VALOR_SHIELD_ID)
+    local Spell spell = periodicSpell.fromUnit(target, VALOR_SHIELD_ID)
 
     local boolean wait = unitHasFullHealth(target)
 
-    call healUnit(s__Spell_caster[spell] , s__Spell_caster[spell] , damage * valorShield_DEFENSE_COEF , false , wait , false)
+    call healUnit(spell.caster , spell.caster , damage * valorShield_DEFENSE_COEF , false , wait , false)
 endfunction
 
 function valorShield_actions takes nothing returns nothing
     local boolean status = OrderId(valorShield_ON_ORDER_ID) == GetIssuedOrderId()
     local unit caster = GetOrderedUnit()
-    local integer spell = 0
+    local Spell spell = 0
 
     if status then
-        set spell = s__Spell_make()
-        set s__Spell_caster[spell] = caster
-        set s__Spell_eff[spell] = AddSpecialEffectTarget(valorShield_EFFECT_PATH, caster, valorShield_EFFECT_ATTACH)
-        call s__Spell_toUnit(spell, caster , VALOR_SHIELD_ID)
+        set spell = Spell.make()
+        set spell.caster = caster
+        set spell.eff = AddSpecialEffectTarget(valorShield_EFFECT_PATH, caster, valorShield_EFFECT_ATTACH)
+        call spell.toUnit(caster, VALOR_SHIELD_ID)
     else
-        set spell = s__periodicSpell_fromUnit(caster , VALOR_SHIELD_ID)
+        set spell = periodicSpell.fromUnit(caster, VALOR_SHIELD_ID)
         if spell > 0 then
-            call s__Spell_deleteStructWithUnit(spell, caster , VALOR_SHIELD_ID)
-            call s__Spell_destroy(spell)
+            call spell.deleteStructWithUnit(caster, VALOR_SHIELD_ID)
+            call spell.destroy()
         endif
     endif
 
@@ -65,7 +65,7 @@ function valorShield_conditions takes nothing returns boolean
 endfunction
 
 function valorShield_onDamageConditions takes nothing returns boolean
-    return s__Spell_isSavedWithUnit(GetTriggerUnit() , VALOR_SHIELD_ID)
+    return Spell.isSavedWithUnit(GetTriggerUnit(), VALOR_SHIELD_ID)
 endfunction
 
 function valorShield_init takes nothing returns nothing

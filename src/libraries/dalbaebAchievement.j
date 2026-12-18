@@ -6,27 +6,27 @@ quest dalbaebAchievement_QUEST = null
 questitem dalbaebAchievement_TASK_ITEM = null
 
 function dalbaebAchievement_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
-    local integer killUser = 0
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
+    local User killUser = 0
 
-    set s__Stats_heroDeaths[s__User_stats[user]] = s__Stats_heroDeaths[s__User_stats[user]] + 1
+    set user.stats.heroDeaths = user.stats.heroDeaths + 1
     if GetKillingUnit() != null then
-        set killUser = sc__User_get(getOwnerId(GetKillingUnit()))
-        set s__Stats_heroKills[s__User_stats[killUser]] = s__Stats_heroKills[s__User_stats[killUser]] + 1
+        set killUser = User.get(getOwnerId(GetKillingUnit()))
+        set killUser.stats.heroKills = killUser.stats.heroKills + 1
     endif
 
-    if s__Stats_heroDeaths[s__User_stats[user]] == 10 then
-        if s__User_isLocalPlayer(user) then
+    if user.stats.heroDeaths == 10 then
+        if user.isLocalPlayer() then
             call QuestSetCompleted(dalbaebAchievement_QUEST, true)
             call QuestItemSetCompleted(dalbaebAchievement_TASK_ITEM, true)
         endif
-    elseif s__Stats_heroDeaths[s__User_stats[user]] > 10 then
-        call AdjustPlayerStateBJ(25, s__User_playerObj[user], PLAYER_STATE_RESOURCE_GOLD)
-        call createGoldTextTag(s__User_playerObj[user] , 25 , GetUnitX(GetTriggerUnit()) , GetUnitY(GetTriggerUnit()))
+    elseif user.stats.heroDeaths > 10 then
+        call AdjustPlayerStateBJ(25, user.playerObj, PLAYER_STATE_RESOURCE_GOLD)
+        call createGoldTextTag(user.playerObj , 25 , GetUnitX(GetTriggerUnit()) , GetUnitY(GetTriggerUnit()))
     endif
 
-    if s__User_isLocalPlayer(user) then
-        call QuestItemSetDescription(dalbaebAchievement_TASK_ITEM, "Погибнуть героем 10 раз (" + I2S(s__Stats_heroDeaths[s__User_stats[user]]) + "/10)")
+    if user.isLocalPlayer() then
+        call QuestItemSetDescription(dalbaebAchievement_TASK_ITEM, "Погибнуть героем 10 раз (" + I2S(user.stats.heroDeaths) + "/10)")
     endif
 endfunction
 

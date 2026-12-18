@@ -12,14 +12,14 @@ constant string darkArrow_EFFECT_PATH = "Objects\\Spawnmodels\\Undead\\UndeadDis
 function darkArrow_deathActions takes nothing returns nothing
     local unit caster = GetKillingUnit()
     local unit target = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
 
     local integer level = GetUnitAbilityLevel(caster, darkArrow_SPELL_ID) - 1
     local integer count = 1
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set count = 2
     endif
 
@@ -27,7 +27,7 @@ function darkArrow_deathActions takes nothing returns nothing
     loop
         exitwhen count == 0
 
-        call createDarkSkeleton(s__User_playerObj[user] , level , x , y)
+        call createDarkSkeleton(user.playerObj , level , x , y)
 
         set count = count - 1
     endloop

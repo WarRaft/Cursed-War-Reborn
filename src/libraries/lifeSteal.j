@@ -28,7 +28,7 @@ function lifeSteal_SetTime takes nothing returns nothing
     local unit ltarget = LoadUnitHandle(hash, GetHandleId(timerz), StringHash("Zamena1"))
     local real timez = LoadReal(hash, GetHandleId(timerz), StringHash("Zamena3"))
     local lightning llig
-    local integer user = sc__User_get(getOwnerId(lcast))
+    local User user = User.get(getOwnerId(lcast))
     local real drainHeal = LoadReal(hash, GetHandleId(timerz), StringHash("Drain"))
     set llig = LoadLightningHandle(hash, GetHandleId(timerz), StringHash("Zamena4"))
     set timez = timez - lifeSteal_PERIODIC
@@ -44,7 +44,7 @@ function lifeSteal_SetTime takes nothing returns nothing
         call FlushChildHashtable(hash, GetHandleId(timerz))
     else
         call dealSpellDamage(lcast , ltarget , drainHeal)
-        if not s__User_hasSoloHero(user) then
+        if not user.hasSoloHero() then
             call dealSpellDamage(ltarget , lcast , drainHeal * - 1)
         else
             call dealSpellDamage(ltarget , lcast , drainHeal * - 1 * lifeSteal_SOLOHERO_DRAIN_COEF)
@@ -67,9 +67,9 @@ function lifeSteal_actions takes nothing returns nothing
     local real y
     local unit dummy
     local integer max = lifeSteal_MAX_COUNT
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set max = lifeSteal_SOLOHERO_MAX_COUNT
     endif
 

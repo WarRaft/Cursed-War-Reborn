@@ -25,11 +25,11 @@ function undeadUltimate_onControl takes nothing returns nothing
 endfunction
 
 function undeadUltimate_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
     local unit caster = GetTriggerUnit()
     local boolexpr filter
 
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
     call UnitRemoveAbility(GetTriggerUnit(), undeadUltimate_SPELL_ID)
 
     set lj_unit = caster

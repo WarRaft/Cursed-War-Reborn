@@ -37,11 +37,9 @@ function deathGold_actions takes nothing returns nothing
             endif
         endif
 
-
         exitwhen dummy == null
         call GroupRemoveUnit(g, dummy)
     endloop
-
 
     call DestroyBoolExpr(filter)
     call DestroyGroup(g)

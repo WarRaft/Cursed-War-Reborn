@@ -3,7 +3,7 @@ function castle_init takes nothing returns nothing
 endfunction
 
 function castle_onLowHpDamage takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(lj_unit))
+    local User user = User.get(getOwnerId(lj_unit))
     // ping on minimap
     // CastAbilityPosition
     // CastAbilityBasic
@@ -11,20 +11,20 @@ function castle_onLowHpDamage takes nothing returns nothing
 
     call PingMinimap(GetUnitX(lj_unit), GetUnitY(lj_unit), 1.)
 
-    if s__User_isUltimateUsed[user] then
+    if user.isUltimateUsed then
         return
     endif
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
 
-    if s__User_raceId[user] == ALLIANCE_ID then
+    if user.raceId == ALLIANCE_ID then
         call IssueImmediateOrder(lj_unit, "cloudoffog")
-    elseif s__User_raceId[user] == HORDE_ID then
+    elseif user.raceId == HORDE_ID then
         call IssueImmediateOrder(lj_unit, "cloudoffog")
-    elseif s__User_raceId[user] == UNDEAD_ID then
+    elseif user.raceId == UNDEAD_ID then
         call IssueImmediateOrder(lj_unit, "cloudoffog")
-    elseif s__User_raceId[user] == NIGHTELF_ID then
+    elseif user.raceId == NIGHTELF_ID then
         call IssueImmediateOrder(lj_unit, "cloudoffog")
-    elseif s__User_raceId[user] == DEMON_ID then
+    elseif user.raceId == DEMON_ID then
         call CastAbilityTargetGround('A03N' , lj_unit , 1 , GetUnitX(lj_unit) , GetUnitY(lj_unit) , true)
         call StartUnitAbilityCooldown(lj_unit , 'A03N' , 30)
     endif

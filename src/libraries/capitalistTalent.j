@@ -4,14 +4,14 @@ constant integer capitalistTalent_GOLD_END = 2000
 constant real capitalistTalent_WAIT_TIME_END = 1800
 constant real capitalistTalent_WAIT_TIME_MEDIUM = 900
 
-function s__capitalist_onPick takes integer this_, integer user returns nothing
-    call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_START)
+function s__capitalist_onPick takes integer this_, User user returns nothing
+    call playerAddGold(user.playerObj , capitalistTalent_GOLD_START)
 endfunction
 
-function s__capitalist_pick takes integer this_, integer user returns nothing
-    call setPlayerTalentIcon(s__User_id[user] , sc__capitalist_getIcon(this_))
+function s__capitalist_pick takes integer this_, User user returns nothing
+    call setPlayerTalentIcon(user.id , sc__capitalist_getIcon(this_))
     set s__Talent_isAlreadyPicked[this_] = true
-    set s__User_talent[user] = this_
+    set user.talent = this_
     call s__capitalist_onPick(this_, user)
 endfunction
 
@@ -44,28 +44,28 @@ function s__capitalist__allocate takes nothing returns integer
 endfunction
 
 function s__capitalist_onEndTimeAction takes nothing returns nothing
-    local integer user = 0
+    local User user = 0
     local integer i = 0
 
     loop
         exitwhen i > 5
-        set user = sc__User_get(i)
-        if s__User_hasCapitalist(user) then
-            call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_END)
+        set user = User.get(i)
+        if user.hasCapitalist() then
+            call playerAddGold(user.playerObj , capitalistTalent_GOLD_END)
         endif
         set i = i + 1
     endloop
 endfunction 
 
 function s__capitalist_onMediumTimeAction takes nothing returns nothing
-    local integer user = 0
+    local User user = 0
     local integer i = 0
 
     loop
         exitwhen i > 5
-        set user = sc__User_get(i)
-        if s__User_hasCapitalist(user) then
-            call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_MEDIUM)
+        set user = User.get(i)
+        if user.hasCapitalist() then
+            call playerAddGold(user.playerObj , capitalistTalent_GOLD_MEDIUM)
         endif
         set i = i + 1
     endloop
@@ -94,8 +94,8 @@ function s__capitalist_onInit takes nothing returns nothing
 endfunction 
 
 function sa__capitalist_onPick takes nothing returns boolean
-    local integer user = f__arg_integer1
-    call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_START)
+    local User user = f__arg_integer1
+    call playerAddGold(user.playerObj , capitalistTalent_GOLD_START)
     return true
 endfunction
 
@@ -138,10 +138,10 @@ endfunction
 
 function sa__capitalist_pick takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer user = f__arg_integer1
-    call setPlayerTalentIcon(s__User_id[user] , sc__capitalist_getIcon(this_))
+    local User user = f__arg_integer1
+    call setPlayerTalentIcon(user.id , sc__capitalist_getIcon(this_))
     set s__Talent_isAlreadyPicked[this_] = true
-    set s__User_talent[user] = this_
+    set user.talent = this_
     call s__capitalist_onPick(this_, user)
     return true
 endfunction

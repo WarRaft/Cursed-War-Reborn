@@ -68,7 +68,6 @@ function Explosion_actions takes nothing returns nothing
 
     local real ddamage = 0.
 
-
     set lj_unit = caster
     set filter = Filter(function enemyFilter)
 
@@ -88,7 +87,6 @@ function Explosion_actions takes nothing returns nothing
         else
             call stunUnit(dummy , Explosion_STUN_TIME)
         endif
-
 
         call dealSpellDamage(caster , dummy , ddamage)
 
@@ -125,11 +123,11 @@ endfunction
 
 function Explosion_onCancel takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer spell = s__periodicSpell_fromUnit(caster , Explosion_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(caster, Explosion_SPELL_NAME)
 
     if spell != 0 then
-        call s__Spell_deleteStructWithUnit(spell, caster , Explosion_SPELL_NAME)
-        call s__Spell_destroy(spell)
+        call spell.deleteStructWithUnit(caster, Explosion_SPELL_NAME)
+        call spell.destroy()
     endif
 
 endfunction

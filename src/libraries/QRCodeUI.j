@@ -3,11 +3,11 @@ function s__QRCodeUI_get takes integer id returns integer
 endfunction
 
 function s__QRCodeUI_onUIInit takes integer this_ returns nothing
-    set s__QRCodeUI_qrcode[this_] = s__Icon_make("QRCode" , GetGameUI() , "qrtg.tga" , s__Vector2_makeFromPoint(.005 , .0125) , s__Vector2_makeFromPoint(.075 , .075))
-    call s__Icon_show(s__QRCodeUI_qrcode[this_])
+    set s__QRCodeUI_qrcode[this_] = Icon.make("QRCode", GetGameUI(), "qrtg.tga", Vector2.makeFromPoint(.005, .0125), Vector2.makeFromPoint(.075, .075))
+    call Icon(s__QRCodeUI_qrcode[this_]).show()
 
-    set s__QRCodeUI_url[this_] = s__Text_make("QRText" , GetGameUI() , "t.me/librehub" , s__Vector2_makeFromPoint(.0385 , .019))
-    call s__Text_show(s__QRCodeUI_url[this_])
+    set s__QRCodeUI_url[this_] = Text.make("QRText", GetGameUI(), "t.me/librehub", Vector2.makeFromPoint(.0385, .019))
+    call Text(s__QRCodeUI_url[this_]).show()
 endfunction
 
 //Generated allocator of QRCodeUI
@@ -48,10 +48,10 @@ endfunction
 
 function sa__QRCodeUI_onUIInit takes nothing returns boolean
     local integer this_ = f__arg_this
-    set s__QRCodeUI_qrcode[this_] = s__Icon_make("QRCode" , GetGameUI() , "qrtg.tga" , s__Vector2_makeFromPoint(.005 , .0125) , s__Vector2_makeFromPoint(.075 , .075))
-    call s__Icon_show(s__QRCodeUI_qrcode[this_])
-    set s__QRCodeUI_url[this_] = s__Text_make("QRText" , GetGameUI() , "t.me/librehub" , s__Vector2_makeFromPoint(.0385 , .019))
-    call s__Text_show(s__QRCodeUI_url[this_])
+    set s__QRCodeUI_qrcode[this_] = Icon.make("QRCode", GetGameUI(), "qrtg.tga", Vector2.makeFromPoint(.005, .0125), Vector2.makeFromPoint(.075, .075))
+    call Icon(s__QRCodeUI_qrcode[this_]).show()
+    set s__QRCodeUI_url[this_] = Text.make("QRText", GetGameUI(), "t.me/librehub", Vector2.makeFromPoint(.0385, .019))
+    call Text(s__QRCodeUI_url[this_]).show()
     return true
 endfunction
 

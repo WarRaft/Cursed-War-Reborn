@@ -19,7 +19,7 @@ function info takes string text returns nothing
 endfunction
 
 function Storm_makeThunder takes unit caster, integer level returns nothing
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real x = GetUnitX(caster)
     local real y = GetUnitY(caster)
     local boolexpr filter
@@ -28,7 +28,7 @@ function Storm_makeThunder takes unit caster, integer level returns nothing
     local real damage = Storm_MIN_DAMAGE + Storm_DAMAGE_PER_LEVEL * level
     local real rangeDamage = damage * ( Storm_RANGE_DAMAGE_COEF + Storm_RANGE_DAMAGE_BUFF_PER_LEVEL * level )
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set rangeDamage = damage
     endif
 
@@ -54,43 +54,43 @@ function Storm_makeThunder takes unit caster, integer level returns nothing
 endfunction
 
 function Storm_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
     if ps == 0 then
         call error("Storm.onLoop struct is empty")
         return
     endif
 
-    if s__Spell_periodic[s__periodicSpell_spellStruct[ps]] != Storm_PERIODIC then
-        call error("Storm.onLoop struct has incorrect periodic: " + R2S(s__Spell_periodic[s__periodicSpell_spellStruct[ps]]))
-        set s__Spell_periodic[s__periodicSpell_spellStruct[ps]] = Storm_PERIODIC
+    if ps.spellStruct.periodic != Storm_PERIODIC then
+        call error("Storm.onLoop struct has incorrect periodic: " + R2S(ps.spellStruct.periodic))
+        set ps.spellStruct.periodic = Storm_PERIODIC
     endif
 
-    if OrderId(Storm_ORDER_ID) == GetUnitCurrentOrder(s__Spell_caster[s__periodicSpell_spellStruct[ps]]) then
-        call Storm_makeThunder(s__Spell_caster[s__periodicSpell_spellStruct[ps]] , s__Spell_level[s__periodicSpell_spellStruct[ps]])
+    if OrderId(Storm_ORDER_ID) == GetUnitCurrentOrder(ps.spellStruct.caster) then
+        call Storm_makeThunder(ps.spellStruct.caster , ps.spellStruct.level)
     else
-        call s__periodicSpell_destroy(ps)
+        call ps.destroy()
     endif
 
     set ps = 0
 endfunction
 
 function Storm_actions takes nothing returns nothing
-    local integer spell = s__Spell_make()
+    local Spell spell = Spell.make()
 
-    set s__Spell_name[spell] = "Storm"
-    set s__Spell_caster[spell] = GetTriggerUnit()
-    set s__Spell_level[spell] = GetUnitAbilityLevel(s__Spell_caster[spell], Storm_SPELL_ID)
-    set s__Spell_eff[spell] = AddSpecialEffect(Storm_RAIN_PATH, GetUnitX(s__Spell_caster[spell]), GetUnitY(s__Spell_caster[spell]))
+    set spell.name = "Storm"
+    set spell.caster = GetTriggerUnit()
+    set spell.level = GetUnitAbilityLevel(spell.caster, Storm_SPELL_ID)
+    set spell.eff = AddSpecialEffect(Storm_RAIN_PATH, GetUnitX(spell.caster), GetUnitY(spell.caster))
 
-    set s__Spell_time[spell] = Storm_PERIODIC
-    set s__Spell_periodic[spell] = Storm_PERIODIC
-    set s__Spell_isExpired[spell] = false
-    set s__Spell_onLoopMethod[spell] = "Storm_onLoop"
+    set spell.time = Storm_PERIODIC
+    set spell.periodic = Storm_PERIODIC
+    set spell.isExpired = false
+    set spell.onLoopMethod = "Storm_onLoop"
 
-    call info("Storm.actions: start spell with " + I2S(GetHandleId(s__Spell_caster[spell])) + " caster id")
+    call info("Storm.actions: start spell with " + I2S(GetHandleId(spell.caster)) + " caster id")
 
-    call s__periodicSpell_newWithStruct(spell)
+    call periodicSpell.newWithStruct(spell)
 
     set spell = 0
 endfunction

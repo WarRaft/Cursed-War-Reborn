@@ -1,4 +1,4 @@
 function timelord_start takes nothing returns nothing
-    local integer user = sc__User_get(currentUserId)
-    call sc__User_decreaseSpawnTime(user, TIMELORD_TIME)
+    local User user = User.get(currentUserId)
+    call user.decreaseSpawnTime(TIMELORD_TIME)
 endfunction

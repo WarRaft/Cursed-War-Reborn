@@ -66,11 +66,8 @@ function miniExplosion_actions takes nothing returns nothing
     local timer t
     call SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) * miniExplosion_MANA_COEF)
 
-
     set lj_unit = caster
     set filter = Filter(function enemyLifeFilter)
-
-
 
     call instantEffect(miniExplosion_EFFECT_PATH , sx , sy , 0.8 + level * 0.2)
     call GroupEnumUnitsInRange(g, sx, sy, range, filter)
@@ -111,11 +108,11 @@ endfunction
 
 function miniExplosion_onCancel takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer spell = s__periodicSpell_fromUnit(caster , miniExplosion_SPELL_TEXT_ID)
+    local Spell spell = periodicSpell.fromUnit(caster, miniExplosion_SPELL_TEXT_ID)
 
     if spell != 0 then
-        call s__Spell_deleteStructWithUnit(spell, caster , miniExplosion_SPELL_TEXT_ID)
-        call s__Spell_destroy(spell)
+        call spell.deleteStructWithUnit(caster, miniExplosion_SPELL_TEXT_ID)
+        call spell.destroy()
     endif
 
 endfunction

@@ -1,39 +1,39 @@
-function s__obelisk_onCast takes integer this_, integer data returns nothing
-    local real damage = s__holyBolt_getValue(this_, s__obelisk_BASE_DAMAGE[this_] , s__obelisk_DAMAGE_PER_LEVEL[this_] , s__spellData_level[data])
-    local integer spell = s__Spell_make()
-    local integer ps = 0
+function s__obelisk_onCast takes integer this_, spellData data returns nothing
+    local real damage = s__holyBolt_getValue(this_, s__obelisk_BASE_DAMAGE[this_] , s__obelisk_DAMAGE_PER_LEVEL[this_] , data.level)
+    local Spell spell = Spell.make()
+    local periodicSpell ps = 0
 
-    set s__Spell_eff[spell] = AddSpecialEffect(s__obelisk_EFFECT_PATH[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]))
-    call SetEffectScale(s__Spell_eff[spell] , s__obelisk_EFFECT_SCALE[this_])
+    set spell.eff = AddSpecialEffect(s__obelisk_EFFECT_PATH[this_], data.pointPos.getX(), data.pointPos.getY())
+    call SetEffectScale(spell.eff , s__obelisk_EFFECT_SCALE[this_])
 
-    set s__Spell_name[spell] = s__obelisk_HASH_ID[this_]
-    set s__Spell_dummy[spell] = CreateUnit(s__User_playerObj[s__spellData_user[data]], s__obelisk_SUMMON_ID[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]), 270.)
-    set s__Spell_caster[spell] = s__spellData_caster[data]
-    set s__Spell_damage[spell] = damage
-    set s__Spell_range[spell] = s__obelisk_RANGE[this_]
-    set s__Spell_summonId[spell] = s__obelisk_UNIT_SUMMON_ID[this_]
-    set s__Spell_time[spell] = s__obelisk_DEFAULT_TIME[this_]
-    set s__Spell_periodic[spell] = s__obelisk_PERIODIC[this_]
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_tt[spell] = createCaptureTextTag(s__User_playerObj[s__spellData_user[data]] , s__Spell_time[spell] , sc__Vector2_getX(s__spellData_pointPos[data]) , sc__Vector2_getY(s__spellData_pointPos[data]))
-    set s__Spell_onLoopMethod[spell] = "s__obelisk_onPeriodicActions"
-    set s__Spell_onEndMethod[spell] = "s__obelisk_onEndActions"
+    set spell.name = s__obelisk_HASH_ID[this_]
+    set spell.dummy = CreateUnit(data.user.playerObj, s__obelisk_SUMMON_ID[this_], data.pointPos.getX(), data.pointPos.getY(), 270.)
+    set spell.caster = data.caster
+    set spell.damage = damage
+    set spell.range = s__obelisk_RANGE[this_]
+    set spell.summonId = s__obelisk_UNIT_SUMMON_ID[this_]
+    set spell.time = s__obelisk_DEFAULT_TIME[this_]
+    set spell.periodic = s__obelisk_PERIODIC[this_]
+    set spell.isExpired = true
+    set spell.tt = createCaptureTextTag(data.user.playerObj , spell.time , data.pointPos.getX() , data.pointPos.getY())
+    set spell.onLoopMethod = "s__obelisk_onPeriodicActions"
+    set spell.onEndMethod = "s__obelisk_onEndActions"
 
-    call SetTextTagText(s__Spell_tt[spell], I2S(R2I(s__Spell_time[spell])), 0.03)
-    call setTimedInvul(s__Spell_dummy[spell] , s__obelisk_INVUL_TIME[this_])
-    call SetUnitAnimation(s__Spell_dummy[spell], "alternate")
+    call SetTextTagText(spell.tt, I2S(R2I(spell.time)), 0.03)
+    call setTimedInvul(spell.dummy , s__obelisk_INVUL_TIME[this_])
+    call SetUnitAnimation(spell.dummy, "alternate")
 
-    set ps = s__periodicSpell_newWithStruct(spell)
-    call s__periodicSpell_toUnit(ps, s__spellData_caster[data] , s__obelisk_HASH_ID[this_])
+    set ps = periodicSpell.newWithStruct(spell)
+    call ps.toUnit(data.caster, s__obelisk_HASH_ID[this_])
 endfunction
 
 function s__obelisk_onEndActions takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
 
-    call KillUnit(s__Spell_dummy[spell])
-    call ShowUnit(s__Spell_dummy[spell], false)
-    call ShowEffect(s__Spell_eff[spell] , false)
+    call KillUnit(spell.dummy)
+    call ShowUnit(spell.dummy, false)
+    call ShowEffect(spell.eff , false)
 endfunction
 
 real s__obelisk_UNIT_SUMMON_TIME = 15.
@@ -42,38 +42,38 @@ real s__obelisk_TIME_PER_HERO = 5.
 string s__obelisk_DAMAGE_EFFECT_PATH = "Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireDamage.mdl"
 
 function s__obelisk_onPeriodicActions takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
     local group g = CreateGroup()
     local boolexpr filter = null
     local unit dummy = null
 
-    if UnitAlive(s__Spell_dummy[spell]) then
-        call summonUnit(GetOwningPlayer(s__Spell_caster[spell]) , s__Spell_summonId[spell] , getRandomXInRange(GetUnitX(s__Spell_dummy[spell]) , s__Spell_range[spell]) , getRandomXInRange(GetUnitY(s__Spell_dummy[spell]) , s__Spell_range[spell]) , 270. , s__obelisk_UNIT_SUMMON_TIME)
+    if UnitAlive(spell.dummy) then
+        call summonUnit(GetOwningPlayer(spell.caster) , spell.summonId , getRandomXInRange(GetUnitX(spell.dummy) , spell.range) , getRandomXInRange(GetUnitY(spell.dummy) , spell.range) , 270. , s__obelisk_UNIT_SUMMON_TIME)
 
-        set lj_unit = s__Spell_caster[spell]
+        set lj_unit = spell.caster
         set filter = Filter(function enemyLifeFilter)
-        call GroupEnumUnitsInRange(g, GetUnitX(s__Spell_dummy[spell]), GetUnitY(s__Spell_dummy[spell]), s__Spell_range[spell], filter)
+        call GroupEnumUnitsInRange(g, GetUnitX(spell.dummy), GetUnitY(spell.dummy), spell.range, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
 
             call timedEffectTarget(s__obelisk_DAMAGE_EFFECT_PATH , dummy , "origin" , 1. , 1.)
-            call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell])
+            call dealSpellDamage(spell.caster , dummy , spell.damage)
             if not UnitAlive(dummy) then
                 if IsUnitType(dummy, UNIT_TYPE_HERO) then
-                    set s__Spell_time[spell] = s__Spell_time[spell] + s__obelisk_TIME_PER_HERO
+                    set spell.time = spell.time + s__obelisk_TIME_PER_HERO
                 else
-                    set s__Spell_time[spell] = s__Spell_time[spell] + s__obelisk_TIME_PER_UNIT
+                    set spell.time = spell.time + s__obelisk_TIME_PER_UNIT
                 endif
             endif
 
             call GroupRemoveUnit(g, dummy)
         endloop
 
-        call SetTextTagText(s__Spell_tt[spell], I2S(R2I(s__Spell_time[spell])), 0.03)
+        call SetTextTagText(spell.tt, I2S(R2I(spell.time)), 0.03)
     else
-        call s__periodicSpell_destroy(ps)
+        call ps.destroy()
     endif
 
     call DestroyGroup(g)
@@ -129,29 +129,29 @@ endfunction
 
 function sa__obelisk_onCast takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
-    local real damage = s__holyBolt_getValue(this_, s__obelisk_BASE_DAMAGE[this_] , s__obelisk_DAMAGE_PER_LEVEL[this_] , s__spellData_level[data])
-    local integer spell = s__Spell_make()
-    local integer ps = 0
-    set s__Spell_eff[spell] = AddSpecialEffect(s__obelisk_EFFECT_PATH[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]))
-    call SetEffectScale(s__Spell_eff[spell] , s__obelisk_EFFECT_SCALE[this_])
-    set s__Spell_name[spell] = s__obelisk_HASH_ID[this_]
-    set s__Spell_dummy[spell] = CreateUnit(s__User_playerObj[s__spellData_user[data]], s__obelisk_SUMMON_ID[this_], sc__Vector2_getX(s__spellData_pointPos[data]), sc__Vector2_getY(s__spellData_pointPos[data]), 270.)
-    set s__Spell_caster[spell] = s__spellData_caster[data]
-    set s__Spell_damage[spell] = damage
-    set s__Spell_range[spell] = s__obelisk_RANGE[this_]
-    set s__Spell_summonId[spell] = s__obelisk_UNIT_SUMMON_ID[this_]
-    set s__Spell_time[spell] = s__obelisk_DEFAULT_TIME[this_]
-    set s__Spell_periodic[spell] = s__obelisk_PERIODIC[this_]
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_tt[spell] = createCaptureTextTag(s__User_playerObj[s__spellData_user[data]] , s__Spell_time[spell] , sc__Vector2_getX(s__spellData_pointPos[data]) , sc__Vector2_getY(s__spellData_pointPos[data]))
-    set s__Spell_onLoopMethod[spell] = "s__obelisk_onPeriodicActions"
-    set s__Spell_onEndMethod[spell] = "s__obelisk_onEndActions"
-    call SetTextTagText(s__Spell_tt[spell], I2S(R2I(s__Spell_time[spell])), 0.03)
-    call setTimedInvul(s__Spell_dummy[spell] , s__obelisk_INVUL_TIME[this_])
-    call SetUnitAnimation(s__Spell_dummy[spell], "alternate")
-    set ps = s__periodicSpell_newWithStruct(spell)
-    call s__periodicSpell_toUnit(ps, s__spellData_caster[data] , s__obelisk_HASH_ID[this_])
+    local spellData data = f__arg_integer1
+    local real damage = s__holyBolt_getValue(this_, s__obelisk_BASE_DAMAGE[this_] , s__obelisk_DAMAGE_PER_LEVEL[this_] , data.level)
+    local Spell spell = Spell.make()
+    local periodicSpell ps = 0
+    set spell.eff = AddSpecialEffect(s__obelisk_EFFECT_PATH[this_], data.pointPos.getX(), data.pointPos.getY())
+    call SetEffectScale(spell.eff , s__obelisk_EFFECT_SCALE[this_])
+    set spell.name = s__obelisk_HASH_ID[this_]
+    set spell.dummy = CreateUnit(data.user.playerObj, s__obelisk_SUMMON_ID[this_], data.pointPos.getX(), data.pointPos.getY(), 270.)
+    set spell.caster = data.caster
+    set spell.damage = damage
+    set spell.range = s__obelisk_RANGE[this_]
+    set spell.summonId = s__obelisk_UNIT_SUMMON_ID[this_]
+    set spell.time = s__obelisk_DEFAULT_TIME[this_]
+    set spell.periodic = s__obelisk_PERIODIC[this_]
+    set spell.isExpired = true
+    set spell.tt = createCaptureTextTag(data.user.playerObj , spell.time , data.pointPos.getX() , data.pointPos.getY())
+    set spell.onLoopMethod = "s__obelisk_onPeriodicActions"
+    set spell.onEndMethod = "s__obelisk_onEndActions"
+    call SetTextTagText(spell.tt, I2S(R2I(spell.time)), 0.03)
+    call setTimedInvul(spell.dummy , s__obelisk_INVUL_TIME[this_])
+    call SetUnitAnimation(spell.dummy, "alternate")
+    set ps = periodicSpell.newWithStruct(spell)
+    call ps.toUnit(data.caster, s__obelisk_HASH_ID[this_])
     return true
 endfunction
 

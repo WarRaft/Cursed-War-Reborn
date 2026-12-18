@@ -17,7 +17,7 @@ trigger array st__customSpell_deathConditions
 trigger array st__customSpell_onDeath
 
 //Generated method caller for customSpell.onCast
-function sc__customSpell_onCast takes integer this_, integer data returns nothing
+function sc__customSpell_onCast takes integer this_, spellData data returns nothing
     set f__arg_this = this_
     set f__arg_integer1 = data
     call TriggerEvaluate(st__customSpell_onCast[si__customSpell_type[this_]])
@@ -49,7 +49,7 @@ function sc__customSpell_periodicConditions takes integer this_, unit caster ret
 endfunction
 
 //Generated method caller for customSpell.onPeriodic
-function sc__customSpell_onPeriodic takes integer this_, integer data returns nothing
+function sc__customSpell_onPeriodic takes integer this_, spellData data returns nothing
     set f__arg_this = this_
     set f__arg_integer1 = data
     call TriggerEvaluate(st__customSpell_onPeriodic[si__customSpell_type[this_]])
@@ -66,7 +66,7 @@ function sc__customSpell_deathConditions takes integer this_, unit caster return
 endfunction
 
 //Generated method caller for customSpell.onDeath
-function sc__customSpell_onDeath takes integer this_, integer data returns nothing
+function sc__customSpell_onDeath takes integer this_, spellData data returns nothing
     set f__arg_this = this_
     set f__arg_integer1 = data
     call TriggerEvaluate(st__customSpell_onDeath[si__customSpell_type[this_]])

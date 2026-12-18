@@ -44,7 +44,6 @@ function CreateTimedPentagram takes real x, real y, real distance, string light,
         set xStar[i] = x + distance * Cos(vertexStar * i * bj_DEGTORAD + randAngle)
         set yStar[i] = y + distance * Sin(vertexStar * i * bj_DEGTORAD + randAngle)
 
-
         set i = i + 1
     endloop
 
@@ -110,14 +109,14 @@ function pentagram_onEnd takes nothing returns nothing
     local timer tEnd = GetExpiredTimer()
     local timer t = LoadTimerHandle(hash, GetHandleId(tEnd), pentagram_TIMER_KEY)
     local unit caster = LoadUnitHandle(hash, GetHandleId(t), pentagram_UNIT_KEY)
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real pentX = LoadReal(hash, GetHandleId(t), pentagram_X_KEY)
     local real pentY = LoadReal(hash, GetHandleId(t), pentagram_Y_KEY)
     local real health = LoadReal(hash, GetHandleId(t), pentagram_SOLOHERO_HP_KEY)
     local integer damage = LoadInteger(hash, GetHandleId(t), pentagram_SOLOHERO_DMG_KEY)
     local real armor = pentagram_SOLOHERO_BASE_ARM + LoadReal(hash, GetHandleId(t), pentagram_SOLOHERO_ARM_KEY)
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set bj_lastCreatedUnit = summonUnit(GetOwningPlayer(caster) , pentagram_SOLOHERO_UNIT_ID , pentX , pentY , 0 , pentagram_SOLOHERO_DURATION)
         call instantEffectTarget(pentagram_SOLOHERO_EFFECT_TARGET , bj_lastCreatedUnit , "origin" , 1.)
 
@@ -152,7 +151,7 @@ function pentagram_onPeriodic takes nothing returns nothing
     local boolean result
     local integer count = 0
 
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real health
     local integer damage
     local real armor
@@ -175,7 +174,7 @@ function pentagram_onPeriodic takes nothing returns nothing
             call SaveBoolean(hash, GetHandleId(ug), pentagram_DEBUFF_KEY, true)
         endif
         call dealSpellDamage(caster , ug , drainHeal)
-        if s__User_hasSoloHero(user) then
+        if user.hasSoloHero() then
 
             set health = LoadReal(hash, GetHandleId(t), pentagram_SOLOHERO_HP_KEY)
             set damage = LoadInteger(hash, GetHandleId(t), pentagram_SOLOHERO_DMG_KEY)
@@ -193,7 +192,6 @@ function pentagram_onPeriodic takes nothing returns nothing
 
     call TimerStart(tDebaff, pentagram_DURATION_DEBAFF, false, function pentagram_onDebuff)
 
-
     call DestroyBoolExpr(filter)
     call DestroyGroup(g)
 endfunction
@@ -207,7 +205,7 @@ function pentagram_actions takes nothing returns nothing
     local real pentX = GetUnitX(caster)
     local real pentY = GetUnitY(caster)
     local real drainHeal = ( pentagram_DRAIN_BASE + pentagram_DRAIN_PER_LEVEL * level ) * pentagram_PERIODIC
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
 
     call SaveUnitHandle(hash, GetHandleId(t), pentagram_UNIT_KEY, caster)
     call SaveReal(hash, GetHandleId(t), pentagram_X_KEY, pentX)
@@ -223,7 +221,7 @@ function pentagram_actions takes nothing returns nothing
 
     call CreateTimedPentagram(pentX , pentY , radius , pentagram_EFFECT_PENTAGRAM , pentagram_EFFECT_PENT , pentagram_DURATION_BASE)
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         call timedEffect(pentagram_SOLOHERO_EFFECT_PATH , pentX , pentY , pentagram_DURATION_BASE , 1)
     endif
 

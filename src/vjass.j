@@ -3,7 +3,6 @@ string f__arg_string1
 integer f__arg_integer1
 integer f__arg_integer2
 real f__arg_real1
-real f__arg_real2
 unit f__arg_unit1
 boolean f__arg_boolean1
 integer f__arg_this
@@ -17,8 +16,6 @@ function sa___prototype205_getUnitMaxHealth takes nothing returns boolean
 endfunction
 
 function jasshelper__initstructs35777247 takes nothing returns nothing
-    set st__periodicSpell_destroy = CreateTrigger()
-    call TriggerAddCondition(st__periodicSpell_destroy, Condition( function sa__periodicSpell_destroy))
     set st__Signal_make = CreateTrigger()
     call TriggerAddCondition(st__Signal_make, Condition( function sa__Signal_make))
     set st__uiElement_isHovered[35] = null
@@ -92,40 +89,8 @@ function jasshelper__initstructs35777247 takes nothing returns nothing
     set st__customSpell_onDeath[30] = null
     set st__customSpell_onDeath[31] = null
     set st__customSpell_onDeath[32] = null
-    set st__User_get = CreateTrigger()
-    call TriggerAddCondition(st__User_get, Condition( function sa__User_get))
-    set st__User_isUnitPlayerBase = CreateTrigger()
-    call TriggerAddCondition(st__User_isUnitPlayerBase, Condition( function sa__User_isUnitPlayerBase))
-    set st__User_decreaseSpawnTime = CreateTrigger()
-    call TriggerAddCondition(st__User_decreaseSpawnTime, Condition( function sa__User_decreaseSpawnTime))
-    set st__User_getUnitSpawnTime = CreateTrigger()
-    call TriggerAddCondition(st__User_getUnitSpawnTime, Condition( function sa__User_getUnitSpawnTime))
-    set st__User_canBuildUnits = CreateTrigger()
-    call TriggerAddCondition(st__User_canBuildUnits, Condition( function sa__User_canBuildUnits))
-    set st__User_canBuildEliteUnit = CreateTrigger()
-    call TriggerAddCondition(st__User_canBuildEliteUnit, Condition( function sa__User_canBuildEliteUnit))
-    set st__User_isTalentPicked = CreateTrigger()
-    call TriggerAddCondition(st__User_isTalentPicked, Condition( function sa__User_isTalentPicked))
-    set st__User_hasHolodomor = CreateTrigger()
-    call TriggerAddCondition(st__User_hasHolodomor, Condition( function sa__User_hasHolodomor))
-    set st__User_hasElitary = CreateTrigger()
-    call TriggerAddCondition(st__User_hasElitary, Condition( function sa__User_hasElitary))
-    set st__User_hasDoubleIncomeFromTownHall = CreateTrigger()
-    call TriggerAddCondition(st__User_hasDoubleIncomeFromTownHall, Condition( function sa__User_hasDoubleIncomeFromTownHall))
     set st__circleEffect_fromTimer = CreateTrigger()
     call TriggerAddCondition(st__circleEffect_fromTimer, Condition( function sa__circleEffect_fromTimer))
-    set st__Vector2_makeFromPoint = CreateTrigger()
-    call TriggerAddCondition(st__Vector2_makeFromPoint, Condition( function sa__Vector2_makeFromPoint))
-    set st__Vector2_getX = CreateTrigger()
-    call TriggerAddCondition(st__Vector2_getX, Condition( function sa__Vector2_getX))
-    set st__Vector2_getY = CreateTrigger()
-    call TriggerAddCondition(st__Vector2_getY, Condition( function sa__Vector2_getY))
-    set st__Vector2_destroy = CreateTrigger()
-    call TriggerAddCondition(st__Vector2_destroy, Condition( function sa__Vector2_destroy))
-    set st__Spell_make = CreateTrigger()
-    call TriggerAddCondition(st__Spell_make, Condition( function sa__Spell_make))
-    set st__Spell_destroy = CreateTrigger()
-    call TriggerAddCondition(st__Spell_destroy, Condition( function sa__Spell_destroy))
     set st__WaitForPlayersUI_clearUserPick = CreateTrigger()
     call TriggerAddCondition(st__WaitForPlayersUI_clearUserPick, Condition( function sa__WaitForPlayersUI_clearUserPick))
     set st__uiElement_onPeriodic[45] = CreateTrigger()

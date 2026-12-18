@@ -6,7 +6,7 @@ constant string infection_EFFECT_PATH = "Abilities\\Spells\\Undead\\AnimateDead\
 function infection_deathActions takes nothing returns nothing
     local unit caster = GetKillingUnit()
     local unit target = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
 
@@ -18,7 +18,7 @@ function infection_deathActions takes nothing returns nothing
 
     call ShowUnit(target, false)
     call instantEffect(infection_EFFECT_PATH , x , y , 1.)
-    set lj_unit = CreateUnit(s__User_playerObj[user], killerId, x, y, 270.)
+    set lj_unit = CreateUnit(user.playerObj, killerId, x, y, 270.)
     call SetUnitAnimation(lj_unit, "birth")
 
 endfunction

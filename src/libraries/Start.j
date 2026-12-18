@@ -26,9 +26,6 @@ function Trig_start_Actions takes nothing returns nothing
         set i = i + 1
     endloop
 
-
-
-
 endfunction
 
 function Start_init takes nothing returns nothing

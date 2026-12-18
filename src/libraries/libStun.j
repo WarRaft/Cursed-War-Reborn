@@ -3,34 +3,34 @@ function stunUnit takes unit target, real time returns nothing
 endfunction
 
 function libStun_unStunUnit takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
-    call UnitSetStunFlag(s__Spell_target[s__periodicSpell_spellStruct[ps]] , false)
+    call UnitSetStunFlag(ps.spellStruct.target , false)
 
-    call s__periodicSpell_clearUnit(ps, s__Spell_target[s__periodicSpell_spellStruct[ps]] , s__Spell_spellId[s__periodicSpell_spellStruct[ps]])
+    call ps.clearUnit(ps.spellStruct.target, ps.spellStruct.spellId)
 endfunction
 
 // Если разные айдишники ставить то есть вероятность что кастанешь ты заморозку и стан а они блядь вместе наложатся и
 // потом криво стан будет сниматься, один снимется, второй - нет
 function stunUnitEx takes string spellId, string path, string anchor, unit target, real time returns nothing
-    local integer spell = s__Spell_make()
-    local integer ps = s__periodicSpell_fromUnit(target , spellId)
+    local Spell spell = Spell.make()
+    local integer ps = periodicSpell.fromUnit(target, spellId)
 
     if ps == 0 then
-        set s__Spell_name[spell] = "Stun"
-        set s__Spell_target[spell] = target
-        set s__Spell_eff[spell] = AddSpecialEffectTarget(path, target, anchor)
-        set s__Spell_time[spell] = time
-        set s__Spell_periodic[spell] = time
-        set s__Spell_isExpired[spell] = true
-        set s__Spell_spellId[spell] = spellId
-        set s__Spell_onEndMethod[spell] = "libStun_unStunUnit"
+        set spell.name = "Stun"
+        set spell.target = target
+        set spell.eff = AddSpecialEffectTarget(path, target, anchor)
+        set spell.time = time
+        set spell.periodic = time
+        set spell.isExpired = true
+        set spell.spellId = spellId
+        set spell.onEndMethod = "libStun_unStunUnit"
 
         call UnitSetStunFlag(target , true)
 
-        set ps = s__periodicSpell_newWithStruct(spell)
-        call s__periodicSpell_toUnit(ps, target , spellId)
+        set ps = periodicSpell.newWithStruct(spell)
+        call periodicSpell(ps).toUnit(target, spellId)
     else
-        call s__periodicSpell_reload(ps, time , time , true)
+        call periodicSpell(ps).reload(time, time, true)
     endif
 endfunction

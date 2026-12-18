@@ -19,14 +19,14 @@ function goldenhorde_doGoldenHordeAction takes player target returns nothing
 endfunction
 
 function goldenhorde_onPeriodicGoldenHordeAction takes nothing returns nothing
-    local integer user = 0
+    local User user = 0
     local integer i = 0
 
     loop
         exitwhen i > 5
-        set user = sc__User_get(i)
-        if s__User_hasGoldenHorde(user) then
-            call goldenhorde_doGoldenHordeAction(s__User_playerObj[user])
+        set user = User.get(i)
+        if user.hasGoldenHorde() then
+            call goldenhorde_doGoldenHordeAction(user.playerObj)
         endif
         set i = i + 1
     endloop

@@ -89,11 +89,11 @@ function getFirstAlivePlayer takes nothing returns player
 endfunction
 
 function isPlayerAlive takes player target returns boolean
-    local integer user = sc__User_get(GetPlayerId(target))
-    return s__User_isAlive(user)
+    local User user = User.get(GetPlayerId(target))
+    return user.isAlive()
 endfunction
 
 function isPlayerDead takes player target returns boolean
-    local integer user = sc__User_get(GetPlayerId(target))
-    return s__User_isDead(user)
+    local User user = User.get(GetPlayerId(target))
+    return user.isDead()
 endfunction

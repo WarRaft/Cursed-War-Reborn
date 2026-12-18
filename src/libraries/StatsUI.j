@@ -5,7 +5,7 @@ constant string StatsUI_KILLS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSt
 constant string StatsUI_DEATHS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"
 
 function s__StatsUI_isHovered takes integer this_ returns boolean
-    return FindCLayerUnderCursor() == s__Button_frame[s__StatsUI_talentBtn[this_]]
+    return FindCLayerUnderCursor() == Button(s__StatsUI_talentBtn[this_]).frame
 endfunction
 
 function s__StatsUI_onHover takes integer this_ returns nothing
@@ -14,42 +14,42 @@ endfunction
 
 function s__StatsUI_onPeriodic takes integer this_, real period returns nothing
     local integer i = 0
-    local integer u
+    local User u
 
     loop
         exitwhen i == 6
-        set u = sc__User_get(i)
-        if s__User_isLocalPlayer(u) then
-            call s__Text_setText(s__StatsUI_nickname[this_], s__User_defaultName[u])
-            if sc__User_isTalentPicked(u) then
-                call s__Icon_setTexture(s__StatsUI_talent[this_], getTalentIcon(s__User_talentId[u]))
+        set u = User.get(i)
+        if u.isLocalPlayer() then
+            call Text(s__StatsUI_nickname[this_]).setText(u.defaultName)
+            if u.isTalentPicked() then
+                call Icon(s__StatsUI_talent[this_]).setTexture(getTalentIcon(u.talentId))
             endif
-            call s__Attribute_setText(s__StatsUI_units[this_], I2S(s__User_getUnitsCount(u)) + "/" + I2S(s__User_maxUnits[u]))
-            call s__Attribute_setText(s__StatsUI_killed[this_], I2S(s__Stats_unitsKilled[s__User_stats[u]]) + "/" + I2S(s__Stats_heroKills[s__User_stats[u]]))
-            call s__Attribute_setText(s__StatsUI_lost[this_], I2S(s__Stats_unitsDead[s__User_stats[u]]) + "/" + I2S(s__Stats_heroDeaths[s__User_stats[u]]))
+            call Attribute(s__StatsUI_units[this_]).setText(I2S(u.getUnitsCount()) + "/" + I2S(u.maxUnits))
+            call Attribute(s__StatsUI_killed[this_]).setText(I2S(u.stats.unitsKilled) + "/" + I2S(u.stats.heroKills))
+            call Attribute(s__StatsUI_lost[this_]).setText(I2S(u.stats.unitsDead) + "/" + I2S(u.stats.heroDeaths))
         endif
         set i = i + 1
     endloop
 endfunction
 
 function s__StatsUI_onUIInit takes integer this_ returns nothing
-    local integer iconSize = s__Vector2_makeFromPoint(.02 , .02)
+    local Vector2 iconSize = Vector2.makeFromPoint(.02, .02)
 
-    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI_UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_nickname[this_] = s__Text_make("NicknameText" , GetGameUI() , "whoami" , s__Vector2_makeFromPoint(.016 , .52))
-    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
-    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI_KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
-    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI_DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
+    set s__StatsUI_talent[this_] = Icon.make("talentIcon", GetGameUI(), StatsUI_UNKNOWN_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+    set s__StatsUI_talentBtn[this_] = Button.make("talentButton", GetGameUI(), StatsUI_UNITS_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+    set s__StatsUI_nickname[this_] = Text.make("NicknameText", GetGameUI(), "whoami", Vector2.makeFromPoint(.016, .52))
+    set s__StatsUI_units[this_] = Attribute.make("unitsAttr", "0/36", StatsUI_UNITS_ICON, Vector2.makeFromPoint(.018, .5), Vector2.makeFromPoint(.012, .495), iconSize)
+    set s__StatsUI_killed[this_] = Attribute.make("killedAttr", "0/0", StatsUI_KILLS_ICON, Vector2.makeFromPoint(.018, .485), Vector2.makeFromPoint(.012, .48), iconSize)
+    set s__StatsUI_lost[this_] = Attribute.make("lostAttr", "0/0", StatsUI_DEATHS_ICON, Vector2.makeFromPoint(.018, .47), Vector2.makeFromPoint(.012, .465), iconSize)
 endfunction
 
 function s__StatsUI_show takes integer this_ returns nothing
-    call s__Icon_show(s__StatsUI_talent[this_])
-    call s__Button_show(s__StatsUI_talentBtn[this_])
-    call s__Text_show(s__StatsUI_nickname[this_])
-    call s__Attribute_show(s__StatsUI_units[this_])
-    call s__Attribute_show(s__StatsUI_killed[this_])
-    call s__Attribute_show(s__StatsUI_lost[this_])
+    call Icon(s__StatsUI_talent[this_]).show()
+    call Button(s__StatsUI_talentBtn[this_]).show()
+    call Text(s__StatsUI_nickname[this_]).show()
+    call Attribute(s__StatsUI_units[this_]).show()
+    call Attribute(s__StatsUI_killed[this_]).show()
+    call Attribute(s__StatsUI_lost[this_]).show()
 endfunction
 
 constant integer AVAILABLE_RACES = 5
@@ -66,27 +66,27 @@ function setPlayerRaceIcon takes integer id, string path returns nothing
 endfunction
 
 function pickRace takes integer userId, string raceId returns nothing
-    local integer user = sc__User_get(userId)
-    local integer raceObj = 0
+    local User user = User.get(userId)
+    local Race raceObj = 0
 
-    if not s__User_isRacePicked(user) then
+    if not user.isRacePicked() then
         if raceId == RANDOM_RACE_ID then
             set raceId = s__RaceId[GetRandomInt(0, AVAILABLE_RACES - 1)]
-            call playerAddGold(s__User_playerObj[user] , RANDOM_RACE_GOLD)
+            call playerAddGold(user.playerObj , RANDOM_RACE_GOLD)
         endif
-        set raceObj = s__Race_get(raceId)
+        set raceObj = Race.get(raceId)
 
-        set s__User_raceId[user] = raceId
-        set s__User_currentUnit[user] = s__Race_unitId[raceObj]
-        if s__User_hasZombieApocalypsis(user) then
-            set s__User_currentUnit[user] = ZOMBIE_APOCALYPSIS_UNIT_ID
+        set user.raceId = raceId
+        set user.currentUnit = raceObj.unitId
+        if user.hasZombieApocalypsis() then
+            set user.currentUnit = ZOMBIE_APOCALYPSIS_UNIT_ID
         endif
 
         set RaceMethods_currentUserId = userId
         call setPlayerRaceIcon(userId , getRaceIcon(raceId))
         call RaceMethods_createBuildings(userId , raceId)
-        if s__User_canSpawnUnits[user] then
-            call startSpawn(s__User_base[user] , s__User_barrack[user])
+        if user.canSpawnUnits then
+            call startSpawn(user.base , user.barrack)
         endif
         call ExecuteFunc("RaceMethods_" + raceId)
         set RaceMethods_currentUserId = - 1
@@ -118,22 +118,22 @@ function getRandomTalent takes nothing returns string
 endfunction
 
 function pickTalent takes integer userId, string talentId returns nothing
-    local integer user = sc__User_get(userId)
+    local User user = User.get(userId)
 
-    if sc__User_isTalentPicked(user) then
+    if user.isTalentPicked() then
         return
     endif
 
     if talentId == RANDOM_TALENT_ID then
         set talentId = getRandomTalent()
-        call playerAddGold(s__User_playerObj[user] , RANDOM_TALENT_GOLD)
+        call playerAddGold(user.playerObj , RANDOM_TALENT_GOLD)
     endif
 
-    if talentId == AQUA_ID and GetPlayerName(s__User_playerObj[user]) == "Sinamaru" then
-        call SetPlayerName(s__User_playerObj[user], "Фута-демон")
+    if talentId == AQUA_ID and GetPlayerName(user.playerObj) == "Sinamaru" then
+        call SetPlayerName(user.playerObj, "Фута-демон")
     endif
 
-    set s__User_talentId[user] = talentId
+    set user.talentId = talentId
     set currentUserId = userId
     call setPlayerTalentIcon(userId , getTalentIcon(talentId))
     //call ExecuteFunc("TalentMethods_" + talentId)
@@ -159,22 +159,22 @@ endfunction
 
 function onPickTimerTimeout takes nothing returns nothing
     local integer i = 0
-    local integer u
+    local User u
 
     loop
         exitwhen i == 6
-        set u = sc__User_get(i)
-        if s__User_isActive(u) then
-            if not s__User_isTalentPrePicked(u) then
+        set u = User.get(i)
+        if u.isActive() then
+            if not u.isTalentPrePicked() then
                 call pickTalent(i , RANDOM_TALENT_ID)
             else
-                call pickTalent(i , s__User_prePickedTalentId[u])
+                call pickTalent(i , u.prePickedTalentId)
             endif
 
-            if not s__User_isRacePrePicked(u) then
+            if not u.isRacePrePicked() then
                 call pickRace(i , RANDOM_RACE_ID)
             else
-                call pickRace(i , s__User_prePickedRaceId[u])
+                call pickRace(i , u.prePickedRaceId)
             endif
         endif
         set i = i + 1
@@ -250,18 +250,18 @@ endfunction
 function sa__StatsUI_onPeriodic takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer i = 0
-    local integer u
+    local User u
     loop
         exitwhen i == 6
-        set u = sc__User_get(i)
-        if s__User_isLocalPlayer(u) then
-            call s__Text_setText(s__StatsUI_nickname[this_], s__User_defaultName[u])
-            if sc__User_isTalentPicked(u) then
-                call s__Icon_setTexture(s__StatsUI_talent[this_], getTalentIcon(s__User_talentId[u]))
+        set u = User.get(i)
+        if u.isLocalPlayer() then
+            call Text(s__StatsUI_nickname[this_]).setText(u.defaultName)
+            if u.isTalentPicked() then
+                call Icon(s__StatsUI_talent[this_]).setTexture(getTalentIcon(u.talentId))
             endif
-            call s__Attribute_setText(s__StatsUI_units[this_], I2S(s__User_getUnitsCount(u)) + "/" + I2S(s__User_maxUnits[u]))
-            call s__Attribute_setText(s__StatsUI_killed[this_], I2S(s__Stats_unitsKilled[s__User_stats[u]]) + "/" + I2S(s__Stats_heroKills[s__User_stats[u]]))
-            call s__Attribute_setText(s__StatsUI_lost[this_], I2S(s__Stats_unitsDead[s__User_stats[u]]) + "/" + I2S(s__Stats_heroDeaths[s__User_stats[u]]))
+            call Attribute(s__StatsUI_units[this_]).setText(I2S(u.getUnitsCount()) + "/" + I2S(u.maxUnits))
+            call Attribute(s__StatsUI_killed[this_]).setText(I2S(u.stats.unitsKilled) + "/" + I2S(u.stats.heroKills))
+            call Attribute(s__StatsUI_lost[this_]).setText(I2S(u.stats.unitsDead) + "/" + I2S(u.stats.heroDeaths))
         endif
         set i = i + 1
     endloop
@@ -270,29 +270,29 @@ endfunction
 
 function sa__StatsUI_onUIInit takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer iconSize = s__Vector2_makeFromPoint(.02 , .02)
-    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI_UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_nickname[this_] = s__Text_make("NicknameText" , GetGameUI() , "whoami" , s__Vector2_makeFromPoint(.016 , .52))
-    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
-    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI_KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
-    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI_DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
+    local Vector2 iconSize = Vector2.makeFromPoint(.02, .02)
+    set s__StatsUI_talent[this_] = Icon.make("talentIcon", GetGameUI(), StatsUI_UNKNOWN_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+    set s__StatsUI_talentBtn[this_] = Button.make("talentButton", GetGameUI(), StatsUI_UNITS_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+    set s__StatsUI_nickname[this_] = Text.make("NicknameText", GetGameUI(), "whoami", Vector2.makeFromPoint(.016, .52))
+    set s__StatsUI_units[this_] = Attribute.make("unitsAttr", "0/36", StatsUI_UNITS_ICON, Vector2.makeFromPoint(.018, .5), Vector2.makeFromPoint(.012, .495), iconSize)
+    set s__StatsUI_killed[this_] = Attribute.make("killedAttr", "0/0", StatsUI_KILLS_ICON, Vector2.makeFromPoint(.018, .485), Vector2.makeFromPoint(.012, .48), iconSize)
+    set s__StatsUI_lost[this_] = Attribute.make("lostAttr", "0/0", StatsUI_DEATHS_ICON, Vector2.makeFromPoint(.018, .47), Vector2.makeFromPoint(.012, .465), iconSize)
     return true
 endfunction
 
 function sa__StatsUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Icon_show(s__StatsUI_talent[this_])
-    call s__Button_show(s__StatsUI_talentBtn[this_])
-    call s__Text_show(s__StatsUI_nickname[this_])
-    call s__Attribute_show(s__StatsUI_units[this_])
-    call s__Attribute_show(s__StatsUI_killed[this_])
-    call s__Attribute_show(s__StatsUI_lost[this_])
+    call Icon(s__StatsUI_talent[this_]).show()
+    call Button(s__StatsUI_talentBtn[this_]).show()
+    call Text(s__StatsUI_nickname[this_]).show()
+    call Attribute(s__StatsUI_units[this_]).show()
+    call Attribute(s__StatsUI_killed[this_]).show()
+    call Attribute(s__StatsUI_lost[this_]).show()
     return true
 endfunction
 
 function sa__StatsUI_isHovered takes nothing returns boolean
     local integer this_ = f__arg_this
-    set f__result_boolean = FindCLayerUnderCursor() == s__Button_frame[s__StatsUI_talentBtn[this_]]
+    set f__result_boolean = FindCLayerUnderCursor() == Button(s__StatsUI_talentBtn[this_]).frame
     return true
 endfunction

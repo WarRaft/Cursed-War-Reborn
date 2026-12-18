@@ -7,13 +7,13 @@ constant string godShield_SPELL_NAME = "godShield"
 
 function godShield_onDamageActions takes nothing returns nothing
     local unit target = GetTriggerUnit()
-    local integer spell = s__periodicSpell_fromUnit(target , godShield_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(target, godShield_SPELL_NAME)
 
-    set s__Spell_armor[spell] = s__Spell_armor[spell] - 1
+    set spell.armor = spell.armor - 1
     call BlzSetEventDamage(0.)
-    if s__Spell_armor[spell] <= 0 then
-        call s__Spell_deleteStructWithUnit(spell, s__Spell_target[spell] , godShield_SPELL_NAME)
-        call s__Spell_destroy(spell)
+    if spell.armor <= 0 then
+        call spell.deleteStructWithUnit(spell.target, godShield_SPELL_NAME)
+        call spell.destroy()
     endif
 
     set spell = 0
@@ -21,7 +21,7 @@ endfunction
 
 function godShield_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local integer level = GetUnitAbilityLevel(caster, godShield_SPELL_ID)
     local group g = CreateGroup()
     local integer counter = 0
@@ -32,7 +32,7 @@ function godShield_actions takes nothing returns nothing
     local integer armor = godShield_ARMOR
     local real range = godShield_RANGE
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set maxCount = maxCount + 3
         set range = range + 200.
     endif
@@ -58,10 +58,10 @@ function godShield_actions takes nothing returns nothing
 endfunction
 
 function godShield_onDeathActions takes nothing returns nothing
-    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , godShield_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(GetTriggerUnit(), godShield_SPELL_NAME)
 
-    call s__Spell_deleteStructWithUnit(spell, GetTriggerUnit() , godShield_SPELL_NAME)
-    call s__Spell_destroy(spell)
+    call spell.deleteStructWithUnit(GetTriggerUnit(), godShield_SPELL_NAME)
+    call spell.destroy()
 
     set spell = 0
 endfunction
@@ -72,7 +72,7 @@ function godShield_onDeathConditions takes nothing returns boolean
 endfunction
 
 function godShield_onDamageConditions takes nothing returns boolean
-    return s__Spell_isSavedWithUnit(GetTriggerUnit() , godShield_SPELL_NAME) and GetEventDamage() >= 5.
+    return Spell.isSavedWithUnit(GetTriggerUnit(), godShield_SPELL_NAME) and GetEventDamage() >= 5.
 endfunction
 
 function godShield_conditions takes nothing returns boolean
@@ -86,35 +86,35 @@ function godShield_init takes nothing returns nothing
 endfunction
 
 function addGodShield takes unit caster, unit target, integer armor returns nothing
-    local integer spell = s__periodicSpell_fromUnit(target , godShield_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(target, godShield_SPELL_NAME)
 
     if spell == 0 then
-        set spell = s__Spell_make()
-        set s__Spell_caster[spell] = caster
-        set s__Spell_target[spell] = target
-        set s__Spell_armor[spell] = armor
-        set s__Spell_eff[spell] = AddSpecialEffectTarget(godShield_EFFECT_PATH, target, "origin")
-        call s__Spell_toUnit(spell, target , godShield_SPELL_NAME)
+        set spell = Spell.make()
+        set spell.caster = caster
+        set spell.target = target
+        set spell.armor = armor
+        set spell.eff = AddSpecialEffectTarget(godShield_EFFECT_PATH, target, "origin")
+        call spell.toUnit(target, godShield_SPELL_NAME)
     else
-        set s__Spell_armor[spell] = s__Spell_armor[spell] + armor
+        set spell.armor = spell.armor + armor
     endif
 
     set spell = 0
 endfunction
 
 function destroyGodShield takes unit target returns nothing
-    local integer spell = s__periodicSpell_fromUnit(target , godShield_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(target, godShield_SPELL_NAME)
 
     if spell != 0 then
-        call s__Spell_deleteStructWithUnit(spell, s__Spell_target[spell] , godShield_SPELL_NAME)
-        call s__Spell_destroy(spell)
+        call spell.deleteStructWithUnit(spell.target, godShield_SPELL_NAME)
+        call spell.destroy()
     endif
 endfunction
 
 function isUnitHasGodShield takes unit target returns boolean
-    local integer spell = s__periodicSpell_fromUnit(target , godShield_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(target, godShield_SPELL_NAME)
 
-    if spell != 0 and s__Spell_armor[spell] > 0 then
+    if spell != 0 and spell.armor > 0 then
         return true
     endif
     return false

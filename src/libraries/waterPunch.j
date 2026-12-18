@@ -15,49 +15,49 @@ function waterPunch_spellAllyFilter takes nothing returns boolean
 endfunction
 
 function waterPunch_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
     local group g = CreateGroup()
     local boolexpr filter = null
     local unit dummy = null
 
-    if s__Spell_distance[spell] > 0 then
-        set s__Spell_x[spell] = polarX(s__Spell_x[spell] , s__Spell_speed[spell] , s__Spell_angle[spell])
-        set s__Spell_y[spell] = polarY(s__Spell_y[spell] , s__Spell_speed[spell] , s__Spell_angle[spell])
-        set s__Spell_distance[spell] = s__Spell_distance[spell] - s__Spell_speed[spell]
-        call SetEffectX(s__Spell_missle[spell] , s__Spell_x[spell])
-        call SetEffectY(s__Spell_missle[spell] , s__Spell_y[spell])
+    if spell.distance > 0 then
+        set spell.x = polarX(spell.x , spell.speed , spell.angle)
+        set spell.y = polarY(spell.y , spell.speed , spell.angle)
+        set spell.distance = spell.distance - spell.speed
+        call SetEffectX(spell.missle , spell.x)
+        call SetEffectY(spell.missle , spell.y)
 
-        set lj_unit = s__Spell_caster[spell]
-        set lj_group = s__Spell_g[spell]
+        set lj_unit = spell.caster
+        set lj_group = spell.g
         set filter = Filter(function blizzard_spellFilter)
-        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch_RANGE, filter)
+        call GroupEnumUnitsInRange(g, spell.x, spell.y, waterPunch_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
             if not IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
-                call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell])
+                call dealSpellDamage(spell.caster , dummy , spell.damage)
             else
-                call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell] * waterPunch_DAMAGE_UNDEAD_COEF)
+                call dealSpellDamage(spell.caster , dummy , spell.damage * waterPunch_DAMAGE_UNDEAD_COEF)
             endif
-            call GroupAddUnit(s__Spell_g[spell], dummy)
+            call GroupAddUnit(spell.g, dummy)
             call GroupRemoveUnit(g, dummy)
         endloop
 
         set filter = Filter(function waterPunch_spellAllyFilter)
-        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch_RANGE, filter)
+        call GroupEnumUnitsInRange(g, spell.x, spell.y, waterPunch_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
 
-            call healUnit(s__Spell_caster[spell] , dummy , s__Spell_heal[spell] , false , false , true)
+            call healUnit(spell.caster , dummy , spell.heal , false , false , true)
 
-            call GroupAddUnit(s__Spell_g[spell], dummy)
+            call GroupAddUnit(spell.g, dummy)
             call GroupRemoveUnit(g, dummy)
         endloop
 
     else
-        call s__Spell_destroy(spell)
+        call spell.destroy()
     endif
 
     call DestroyGroup(g)
@@ -70,27 +70,27 @@ endfunction
 function waterPunch_actions takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local integer level = GetUnitAbilityLevel(c, waterPunch_SPELL_ID)
-    local integer spell = s__Spell_make()
+    local Spell spell = Spell.make()
 
-    set s__Spell_caster[spell] = c
-    set s__Spell_g[spell] = CreateGroup()
-    set s__Spell_damage[spell] = waterPunch_BASE_DAMAGE + waterPunch_DAMAGE_PER_LEVEL * level
-    set s__Spell_heal[spell] = waterPunch_BASE_HEAL + waterPunch_HEAL_PER_LEVEL * level
-    set s__Spell_x[spell] = GetUnitX(c)
-    set s__Spell_y[spell] = GetUnitY(c)
-    set s__Spell_speed[spell] = waterPunch_SPEED
-    set s__Spell_angle[spell] = Angle(s__Spell_x[spell] , s__Spell_y[spell] , GetSpellTargetX() , GetSpellTargetY())
-    set s__Spell_time[spell] = 1.
-    set s__Spell_isExpired[spell] = false
-    set s__Spell_periodic[spell] = waterPunch_PERIODIC
-    set s__Spell_distance[spell] = waterPunch_DISTANCE
-    set s__Spell_missle[spell] = AddSpecialEffect(waterPunch_EFFECT_PATH, s__Spell_x[spell], s__Spell_y[spell])
-    set s__Spell_onLoopMethod[spell] = "waterPunch_onLoop"
+    set spell.caster = c
+    set spell.g = CreateGroup()
+    set spell.damage = waterPunch_BASE_DAMAGE + waterPunch_DAMAGE_PER_LEVEL * level
+    set spell.heal = waterPunch_BASE_HEAL + waterPunch_HEAL_PER_LEVEL * level
+    set spell.x = GetUnitX(c)
+    set spell.y = GetUnitY(c)
+    set spell.speed = waterPunch_SPEED
+    set spell.angle = Angle(spell.x , spell.y , GetSpellTargetX() , GetSpellTargetY())
+    set spell.time = 1.
+    set spell.isExpired = false
+    set spell.periodic = waterPunch_PERIODIC
+    set spell.distance = waterPunch_DISTANCE
+    set spell.missle = AddSpecialEffect(waterPunch_EFFECT_PATH, spell.x, spell.y)
+    set spell.onLoopMethod = "waterPunch_onLoop"
 
-    call SetEffectScale(s__Spell_missle[spell] , 1.35)
-    call SetEffectYaw(s__Spell_missle[spell] , s__Spell_angle[spell])
+    call SetEffectScale(spell.missle , 1.35)
+    call SetEffectYaw(spell.missle , spell.angle)
 
-    call s__periodicSpell_newWithStruct(spell)
+    call periodicSpell.newWithStruct(spell)
 
 endfunction
 

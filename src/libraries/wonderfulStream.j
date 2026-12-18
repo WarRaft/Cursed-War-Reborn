@@ -7,10 +7,10 @@ function s__wonderfulStream_onCast takes integer this_, integer data returns not
 
 endfunction
 
-function s__wonderfulStream_onPeriodic takes integer this_, integer data returns nothing
+function s__wonderfulStream_onPeriodic takes integer this_, spellData data returns nothing
     call error("work")
-    call sc__wonderfulStream_setSpellStatus(this_, s__spellData_caster[data] , true)
-    call AddSpecialEffectTarget(s__wonderfulStream_WEAPON_EFFECT_PATH[this_], s__spellData_caster[data], "weapon")
+    call sc__wonderfulStream_setSpellStatus(this_, data.caster , true)
+    call AddSpecialEffectTarget(s__wonderfulStream_WEAPON_EFFECT_PATH[this_], data.caster, "weapon")
 endfunction
 
 //Generated allocator of wonderfulStream
@@ -69,10 +69,10 @@ endfunction
 
 function sa__wonderfulStream_onPeriodic takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer data = f__arg_integer1
+    local spellData data = f__arg_integer1
     call error("work")
-    call sc__wonderfulStream_setSpellStatus(this_, s__spellData_caster[data] , true)
-    call AddSpecialEffectTarget(s__wonderfulStream_WEAPON_EFFECT_PATH[this_], s__spellData_caster[data], "weapon")
+    call sc__wonderfulStream_setSpellStatus(this_, data.caster , true)
+    call AddSpecialEffectTarget(s__wonderfulStream_WEAPON_EFFECT_PATH[this_], data.caster, "weapon")
     return true
 endfunction
 

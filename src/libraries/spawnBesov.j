@@ -9,7 +9,7 @@ constant string spawnBesov_EFFECT_PATH = "Abilities\\Spells\\Demon\\DarkPortal\\
 function spawnBesov_deathActions takes nothing returns nothing
     local unit caster = GetEventDamageSource()
     local unit target = GetTriggerUnit()
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
     local real currentdamage = LoadReal(hash, GetHandleId(target), spawnBesov_SPAWN_BESOV_KEY)
@@ -19,7 +19,7 @@ function spawnBesov_deathActions takes nothing returns nothing
     call FlushChildHashtable(hash, GetHandleId(target))
     call ShowUnit(target, false)
     call instantEffect(spawnBesov_EFFECT_PATH , x , y , 1.)
-    set lj_unit = summonUnit(s__User_playerObj[user] , killerId , x , y , 270. , spawnBesov_LIFE_DURATION)
+    set lj_unit = summonUnit(user.playerObj , killerId , x , y , 270. , spawnBesov_LIFE_DURATION)
     call SetUnitMaxLife(target , 1 + currentdamage)
     call SetUnitAnimation(lj_unit, "birth")
 

@@ -88,11 +88,11 @@ function addOnMapEnteredTrigger takes code actionFunc, code conditionFunc return
 endfunction
 
 function holodomor_start takes nothing returns nothing
-    local integer user = sc__User_get(currentUserId)
+    local User user = User.get(currentUserId)
 
-    set s__User_maxUnits[user] = HOLODOMOR_LIMIT
-    set s__User_maxEliteUnits[user] = HOLODOMOR_ELITE_LIMIT
-    call s__User_setMaxFood(user, HOLODOMOR_MAX_FOOD)
+    set user.maxUnits = HOLODOMOR_LIMIT
+    set user.maxEliteUnits = HOLODOMOR_ELITE_LIMIT
+    call user.setMaxFood(HOLODOMOR_MAX_FOOD)
     //call user.disableFood()
 
     call addOnMapEnteredTrigger(function holodomor_onUnitEnteredHolodomorAction , function holodomor_onUnitEnteredHolodomorCondition)

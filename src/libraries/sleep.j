@@ -9,17 +9,17 @@ constant real sleep_MANA_PER_LEVEL = 5.
 constant string sleep_EFFECT_PATH = "Abilities\\Spells\\Human\\Brilliance\\Brilliance.mdl"
 
 function sleep_onLoop takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
-    local integer spell = s__periodicSpell_spellStruct[ps]
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
+    local Spell spell = ps.spellStruct
 
-    call setUnitHealth(s__Spell_caster[spell] , GetUnitState(s__Spell_caster[spell], UNIT_STATE_LIFE) + s__Spell_heal[spell])
-    call addUnitMana(s__Spell_caster[spell] , s__Spell_mana[spell])
+    call setUnitHealth(spell.caster , GetUnitState(spell.caster, UNIT_STATE_LIFE) + spell.heal)
+    call addUnitMana(spell.caster , spell.mana)
 endfunction
 
 function sleep_timed takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local unit caster = LoadUnitHandle(hash, GetHandleId(t), StringHash("Megumin"))
-    local integer spell = s__periodicSpell_fromUnit(caster , sleep_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(caster, sleep_SPELL_NAME)
 
     if spell != 0 then
         call PauseUnit(caster, false)
@@ -32,35 +32,35 @@ function sleep_timed takes nothing returns nothing
 endfunction
 
 function sleep_actions takes nothing returns nothing
-    local integer spell = s__Spell_make()
+    local Spell spell = Spell.make()
     local timer t = CreateTimer()
-    set s__Spell_caster[spell] = GetTriggerUnit()
-    set s__Spell_eff[spell] = AddSpecialEffectTarget(sleep_EFFECT_PATH, s__Spell_caster[spell], "origin")
-    set s__Spell_level[spell] = GetUnitAbilityLevel(s__Spell_caster[spell], sleep_SPELL_ID)
-    set s__Spell_mana[spell] = sleep_MANA_BASE + sleep_MANA_PER_LEVEL * s__Spell_level[spell]
-    set s__Spell_heal[spell] = sleep_LIFE_BASE + sleep_LIFE_PER_LEVEL * s__Spell_level[spell]
+    set spell.caster = GetTriggerUnit()
+    set spell.eff = AddSpecialEffectTarget(sleep_EFFECT_PATH, spell.caster, "origin")
+    set spell.level = GetUnitAbilityLevel(spell.caster, sleep_SPELL_ID)
+    set spell.mana = sleep_MANA_BASE + sleep_MANA_PER_LEVEL * spell.level
+    set spell.heal = sleep_LIFE_BASE + sleep_LIFE_PER_LEVEL * spell.level
 
-    set s__Spell_time[spell] = sleep_TIME
-    set s__Spell_periodic[spell] = sleep_PERIODIC
-    set s__Spell_isExpired[spell] = true
-    set s__Spell_onLoopMethod[spell] = "sleep_onLoop"
-    call s__Spell_toUnit(spell, s__Spell_caster[spell] , sleep_SPELL_NAME)
+    set spell.time = sleep_TIME
+    set spell.periodic = sleep_PERIODIC
+    set spell.isExpired = true
+    set spell.onLoopMethod = "sleep_onLoop"
+    call spell.toUnit(spell.caster, sleep_SPELL_NAME)
 
-    call PauseUnit(s__Spell_caster[spell], true)
-    call SetUnitAnimation(s__Spell_caster[spell], "spell channel five")
-    call s__periodicSpell_newWithStruct(spell)
-    call SaveUnitHandle(hash, GetHandleId(t), StringHash("Megumin"), s__Spell_caster[spell])
+    call PauseUnit(spell.caster, true)
+    call SetUnitAnimation(spell.caster, "spell channel five")
+    call periodicSpell.newWithStruct(spell)
+    call SaveUnitHandle(hash, GetHandleId(t), StringHash("Megumin"), spell.caster)
     call TimerStart(t, sleep_TIME - 0.05, false, function sleep_timed)
 endfunction
 
 function sleep_onDamageActions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local integer spell = s__periodicSpell_fromUnit(caster , sleep_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(caster, sleep_SPELL_NAME)
 
     if spell != 0 then
-        call DestroyEffect(s__Spell_eff[spell])
-        call s__Spell_deleteStructWithUnit(spell, caster , sleep_SPELL_NAME)
-        call s__Spell_destroy(spell)
+        call DestroyEffect(spell.eff)
+        call spell.deleteStructWithUnit(caster, sleep_SPELL_NAME)
+        call spell.destroy()
     endif
 
     call PauseUnit(caster, false)
@@ -69,7 +69,7 @@ function sleep_onDamageActions takes nothing returns nothing
 endfunction
 
 function sleep_onDamageConditions takes nothing returns boolean
-    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , sleep_SPELL_NAME)
+    local Spell spell = periodicSpell.fromUnit(GetTriggerUnit(), sleep_SPELL_NAME)
     return GetUnitAbilityLevel(GetTriggerUnit(), sleep_SPELL_ID) > 0 and spell != 0
 endfunction
 

@@ -19,9 +19,9 @@ function updateTime takes nothing returns nothing
         set secondsStr = "0" + secondsStr
     endif
 
-    call s__Text_setText(timeUI, minutesStr + ":" + secondsStr)
-    call s__Text_setText(periodicSpellCountUI, I2S(PERIODIC_SPELLS_COUNT))
-    call s__Text_setText(spellCountUI, I2S(SPELLS_COUNT))
+    call Text(timeUI).setText(minutesStr + ":" + secondsStr)
+    call Text(periodicSpellCountUI).setText(I2S(PERIODIC_SPELLS_COUNT))
+    call Text(spellCountUI).setText(I2S(SPELLS_COUNT))
     //call SetFrameText(TimeFrame, minutesStr+":"+secondsStr)
     //call HideFrame(TimeFrame)
 endfunction
@@ -37,13 +37,13 @@ function updatePlayersGold takes nothing returns nothing
 endfunction
 
 function updatePlayersUnits takes nothing returns nothing
-    local integer user = 0
+    local User user = 0
     local integer i = 0
 
     loop
         exitwhen i == 6
-        set user = sc__User_get(i)
-        call SetFrameText(s__playerUnits[i] , "|c00FFFFFF" + I2S(s__User_getUnitsCount(user)) + "/" + I2S(s__User_maxUnits[user]) + "|r")
+        set user = User.get(i)
+        call SetFrameText(s__playerUnits[i] , "|c00FFFFFF" + I2S(user.getUnitsCount()) + "/" + I2S(user.maxUnits) + "|r")
         set i = i + 1
     endloop
 endfunction
@@ -53,12 +53,12 @@ function libTime_onPeriodic takes nothing returns nothing
     local integer i = 0
 
     if timeUI == 0 then
-        set timeUI = s__Text_make("gameTime" , GetGameUI() , "00:00" , s__Vector2_makeFromPoint(.775 , .575))
-        call s__Text_show(timeUI)
-        set periodicSpellCountUI = s__Text_make("periodicSpellCount" , GetGameUI() , "0" , s__Vector2_makeFromPoint(.780 , .565))
-        call s__Text_show(periodicSpellCountUI)
-        set spellCountUI = s__Text_make("spellCount" , GetGameUI() , "0" , s__Vector2_makeFromPoint(.780 , .555))
-        call s__Text_show(spellCountUI)
+        set timeUI = Text.make("gameTime", GetGameUI(), "00:00", Vector2.makeFromPoint(.775, .575))
+        call Text(timeUI).show()
+        set periodicSpellCountUI = Text.make("periodicSpellCount", GetGameUI(), "0", Vector2.makeFromPoint(.780, .565))
+        call Text(periodicSpellCountUI).show()
+        set spellCountUI = Text.make("spellCount", GetGameUI(), "0", Vector2.makeFromPoint(.780, .555))
+        call Text(spellCountUI).show()
     endif
 
     set GAME_TIME = GAME_TIME + 1

@@ -20,30 +20,30 @@ function enemyOrganicNoHeroFilter takes nothing returns boolean
 endfunction
 
 function Charm_onEnd takes nothing returns nothing
-    local integer ps = s__periodicSpell_structFromTimer(bj_timer)
+    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
 
-    if UnitAlive(s__Spell_target[s__periodicSpell_spellStruct[ps]]) then
-        call instantEffectTarget(Charm_EFFECT_PATH , s__Spell_target[s__periodicSpell_spellStruct[ps]] , "origin" , 1.)
+    if UnitAlive(ps.spellStruct.target) then
+        call instantEffectTarget(Charm_EFFECT_PATH , ps.spellStruct.target , "origin" , 1.)
     endif
 
-    call SetUnitOwner(s__Spell_target[s__periodicSpell_spellStruct[ps]], s__Spell_owner[s__periodicSpell_spellStruct[ps]], true)
-    call SetUnitState(s__Spell_target[s__periodicSpell_spellStruct[ps]], UNIT_STATE_MANA, s__Spell_mana[s__periodicSpell_spellStruct[ps]])
-    call s__periodicSpell_clearUnit(ps, s__Spell_target[s__periodicSpell_spellStruct[ps]] , "Charm | Spell")
+    call SetUnitOwner(ps.spellStruct.target, ps.spellStruct.owner, true)
+    call SetUnitState(ps.spellStruct.target, UNIT_STATE_MANA, ps.spellStruct.mana)
+    call ps.clearUnit(ps.spellStruct.target, "Charm | Spell")
 
     set ps = 0
 endfunction
 
 function Charm_spellFilter takes nothing returns boolean
-    return enemyOrganicNoHeroFilter() and s__periodicSpell_fromUnit(GetFilterUnit() , "Charm | Spell") == 0
+    return enemyOrganicNoHeroFilter() and periodicSpell.fromUnit(GetFilterUnit(), "Charm | Spell") == 0
 endfunction
 
 function Charm_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local integer level = GetUnitAbilityLevel(caster, Charm_SPELL_ID)
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
     local group g = CreateGroup()
-    local integer ps = 0
-    local integer spell = 0
+    local periodicSpell ps = 0
+    local Spell spell = 0
     local boolexpr filter
     local unit dummy
 
@@ -59,35 +59,35 @@ function Charm_actions takes nothing returns nothing
         if isUnitHasGodShield(dummy) then
             call destroyGodShield(dummy)
         else
-            set spell = s__Spell_make()
+            set spell = Spell.make()
 
-            set s__Spell_name[spell] = "Charm"
-            set s__Spell_caster[spell] = caster
-            set s__Spell_target[spell] = dummy
-            set s__Spell_owner[spell] = GetOwningPlayer(dummy)
-            set s__Spell_eff[spell] = AddSpecialEffectTarget(Charm_BUFF_EFFECT_PATH, dummy, "overhead")
+            set spell.name = "Charm"
+            set spell.caster = caster
+            set spell.target = dummy
+            set spell.owner = GetOwningPlayer(dummy)
+            set spell.eff = AddSpecialEffectTarget(Charm_BUFF_EFFECT_PATH, dummy, "overhead")
 
-            set s__Spell_mana[spell] = GetUnitState(dummy, UNIT_STATE_MANA)
+            set spell.mana = GetUnitState(dummy, UNIT_STATE_MANA)
             if not isUnitElite(GetUnitTypeId(dummy)) then
-                set s__Spell_time[spell] = Charm_TIME_PER_LEVEL * level
+                set spell.time = Charm_TIME_PER_LEVEL * level
             else
-                set s__Spell_time[spell] = Charm_TIME_PER_LEVEL * level / Charm_ELITE_UNIT_TIME_COEF
+                set spell.time = Charm_TIME_PER_LEVEL * level / Charm_ELITE_UNIT_TIME_COEF
             endif
-            set s__Spell_periodic[spell] = s__Spell_time[spell]
-            set s__Spell_isExpired[spell] = true
-            set s__Spell_isDispersible[spell] = true
-            set s__Spell_onEndMethod[spell] = "Charm_onEnd"
+            set spell.periodic = spell.time
+            set spell.isExpired = true
+            set spell.isDispersible = true
+            set spell.onEndMethod = "Charm_onEnd"
 
-            call SetUnitOwner(dummy, s__User_playerObj[user], true)
+            call SetUnitOwner(dummy, user.playerObj, true)
 
-            set ps = s__periodicSpell_newWithStruct(spell)
-            call s__periodicSpell_toUnit(ps, dummy , "Charm | Spell")
+            set ps = periodicSpell.newWithStruct(spell)
+            call ps.toUnit(dummy, "Charm | Spell")
         endif
 
         call GroupRemoveUnit(g, dummy)
     endloop
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         call DestroyBoolExpr(filter)
         set lj_unit = caster
         set filter = Filter(function enemyDeadOrganicNoHeroFilter)
@@ -97,7 +97,7 @@ function Charm_actions takes nothing returns nothing
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
 
-            set bj_lastCreatedUnit = summonUnit(s__User_playerObj[user] , Charm_SUMMON_ID , GetUnitX(dummy) , GetUnitY(dummy) , 270. , Charm_TIME)
+            set bj_lastCreatedUnit = summonUnit(user.playerObj , Charm_SUMMON_ID , GetUnitX(dummy) , GetUnitY(dummy) , 270. , Charm_TIME)
             call instantEffectTarget(Charm_EFFECT_PATH , bj_lastCreatedUnit , "origin" , 1.)
             call SetUnitAnimation(bj_lastCreatedUnit, "birth")
             call SetUnitVertexColor(bj_lastCreatedUnit, 255, 255, 255, 150)

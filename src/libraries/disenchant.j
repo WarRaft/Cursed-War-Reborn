@@ -5,23 +5,23 @@ constant integer disenchant_ARMOR_BUFF = 2
 constant string disenchant_EFFECT_PATH = "Abilities\\Spells\\Human\\ManaFlare\\ManaFlareTarget.mdl"
 
 function onUnitTimedArmorEnd takes nothing returns nothing
-    local integer spell = s__periodicSpell_structFromTimer(bj_timer)
-    call AddUnitArmour(s__Spell_target[s__periodicSpell_spellStruct[spell]] , - s__Spell_armor[s__periodicSpell_spellStruct[spell]])
+    local periodicSpell spell = periodicSpell.structFromTimer(bj_timer)
+    call AddUnitArmour(spell.spellStruct.target , - spell.spellStruct.armor)
 endfunction
 
 function unitAddTimedArmor takes unit target, integer armor, real time returns nothing
-    local integer spellStruct = s__Spell_make()
+    local Spell spellStruct = Spell.make()
 
-    set s__Spell_target[spellStruct] = target
-    set s__Spell_time[spellStruct] = time
-    set s__Spell_periodic[spellStruct] = time
-    set s__Spell_isExpired[spellStruct] = true
-    set s__Spell_armor[spellStruct] = armor
-    set s__Spell_onEndMethod[spellStruct] = "onUnitTimedArmorEnd"
+    set spellStruct.target = target
+    set spellStruct.time = time
+    set spellStruct.periodic = time
+    set spellStruct.isExpired = true
+    set spellStruct.armor = armor
+    set spellStruct.onEndMethod = "onUnitTimedArmorEnd"
 
     call AddUnitArmour(target , armor)
 
-    call s__periodicSpell_newWithStruct(spellStruct)
+    call periodicSpell.newWithStruct(spellStruct)
 endfunction
 
 function disenchant_actions takes nothing returns nothing
@@ -37,7 +37,7 @@ function disenchant_actions takes nothing returns nothing
         exitwhen dummy == null
 
         call unitAddTimedArmor(dummy , disenchant_ARMOR_BUFF , disenchant_TIME)
-        call s__periodicSpell_dispelAll(dummy)
+        call periodicSpell.dispelAll(dummy)
         call timedEffectTarget(disenchant_EFFECT_PATH , dummy , "overhead" , disenchant_TIME , 1.)
 
         call GroupRemoveUnit(g, dummy)

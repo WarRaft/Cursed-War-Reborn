@@ -38,23 +38,23 @@ function libSpawn_setupBarracks takes nothing returns nothing
 endfunction
 
 function libSpawn_spawn takes integer ownerId returns nothing
-    local integer user = sc__User_get(ownerId)
-    local location loc = GetUnitRallyPoint(s__User_barrack[user])
-    local integer ps = lj_int
-    local real spawnX = GetUnitX(s__Spell_caster[s__periodicSpell_spellStruct[ps]])
-    local real spawnY = GetUnitY(s__Spell_caster[s__periodicSpell_spellStruct[ps]])
-    local real barrackX = GetUnitX(s__User_barrack[user])
-    local real barrackY = GetUnitY(s__User_barrack[user])
+    local User user = User.get(ownerId)
+    local location loc = GetUnitRallyPoint(user.barrack)
+    local periodicSpell ps = lj_int
+    local real spawnX = GetUnitX(ps.spellStruct.caster)
+    local real spawnY = GetUnitY(ps.spellStruct.caster)
+    local real barrackX = GetUnitX(user.barrack)
+    local real barrackY = GetUnitY(user.barrack)
     local real targetX = GetLocationX(loc)
     local real targetY = GetLocationY(loc)
     local unit target
     local unit dummy
 
-    set target = GetUnitRallyUnit(s__User_barrack[user])
-    set dummy = CreateUnit(s__User_playerObj[user], s__User_currentUnit[user], spawnX, spawnY, 270)
+    set target = GetUnitRallyUnit(user.barrack)
+    set dummy = CreateUnit(user.playerObj, user.currentUnit, spawnX, spawnY, 270)
     call SetUnitManaPercentBJ(dummy, 100.)
 
-    if target != null and target != s__User_barrack[user] and target != s__Spell_target[s__periodicSpell_spellStruct[ps]] then
+    if target != null and target != user.barrack and target != ps.spellStruct.target then
         if IsUnitType(target, UNIT_TYPE_STRUCTURE) then
             call IssuePointOrder(dummy, "attack", GetUnitX(target), GetUnitY(target))
         else
@@ -72,13 +72,13 @@ endfunction
 function libSpawn_switchUnit takes nothing returns nothing
     local unit barrack = GetTriggerUnit()
     local integer trained = GetTrainedUnitType()
-    local integer ps = s__periodicSpell_fromUnit(barrack , "SpawnUnit | Spawner")
-    local integer user = sc__User_get(getOwnerId(barrack))
+    local integer ps = periodicSpell.fromUnit(barrack, "SpawnUnit | Spawner")
+    local User user = User.get(getOwnerId(barrack))
 
-    if s__User_currentUnit[user] != trained then
-        call createLocalTextTag(s__User_playerObj[user] , "Смена юнита" , 0.023 , GetUnitX(barrack) , GetUnitY(barrack) , 0 , 150 , 255 , 150 , 255 , 3.0)
-        set s__User_currentUnit[user] = trained
-        set s__Spell_time[s__periodicSpell_spellStruct[ps]] = sc__User_getUnitSpawnTime(user)
+    if user.currentUnit != trained then
+        call createLocalTextTag(user.playerObj , "Смена юнита" , 0.023 , GetUnitX(barrack) , GetUnitY(barrack) , 0 , 150 , 255 , 150 , 255 , 3.0)
+        set user.currentUnit = trained
+        set periodicSpell(ps).spellStruct.time = user.getUnitSpawnTime()
     endif
     call IssueImmediateOrderById(barrack, CANCEL_ORDER)
 

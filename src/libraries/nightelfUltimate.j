@@ -6,7 +6,7 @@ constant string nightelfUltimate_DAMAGE_PATH = "Abilities\\Spells\\NightElf\\Sta
 constant string nightelfUltimate_EFFECT_PATH = "Abilities\\Spells\\NightElf\\Starfall\\StarfallCaster.mdl"
 
 function nightelfUltimate_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
     local unit u = GetTriggerUnit()
     local group g = CreateGroup()
     local boolexpr filter = null
@@ -14,7 +14,7 @@ function nightelfUltimate_actions takes nothing returns nothing
     local real y = GetUnitY(u)
     local unit dummy = null
 
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
     call UnitRemoveAbility(u, nightelfUltimate_SPELL_ID)
     call timedEffectTarget(nightelfUltimate_EFFECT_PATH , u , "origin" , nightelfUltimate_EFFECT_TIME , 1.)
 

@@ -1,7 +1,7 @@
 function killCmd_action takes nothing returns nothing
     local integer index = S2I(SubStringBJ(GetEventPlayerChatString(), 7, 8))
-    local integer targetUser = sc__User_get(index)
-    call s__User_kill(targetUser)
+    local User targetUser = User.get(index)
+    call targetUser.kill()
 endfunction
 
 function killCmd_init takes nothing returns nothing

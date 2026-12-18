@@ -5,18 +5,18 @@ constant real Repair_HEAL_PER_SECOND = 15.
 constant string Repair_EFFECT_PATH = "units\\human\\Peasant\\Peasant.mdx"
 
 function timedEffectReturn takes string path, real x, real y, real time, real scale returns effect
-    local integer spellStruct = s__Spell_make()
+    local Spell spellStruct = Spell.make()
 
-    set s__Spell_time[spellStruct] = time
-    set s__Spell_periodic[spellStruct] = time
-    set s__Spell_eff[spellStruct] = AddSpecialEffect(path, x, y)
-    set s__Spell_isExpired[spellStruct] = true
-    set s__Spell_onEndMethod[spellStruct] = "libEffect_onEnd"
-    call SetEffectScale(s__Spell_eff[spellStruct] , scale)
+    set spellStruct.time = time
+    set spellStruct.periodic = time
+    set spellStruct.eff = AddSpecialEffect(path, x, y)
+    set spellStruct.isExpired = true
+    set spellStruct.onEndMethod = "libEffect_onEnd"
+    call SetEffectScale(spellStruct.eff , scale)
 
-    call s__periodicSpell_newWithStruct(spellStruct)
+    call periodicSpell.newWithStruct(spellStruct)
 
-    return s__Spell_eff[spellStruct]
+    return spellStruct.eff
 endfunction
 
 function Repair_time takes nothing returns nothing
@@ -26,7 +26,6 @@ function Repair_time takes nothing returns nothing
     local effect e
     local real x = GetUnitX(u)
     local real y = GetUnitY(u)
-
 
     if r > 0 then
         call healUnit(u , u , Repair_HEAL_PER_SECOND * Repair_PERIODIC , false , false , true)

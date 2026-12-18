@@ -15,8 +15,8 @@ function Lose_actions takes nothing returns nothing
 endfunction
 
 function Lose_conditions takes nothing returns boolean
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
-    return sc__User_isUnitPlayerBase(user, GetTriggerUnit())
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
+    return user.isUnitPlayerBase(GetTriggerUnit())
 endfunction
 
 //===========================================================================

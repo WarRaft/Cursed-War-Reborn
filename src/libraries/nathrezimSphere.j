@@ -12,22 +12,22 @@ function nathrezimSphere_spellActions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local real x = GetUnitX(target)
     local real y = GetUnitY(target)
-    local integer user = sc__User_get(getOwnerId(caster))
+    local User user = User.get(getOwnerId(caster))
 
-    if not isUnitElite(s__User_currentUnit[user]) then
-        set nathrezimSphere_SUMMON_ID = s__User_currentUnit[user]
+    if not isUnitElite(user.currentUnit) then
+        set nathrezimSphere_SUMMON_ID = user.currentUnit
     else
         set nathrezimSphere_SUMMON_ID = nathrezimSphere_BASE_SUMMON_ID
     endif
 
-    if not s__User_hasZombieApocalypsis(user) then
+    if not user.hasZombieApocalypsis() then
         call dealSpellDamage(caster , target , 99999.)
     else
         call KillUnit(target)
         call ShowUnit(target, false)
     endif
 
-    if not s__User_hasSoloHero(user) then
+    if not user.hasSoloHero() then
         call CreateUnit(GetOwningPlayer(caster), nathrezimSphere_SUMMON_ID, x, y, 270.)
     else
         call CreateUnit(GetOwningPlayer(caster), nathrezimSphere_SUMMON_ID, x, y, 270.)

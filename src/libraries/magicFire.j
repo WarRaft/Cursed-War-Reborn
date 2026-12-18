@@ -21,7 +21,6 @@ function magicFire_actions takes nothing returns nothing
             call addUnitMana(target , magicFire_DAMAGE_BASE * - 1 * magicFire_MANA_COEF)
         endif
 
-
     endif
 
 endfunction

@@ -6,9 +6,7 @@ constant trigger HOLY_ARMOR_ON_DAMAGE_TRIGGER = CreateTrigger()
 
 function holyArmor_actions takes nothing returns nothing
     local unit target = GetTriggerUnit()
-    call sc__User_get(getOwnerId(getHolyArmorBuffOwner(target)))
-
-
+    call User.get(getOwnerId(getHolyArmorBuffOwner(target)))
 
     call healUnit(target , target , holyArmor_HEAL_COEF , true , false , true)
     call setTimedInvul(target , holyArmor_SPELL_TIME)
@@ -17,10 +15,10 @@ endfunction
 
 function holyArmor_conditions takes nothing returns boolean
     local integer level = getHolyArmorBuffLevel(GetTriggerUnit())
-    local integer user = sc__User_get(getOwnerId(getHolyArmorBuffOwner(GetTriggerUnit())))
+    local User user = User.get(getOwnerId(getHolyArmorBuffOwner(GetTriggerUnit())))
     local real chance = holyArmor_MIN_CHANCE + holyArmor_CHANCE_PER_LEVEL * level
 
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         set chance = chance * 1.5
     endif
 

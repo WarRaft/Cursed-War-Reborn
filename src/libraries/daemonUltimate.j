@@ -1,9 +1,9 @@
 constant integer daemonUltimate_SPELL_ID = 'A03N'
 
 function daemonUltimate_actions takes nothing returns nothing
-    local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
+    local User user = User.get(getOwnerId(GetTriggerUnit()))
 
-    set s__User_isUltimateUsed[user] = true
+    set user.isUltimateUsed = true
     call UnitRemoveAbility(GetTriggerUnit(), daemonUltimate_SPELL_ID)
 endfunction
 

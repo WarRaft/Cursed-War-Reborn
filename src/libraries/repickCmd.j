@@ -6,17 +6,17 @@ function sc__WaitForPlayersUI_clearUserPick takes integer this_, integer uid ret
 endfunction
 
 function repickCmd_action takes nothing returns nothing
-    local integer user = sc__User_get(GetPlayerId(GetTriggerPlayer()))
+    local User user = User.get(GetPlayerId(GetTriggerPlayer()))
     local integer tui = sc__WaitForPlayersUI_getByStrId("TalentsWindow")
     local integer rui = sc__WaitForPlayersUI_getByStrId("RaceWindow")
     local integer wui = sc__WaitForPlayersUI_getByStrId("WaitForPlayersWin")
 
-    set s__User_prePickedTalentId[user] = ""
-    set s__User_prePickedRaceId[user] = ""
+    set user.prePickedTalentId = ""
+    set user.prePickedRaceId = ""
 
-    call sc__WaitForPlayersUI_clearUserPick(wui, s__User_id[user])
+    call sc__WaitForPlayersUI_clearUserPick(wui, user.id)
 
-    if s__User_isLocalPlayer(user) then
+    if user.isLocalPlayer() then
         call sc__TalentsUI_show(tui)
         call sc__RacesUI_hide(rui)
         call sc__WaitForPlayersUI_hide(wui)

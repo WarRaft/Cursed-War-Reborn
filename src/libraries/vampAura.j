@@ -40,12 +40,11 @@ function vampAura_onDamageActions takes nothing returns nothing
     local unit c = GetEventDamageSource()
     local unit buf = getVampAuraBuffOwner(c)
     local integer level = getVampAuraBuffLevel(c)
-    local integer user = sc__User_get(getOwnerId(buf))
+    local User user = User.get(getOwnerId(buf))
     local real heal = GetEventDamage() * ( vampAura_DRAIN_HP_BASE + vampAura_DRAIN_HP_PER_LEVEL * level )
 
-
     call instantEffectTarget(vampAura_EFFECT_PATH , c , "origin" , 1.)
-    if s__User_hasSoloHero(user) then
+    if user.hasSoloHero() then
         if GetUnitAbilityLevel(c, vampAura_SPELL_ID) > 0 then
             call healUnit(c , c , heal * vampAura_SOLOHERO_BUFF , false , false , true)
         else
@@ -54,7 +53,6 @@ function vampAura_onDamageActions takes nothing returns nothing
     else
         call healUnit(c , c , heal , false , false , true)
     endif
-
 
 endfunction
 

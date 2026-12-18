@@ -1,11 +1,11 @@
 function s__TalentButtonUI_hide takes integer this_ returns nothing
-    call s__Button_hide(s__TalentButtonUI_btn[this_])
-    call s__Icon_hide(s__TalentButtonUI_icon[this_])
+    call Button(s__TalentButtonUI_btn[this_]).hide()
+    call Icon(s__TalentButtonUI_icon[this_]).hide()
 endfunction
 
 //Implemented from module buttonModuleUI:
 function s__TalentButtonUI_isHovered takes integer this_ returns boolean
-    return s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == s__Button_frame[s__TalentButtonUI_btn[this_]]
+    return s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__TalentButtonUI_btn[this_]).frame
 endfunction
 
 function s__TalentButtonUI_make takes string id returns integer
@@ -20,9 +20,9 @@ endfunction
 function s__TalentButtonUI_onClick takes integer this_ returns nothing
     local integer tlwin = s__uiElement_parent[this_]
     local integer rcwin = 0
-    local integer u = sc__User_get(lj_int3)
+    local User u = User.get(lj_int3)
 
-    if not s__User_isTalentPrePicked(u) and s__TalentsId[s__TalentButtonUI_talentId[this_]] != EMPTY_ID and s__TalentsState[s__TalentButtonUI_talentId[this_]] == TALENT_ACTIVE_STATE then
+    if not u.isTalentPrePicked() and s__TalentsId[s__TalentButtonUI_talentId[this_]] != EMPTY_ID and s__TalentsState[s__TalentButtonUI_talentId[this_]] == TALENT_ACTIVE_STATE then
         call SyncChoose(s__TalentButtonUI_talentId[this_] , EndTransT)
         set rcwin = sc__WaitForPlayersUI_getByStrId("RaceWindow")
         call sc__RacesUI_show(rcwin)
@@ -31,34 +31,34 @@ function s__TalentButtonUI_onClick takes integer this_ returns nothing
 endfunction
 
 function s__TalentButtonUI_onHover takes integer this_ returns nothing
-    local integer sel = s__Selector_get("talentSelector")
+    local Selector sel = Selector.get("talentSelector")
     local integer win = s__uiElement_parent[this_]
-    call s__Selector_setPos(sel, s__Button_pos[s__TalentButtonUI_btn[this_]])
-    call s__Selector_show(sel)
+    call sel.setPos(Button(s__TalentButtonUI_btn[this_]).pos)
+    call sel.show()
     call sc__TalentsUI_updateInfo(win, s__TalentButtonUI_talentId[this_])
 endfunction
 
 function s__TalentButtonUI_onUnhover takes integer this_ returns nothing
-    local integer sel = s__Selector_get("talentSelector")
-    call s__Selector_hide(sel)
+    local Selector sel = Selector.get("talentSelector")
+    call sel.hide()
 endfunction
 
 function s__TalentButtonUI_show takes integer this_ returns nothing
-    call s__Button_show(s__TalentButtonUI_btn[this_])
-    call s__Icon_show(s__TalentButtonUI_icon[this_])
+    call Button(s__TalentButtonUI_btn[this_]).show()
+    call Icon(s__TalentButtonUI_icon[this_]).show()
 endfunction
 
 integer lj_talent
 integer RESOURCES_TALENTS_COUNT = 0
 
-function s__TalentButtonUI_createTalentFrame takes integer id, integer talent, integer pos returns nothing
+function s__TalentButtonUI_createTalentFrame takes integer id, integer talent, Vector2 pos returns nothing
     local integer obj = sc__TalentButtonUI_make(s__TalentButtonUI_objType + "Button" + I2S(id))
-    local integer size = s__Vector2_makeFromPoint(.05 , .05)
+    local Vector2 size = Vector2.makeFromPoint(.05, .05)
     local integer frameParent = lj_int3
 
     set s__TalentButtonUI_talentId[obj] = id
-    set s__TalentButtonUI_btn[obj] = s__Button_make(s__TalentButtonUI_objType + "Button|" + I2S(id) , frameParent , sc__Talent_getIcon(talent) , pos , size)
-    set s__TalentButtonUI_icon[obj] = s__Icon_make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id) , frameParent , sc__Talent_getIcon(talent) , pos , size)
+    set s__TalentButtonUI_btn[obj] = Button.make(s__TalentButtonUI_objType + "Button|" + I2S(id), frameParent, sc__Talent_getIcon(talent), pos, size)
+    set s__TalentButtonUI_icon[obj] = Icon.make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id), frameParent, sc__Talent_getIcon(talent), pos, size)
 
     set lj_int2 = obj
 endfunction
@@ -83,9 +83,9 @@ function s__TalentButtonUI_createResourcesFrame takes nothing returns nothing
         set x = .335
     endif
 
-    set lj_int3 = s__Background_frame[s__TalentsUI_resBg[obj]]
+    set lj_int3 = Background(s__TalentsUI_resBg[obj]).frame
 
-    call s__TalentButtonUI_createTalentFrame(id , lj_talent , s__Vector2_makeFromPoint(x , y))
+    call s__TalentButtonUI_createTalentFrame(id , lj_talent , Vector2.makeFromPoint(x, y))
 
     set s___TalentsUI_btns[s__TalentsUI_btns[obj] + id] = lj_int2
     set s__uiElement_parent[s___TalentsUI_btns[s__TalentsUI_btns[obj] + id]] = obj
@@ -98,7 +98,7 @@ function s__TalentsUI_makeAllButtons takes nothing returns nothing
     loop
         exitwhen i == MAX_TALENT_CAT_SLOTS
 
-        set talent = s__TalentManager_get(i)
+        set talent = TalentManager.get(i)
         if talent > 0 then
             if sc__Talent_isResource(talent) then
                 set lj_talent = talent
@@ -127,7 +127,7 @@ function s__TalentsUI_makeAttButtons takes nothing returns nothing
     loop
         exitwhen i == MAX_TALENT_CAT_SLOTS
         set lj_int2 = i
-        set lj_int3 = s__Background_frame[s__TalentsUI_attBg[obj]]
+        set lj_int3 = Background(s__TalentsUI_attBg[obj]).frame
         set lj_real = x
         set lj_real2 = y
 
@@ -163,7 +163,7 @@ function s__TalentsUI_makeHeroButtons takes nothing returns nothing
     loop
         exitwhen i == MAX_TALENT_CAT_SLOTS * 3
         set lj_int2 = i
-        set lj_int3 = s__Background_frame[s__TalentsUI_heroBg[obj]]
+        set lj_int3 = Background(s__TalentsUI_heroBg[obj]).frame
         set lj_real = x
         set lj_real2 = y
 
@@ -184,8 +184,8 @@ endfunction
 
 function s__TalentButtonUI_createFrame takes nothing returns nothing
     local integer obj = sc__TalentButtonUI_make(s__TalentButtonUI_objType + "Button" + I2S(lj_int2))
-    local integer pos = s__Vector2_makeFromPoint(lj_real , lj_real2)
-    local integer size = s__Vector2_makeFromPoint(.05 , .05)
+    local Vector2 pos = Vector2.makeFromPoint(lj_real, lj_real2)
+    local Vector2 size = Vector2.makeFromPoint(.05, .05)
     local integer frameParent = lj_int3
     local integer id = lj_int2
 
@@ -198,8 +198,8 @@ function s__TalentButtonUI_createFrame takes nothing returns nothing
     endif
 
     set s__TalentButtonUI_talentId[obj] = id
-    set s__TalentButtonUI_btn[obj] = s__Button_make(s__TalentButtonUI_objType + "Button|" + I2S(id) , frameParent , s__TalentsChoosePath[id] , pos , size)
-    set s__TalentButtonUI_icon[obj] = s__Icon_make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id) , frameParent , textureCat + s__TalentsChoosePath[id] , pos , size)
+    set s__TalentButtonUI_btn[obj] = Button.make(s__TalentButtonUI_objType + "Button|" + I2S(id), frameParent, s__TalentsChoosePath[id], pos, size)
+    set s__TalentButtonUI_icon[obj] = Icon.make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id), frameParent, textureCat + s__TalentsChoosePath[id], pos, size)
 
     set lj_int2 = obj
 endfunction
@@ -214,7 +214,7 @@ function s__TalentsUI_makeResButtons takes nothing returns nothing
     loop
         exitwhen i == MAX_TALENT_CAT_SLOTS * 2
         set lj_int2 = i
-        set lj_int3 = s__Background_frame[s__TalentsUI_resBg[obj]]
+        set lj_int3 = Background(s__TalentsUI_resBg[obj]).frame
         set lj_real = x
         set lj_real2 = y
 
@@ -233,7 +233,7 @@ function s__TalentsUI_makeResButtons takes nothing returns nothing
     endloop
 
     set lj_int2 = 36
-    set lj_int3 = s__Background_frame[s__TalentsUI_resBg[obj]]
+    set lj_int3 = Background(s__TalentsUI_resBg[obj]).frame
     set lj_real = .4
     set lj_real2 = .275
     call ExecuteFunc("s__TalentButtonUI_createFrame")
@@ -317,8 +317,8 @@ endfunction
 function sa__TalentButtonUI_createFrame takes nothing returns boolean
 
     local integer obj = sc__TalentButtonUI_make(s__TalentButtonUI_objType + "Button" + I2S(lj_int2))
-    local integer pos = s__Vector2_makeFromPoint(lj_real , lj_real2)
-    local integer size = s__Vector2_makeFromPoint(.05 , .05)
+    local Vector2 pos = Vector2.makeFromPoint(lj_real, lj_real2)
+    local Vector2 size = Vector2.makeFromPoint(.05, .05)
     local integer frameParent = lj_int3
     local integer id = lj_int2
     local string enabledTextureCat = "ReplaceableTextures\\CommandButtons\\"
@@ -328,8 +328,8 @@ function sa__TalentButtonUI_createFrame takes nothing returns boolean
         set textureCat = disabledTextureCat
     endif
     set s__TalentButtonUI_talentId[obj] = id
-    set s__TalentButtonUI_btn[obj] = s__Button_make(s__TalentButtonUI_objType + "Button|" + I2S(id) , frameParent , s__TalentsChoosePath[id] , pos , size)
-    set s__TalentButtonUI_icon[obj] = s__Icon_make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id) , frameParent , textureCat + s__TalentsChoosePath[id] , pos , size)
+    set s__TalentButtonUI_btn[obj] = Button.make(s__TalentButtonUI_objType + "Button|" + I2S(id), frameParent, s__TalentsChoosePath[id], pos, size)
+    set s__TalentButtonUI_icon[obj] = Icon.make(s__TalentButtonUI_objType + "ButtonIcon|" + I2S(id), frameParent, textureCat + s__TalentsChoosePath[id], pos, size)
     set lj_int2 = obj
     return true
 endfunction
@@ -338,8 +338,8 @@ function sa__TalentButtonUI_onClick takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer tlwin = s__uiElement_parent[this_]
     local integer rcwin = 0
-    local integer u = sc__User_get(lj_int3)
-    if not s__User_isTalentPrePicked(u) and s__TalentsId[s__TalentButtonUI_talentId[this_]] != EMPTY_ID and s__TalentsState[s__TalentButtonUI_talentId[this_]] == TALENT_ACTIVE_STATE then
+    local User u = User.get(lj_int3)
+    if not u.isTalentPrePicked() and s__TalentsId[s__TalentButtonUI_talentId[this_]] != EMPTY_ID and s__TalentsState[s__TalentButtonUI_talentId[this_]] == TALENT_ACTIVE_STATE then
         call SyncChoose(s__TalentButtonUI_talentId[this_] , EndTransT)
         set rcwin = sc__WaitForPlayersUI_getByStrId("RaceWindow")
         call sc__RacesUI_show(rcwin)
@@ -350,37 +350,37 @@ endfunction
 
 function sa__TalentButtonUI_onHover takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer sel = s__Selector_get("talentSelector")
+    local Selector sel = Selector.get("talentSelector")
     local integer win = s__uiElement_parent[this_]
-    call s__Selector_setPos(sel, s__Button_pos[s__TalentButtonUI_btn[this_]])
-    call s__Selector_show(sel)
+    call sel.setPos(Button(s__TalentButtonUI_btn[this_]).pos)
+    call sel.show()
     call sc__TalentsUI_updateInfo(win, s__TalentButtonUI_talentId[this_])
     return true
 endfunction
 
 function sa__TalentButtonUI_onUnhover takes nothing returns boolean
-    local integer sel = s__Selector_get("talentSelector")
-    call s__Selector_hide(sel)
+    local Selector sel = Selector.get("talentSelector")
+    call sel.hide()
     return true
 endfunction
 
 function sa__TalentButtonUI_isHovered takes nothing returns boolean
     local integer this_ = f__arg_this
-    set f__result_boolean = s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == s__Button_frame[s__TalentButtonUI_btn[this_]]
+    set f__result_boolean = s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__TalentButtonUI_btn[this_]).frame
     return true
 endfunction
 
 function sa__TalentButtonUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Button_show(s__TalentButtonUI_btn[this_])
-    call s__Icon_show(s__TalentButtonUI_icon[this_])
+    call Button(s__TalentButtonUI_btn[this_]).show()
+    call Icon(s__TalentButtonUI_icon[this_]).show()
     return true
 endfunction
 
 function sa__TalentButtonUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Button_hide(s__TalentButtonUI_btn[this_])
-    call s__Icon_hide(s__TalentButtonUI_icon[this_])
+    call Button(s__TalentButtonUI_btn[this_]).hide()
+    call Icon(s__TalentButtonUI_icon[this_]).hide()
     return true
 endfunction
 

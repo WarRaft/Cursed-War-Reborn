@@ -1,10 +1,10 @@
 function s__RaceButtonUI_hide takes integer this_ returns nothing
-    call s__Button_hide(s__RaceButtonUI_btn[this_])
-    call s__Icon_hide(s__RaceButtonUI_icon[this_])
+    call Button(s__RaceButtonUI_btn[this_]).hide()
+    call Icon(s__RaceButtonUI_icon[this_]).hide()
 endfunction
 
 function s__RaceButtonUI_isHovered takes integer this_ returns boolean
-    return s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == s__Button_frame[s__RaceButtonUI_btn[this_]]
+    return s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__RaceButtonUI_btn[this_]).frame
 endfunction
 
 function s__RaceButtonUI_make takes string id returns integer
@@ -28,21 +28,21 @@ function s__RaceButtonUI_onClick takes integer this_ returns nothing
 endfunction
 
 function s__RaceButtonUI_onHover takes integer this_ returns nothing
-    local integer sel = s__Selector_get("raceSelector")
+    local Selector sel = Selector.get("raceSelector")
     local integer rcwin = s__uiElement_parent[this_]
-    call s__Selector_setPos(sel, s__Button_pos[s__RaceButtonUI_btn[this_]])
-    call s__Selector_show(sel)
+    call sel.setPos(Button(s__RaceButtonUI_btn[this_]).pos)
+    call sel.show()
     call s__RacesUI_updateInfo(rcwin, s__RaceButtonUI_raceId[this_])
 endfunction
 
 function s__RaceButtonUI_onUnhover takes integer this_ returns nothing
-    local integer sel = s__Selector_get("raceSelector")
-    call s__Selector_hide(sel)
+    local Selector sel = Selector.get("raceSelector")
+    call sel.hide()
 endfunction
 
 function s__RaceButtonUI_show takes integer this_ returns nothing
-    call s__Button_show(s__RaceButtonUI_btn[this_])
-    call s__Icon_show(s__RaceButtonUI_icon[this_])
+    call Button(s__RaceButtonUI_btn[this_]).show()
+    call Icon(s__RaceButtonUI_icon[this_]).show()
 endfunction
 
 //Generated allocator of RaceButtonUI
@@ -86,7 +86,7 @@ function s__RacesUI_makeButtons takes nothing returns nothing
     loop
         exitwhen i == PICK_FRAMES_COUNT
         set lj_int2 = i
-        set lj_int3 = s__Background_frame[s__RacesUI_bg[obj]]
+        set lj_int3 = Background(s__RacesUI_bg[obj]).frame
         set lj_real = x
         set lj_real2 = y
 
@@ -106,8 +106,8 @@ endfunction
 
 function s__RaceButtonUI_createFrame takes nothing returns nothing
     local integer obj = sc__RaceButtonUI_make("RaceButton" + I2S(lj_int2))
-    local integer size = s__Vector2_makeFromPoint(.05 , .05)
-    local integer pos = s__Vector2_makeFromPoint(lj_real , lj_real2)
+    local Vector2 size = Vector2.makeFromPoint(.05, .05)
+    local Vector2 pos = Vector2.makeFromPoint(lj_real, lj_real2)
     local integer raceId = lj_int2
     local integer frameParent = lj_int3
 
@@ -121,8 +121,8 @@ function s__RaceButtonUI_createFrame takes nothing returns nothing
     endif
 
     set s__RaceButtonUI_raceId[obj] = raceId
-    set s__RaceButtonUI_btn[obj] = s__Button_make("RaceButton|" + I2S(raceId) , frameParent , s__RaceChoosePath[raceId] , pos , size)
-    set s__RaceButtonUI_icon[obj] = s__Icon_make("RaceButtonIcon|" + I2S(raceId) , frameParent , textureCat + s__RaceChoosePath[raceId] , pos , size)
+    set s__RaceButtonUI_btn[obj] = Button.make("RaceButton|" + I2S(raceId), frameParent, s__RaceChoosePath[raceId], pos, size)
+    set s__RaceButtonUI_icon[obj] = Icon.make("RaceButtonIcon|" + I2S(raceId), frameParent, textureCat + s__RaceChoosePath[raceId], pos, size)
 
     set lj_int2 = obj
 endfunction
@@ -178,37 +178,37 @@ endfunction
 
 function sa__RaceButtonUI_onHover takes nothing returns boolean
     local integer this_ = f__arg_this
-    local integer sel = s__Selector_get("raceSelector")
+    local Selector sel = Selector.get("raceSelector")
     local integer rcwin = s__uiElement_parent[this_]
-    call s__Selector_setPos(sel, s__Button_pos[s__RaceButtonUI_btn[this_]])
-    call s__Selector_show(sel)
+    call sel.setPos(Button(s__RaceButtonUI_btn[this_]).pos)
+    call sel.show()
     call s__RacesUI_updateInfo(rcwin, s__RaceButtonUI_raceId[this_])
     return true
 endfunction
 
 function sa__RaceButtonUI_onUnhover takes nothing returns boolean
-    local integer sel = s__Selector_get("raceSelector")
-    call s__Selector_hide(sel)
+    local Selector sel = Selector.get("raceSelector")
+    call sel.hide()
     return true
 endfunction
 
 function sa__RaceButtonUI_isHovered takes nothing returns boolean
     local integer this_ = f__arg_this
-    set f__result_boolean = s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == s__Button_frame[s__RaceButtonUI_btn[this_]]
+    set f__result_boolean = s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__RaceButtonUI_btn[this_]).frame
     return true
 endfunction
 
 function sa__RaceButtonUI_show takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Button_show(s__RaceButtonUI_btn[this_])
-    call s__Icon_show(s__RaceButtonUI_icon[this_])
+    call Button(s__RaceButtonUI_btn[this_]).show()
+    call Icon(s__RaceButtonUI_icon[this_]).show()
     return true
 endfunction
 
 function sa__RaceButtonUI_hide takes nothing returns boolean
     local integer this_ = f__arg_this
-    call s__Button_hide(s__RaceButtonUI_btn[this_])
-    call s__Icon_hide(s__RaceButtonUI_icon[this_])
+    call Button(s__RaceButtonUI_btn[this_]).hide()
+    call Icon(s__RaceButtonUI_icon[this_]).hide()
     return true
 endfunction
 

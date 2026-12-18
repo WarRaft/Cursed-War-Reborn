@@ -3,8 +3,8 @@ function s__TimerUI_createFrame takes string id, integer parent, real time, Vect
 
     set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
     set s__TimerUI_time[obj] = time
-    set s__TimerUI_timeout[obj] = s__Signal_make("TimerTimeout|" + id)
-    call s__Signal_connect(s__TimerUI_timeout[obj], "s__TimerUI_onTimeout")
+    set s__TimerUI_timeout[obj] = Signal.make("TimerTimeout|" + id)
+    call Signal(s__TimerUI_timeout[obj]).connect("s__TimerUI_onTimeout")
     call sc__TimerUI_show(obj)
 
     return obj
@@ -29,7 +29,7 @@ function s__TimerUI_onPeriodic takes integer this_, real period returns nothing
 
     if s__TimerUI_time[this_] <= 0 then
         set lj_int = this_
-        call s__Signal_emit(s__TimerUI_timeout[this_])
+        call Signal(s__TimerUI_timeout[this_]).emit()
     endif
 endfunction
 
@@ -121,7 +121,7 @@ function sa__TimerUI_onPeriodic takes nothing returns boolean
     call Text(s__TimerUI_text[this_]).setText(R2SW(s__TimerUI_time[this_], 0, 2))
     if s__TimerUI_time[this_] <= 0 then
         set lj_int = this_
-        call s__Signal_emit(s__TimerUI_timeout[this_])
+        call Signal(s__TimerUI_timeout[this_]).emit()
     endif
     return true
 endfunction
@@ -134,8 +134,8 @@ function sa__TimerUI_createFrame takes nothing returns boolean
     local integer obj = sc__TimerUI_make(id)
     set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
     set s__TimerUI_time[obj] = time
-    set s__TimerUI_timeout[obj] = s__Signal_make("TimerTimeout|" + id)
-    call s__Signal_connect(s__TimerUI_timeout[obj], "s__TimerUI_onTimeout")
+    set s__TimerUI_timeout[obj] = Signal.make("TimerTimeout|" + id)
+    call Signal(s__TimerUI_timeout[obj]).connect("s__TimerUI_onTimeout")
     call sc__TimerUI_show(obj)
     set f__result_integer = obj
     return true

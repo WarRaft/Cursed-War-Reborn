@@ -147,7 +147,7 @@ function main takes nothing returns nothing
     call addDeathTrigger(function Lose_actions , function Lose_conditions)
     call quests_init()
     call Start_init()
-    call s__Signal_connect(castleReceiveDamageAtLowHP, "castle_onLowHpDamage")
+    call Signal(castleReceiveDamageAtLowHP).connect("castle_onLowHpDamage")
     call dalbaebAchievement_init()
     call cannibalAchievement_init()
     call iceSnowman_init()

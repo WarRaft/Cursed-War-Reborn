@@ -1,11 +1,11 @@
 function deadSignal_heroDeathActions takes nothing returns nothing
     set lj_unit = GetTriggerUnit()
-    call s__Signal_emit(heroDeathSignal)
+    call Signal(heroDeathSignal).emit()
 endfunction
 
 function deadSignal_unitDeathActions takes nothing returns nothing
     set lj_unit = GetTriggerUnit()
-    call s__Signal_emit(unitDeathSignal)
+    call Signal(unitDeathSignal).emit()
 endfunction
 
 function deadSignal_unitDeathConditions takes nothing returns boolean

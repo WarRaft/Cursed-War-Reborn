@@ -1,5 +1,5 @@
 function castle_init takes nothing returns nothing
-    call s__Signal_connect(castleReceiveDamageAtLowHP, "castle_onLowHpDamage")
+    call Signal(castleReceiveDamageAtLowHP).connect("castle_onLowHpDamage")
 endfunction
 
 function castle_onLowHpDamage takes nothing returns nothing

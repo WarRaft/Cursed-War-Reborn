@@ -16,8 +16,6 @@ function sa___prototype205_getUnitMaxHealth takes nothing returns boolean
 endfunction
 
 function jasshelper__initstructs35777247 takes nothing returns nothing
-    set st__Signal_make = CreateTrigger()
-    call TriggerAddCondition(st__Signal_make, Condition( function sa__Signal_make))
     set st__uiElement_isHovered[35] = null
     set st__uiElement_isHovered[37] = null
     set st__uiElement_isHovered[39] = null
@@ -89,8 +87,6 @@ function jasshelper__initstructs35777247 takes nothing returns nothing
     set st__customSpell_onDeath[30] = null
     set st__customSpell_onDeath[31] = null
     set st__customSpell_onDeath[32] = null
-    set st__circleEffect_fromTimer = CreateTrigger()
-    call TriggerAddCondition(st__circleEffect_fromTimer, Condition( function sa__circleEffect_fromTimer))
     set st__WaitForPlayersUI_clearUserPick = CreateTrigger()
     call TriggerAddCondition(st__WaitForPlayersUI_clearUserPick, Condition( function sa__WaitForPlayersUI_clearUserPick))
     set st__uiElement_onPeriodic[45] = CreateTrigger()

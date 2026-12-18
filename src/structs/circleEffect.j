@@ -1,149 +1,112 @@
-integer si__circleEffect_F = 0
-integer si__circleEffect_I = 0
-integer array si__circleEffect_V
-effect array s___circleEffect_effects
-integer array s__circleEffect_effects
-timer array s__circleEffect_t
-integer array s__circleEffect_vector
-string array s__circleEffect_path
-integer array s__circleEffect_count
-real array s__circleEffect_range
-boolean array s__circleEffect_isSpinning
-trigger st__circleEffect_fromTimer
+struct circleEffect
+    timer t
+    integer vector
+    string path
+    integer count
+    real range
+    boolean isSpinning
+    effect array effects[32]
 
-//Generated allocator of circleEffect
-function s__circleEffect__allocate takes nothing returns integer
-    local integer this_ = si__circleEffect_F
-    if this_ != 0 then
-        set si__circleEffect_F = si__circleEffect_V[this_]
-    else
-        set si__circleEffect_I = si__circleEffect_I + 1
-        set this_ = si__circleEffect_I
-    endif
-    if this_ > 254 then
-        return 0
-    endif
-    set s__circleEffect_effects[this_] = (this_ - 1) * 32
-    set si__circleEffect_V[this_] = -1
-    return this_
-endfunction
+    // Хранение списка эффектов
+    static method onLoop takes nothing returns nothing
+        local integer eff = LoadInteger(hash, GetHandleId(GetExpiredTimer()), StringHash("circleEffect|Struct"))
+        local real angle = 0
+        local integer i = 0
+        local real eX = 0
+        local real eY = 0
 
-//Generated destructor of circleEffect
-function s__circleEffect_deallocate takes integer this_ returns nothing
-    if this_ == null then
-        return
-    elseif si__circleEffect_V[this_] != -1 then
-        return
-    endif
-    set si__circleEffect_V[this_] = si__circleEffect_F
-    set si__circleEffect_F = this_
-endfunction
+        loop
+            exitwhen i >= circleEffect(eff).count
+            set angle = GetEffectYaw(circleEffect(eff).effects[i])
+            set eX = polarX(Vector2(circleEffect(eff).vector).getX() , circleEffect(eff).range , angle)
+            set eY = polarY(Vector2(circleEffect(eff).vector).getY() , circleEffect(eff).range , angle)
 
-// Хранение списка эффектов
-function s__circleEffect_onLoop takes nothing returns nothing
-    local integer eff = LoadInteger(hash, GetHandleId(GetExpiredTimer()), StringHash("circleEffect|Struct"))
-    local real angle = 0
-    local integer i = 0
-    local real eX = 0
-    local real eY = 0
+            call SetEffectX(circleEffect(eff).effects[i] , eX)
+            call SetEffectY(circleEffect(eff).effects[i] , eY)
+            call SetEffectYaw(circleEffect(eff).effects[i] , angle + 1.)
+            set i = i + 1
+        endloop
+    endmethod
 
-    loop
-        exitwhen i >= s__circleEffect_count[eff]
-        set angle = GetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[eff] + i])
-        set eX = polarX(Vector2(s__circleEffect_vector[eff]).getX() , s__circleEffect_range[eff] , angle)
-        set eY = polarY(Vector2(s__circleEffect_vector[eff]).getY() , s__circleEffect_range[eff] , angle)
+    method toTimer takes nothing returns nothing
+        call SaveInteger(hash, GetHandleId(this.t), StringHash("circleEffect|Struct"), this)
+    endmethod
 
-        call SetEffectX(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , eX)
-        call SetEffectY(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , eY)
-        call SetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , angle + 1.)
-        set i = i + 1
-    endloop
-endfunction
+    static method make takes string path, integer count, Vector2 vector, real range, boolean isSpinning returns circleEffect
+        local circleEffect eff = circleEffect.allocate()
+        local real angle = 0
+        local integer i = 0
+        local real eX = 0
+        local real eY = 0
 
-function s__circleEffect_toTimer takes integer this_ returns nothing
-    call SaveInteger(hash, GetHandleId(s__circleEffect_t[this_]), StringHash("circleEffect|Struct"), this_)
-endfunction
+        set eff.path = path
+        set eff.count = count
+        set eff.range = range
+        set eff.isSpinning = isSpinning
+        set eff.vector = vector
 
-function s__circleEffect_make takes string path, integer count, Vector2 vector, real range, boolean isSpinning returns integer
-    local integer eff = s__circleEffect__allocate()
-    local real angle = 0
-    local integer i = 0
-    local real eX = 0
-    local real eY = 0
+        set angle = 360. / count
 
-    set s__circleEffect_path[eff] = path
-    set s__circleEffect_count[eff] = count
-    set s__circleEffect_range[eff] = range
-    set s__circleEffect_isSpinning[eff] = isSpinning
-    set s__circleEffect_vector[eff] = vector
+        loop
+            exitwhen i >= eff.count
+            set eX = polarX(vector.getX() , range , angle * i)
+            set eY = polarY(vector.getY() , range , angle * i)
+            set eff.effects[i] = AddSpecialEffect(path, eX, eY)
+            call SetEffectYaw(eff.effects[i] , angle * i)
+            set i = i + 1
+        endloop
 
-    set angle = 360. / count
+        if isSpinning then
+            set eff.t = CreateTimer()
+            call eff.toTimer()
+        endif
 
-    loop
-        exitwhen i >= s__circleEffect_count[eff]
-        set eX = polarX(vector.getX() , range , angle * i)
-        set eY = polarY(vector.getY() , range , angle * i)
-        set s___circleEffect_effects[s__circleEffect_effects[eff] + i] = AddSpecialEffect(path, eX, eY)
-        call SetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[eff] + i] , angle * i)
-        set i = i + 1
-    endloop
+        call TimerStart(eff.t, 0.04, true, function circleEffect.onLoop)
 
-    if isSpinning then
-        set s__circleEffect_t[eff] = CreateTimer()
-        call s__circleEffect_toTimer(eff)
-    endif
+        return eff
+    endmethod
 
-    call TimerStart(s__circleEffect_t[eff], 0.04, true, function s__circleEffect_onLoop)
+    // Метод для перемещения всех эффектов
+    method setPosition takes Vector2 vector returns nothing
+        local real angle = 0
+        local integer i = 0
+        local real eX = 0
+        local real eY = 0
 
-    return eff
-endfunction
+        set angle = 360. / this.count
 
-// Метод для перемещения всех эффектов
-function s__circleEffect_setPosition takes integer this_, Vector2 vector returns nothing
-    local real angle = 0
-    local integer i = 0
-    local real eX = 0
-    local real eY = 0
+        loop
+            exitwhen i >= this.count
+            set eX = polarX(vector.getX() , this.range , angle * i)
+            set eY = polarY(vector.getY() , this.range , angle * i)
+            call SetEffectX(this.effects[i] , eX)
+            call SetEffectY(this.effects[i] , eY)
+            call SetEffectYaw(this.effects[i] , angle * i)
+            set i = i + 1
+        endloop
+    endmethod
 
-    set angle = 360. / s__circleEffect_count[this_]
+    // Метод для удаления всех эффектов
+    method destroyEffects takes nothing returns nothing
+        local integer i = 0
+        loop
+            exitwhen i >= this.count
+            call DestroyEffect(this.effects[i])
+            set i = i + 1
+        endloop
+        set this.count = 0 // Сбрасываем счетчик эффектов
+    endmethod
 
-    loop
-        exitwhen i >= s__circleEffect_count[this_]
-        set eX = polarX(vector.getX() , s__circleEffect_range[this_] , angle * i)
-        set eY = polarY(vector.getY() , s__circleEffect_range[this_] , angle * i)
-        call SetEffectX(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , eX)
-        call SetEffectY(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , eY)
-        call SetEffectYaw(s___circleEffect_effects[s__circleEffect_effects[this_] + i] , angle * i)
-        set i = i + 1
-    endloop
-endfunction
+    // Метод для уничтожения блока эффектов
+    method destroy takes nothing returns nothing
+        call this.destroyEffects()
 
-// Метод для удаления всех эффектов
-function s__circleEffect_destroyEffects takes integer this_ returns nothing
-    local integer i = 0
-    loop
-        exitwhen i >= s__circleEffect_count[this_]
-        call DestroyEffect(s___circleEffect_effects[s__circleEffect_effects[this_] + i])
-        set i = i + 1
-    endloop
-    set s__circleEffect_count[this_] = 0 // Сбрасываем счетчик эффектов
-endfunction
+        call DestroyTimer(this.t)
 
-// Метод для уничтожения блока эффектов
-function s__circleEffect_destroy takes integer this_ returns nothing
-    call s__circleEffect_destroyEffects(this_)
+        set this.vector = 0
+        set this.isSpinning = false
+        set this.t = null
 
-    call DestroyTimer(s__circleEffect_t[this_])
-
-    set s__circleEffect_vector[this_] = 0
-    set s__circleEffect_isSpinning[this_] = false
-    set s__circleEffect_t[this_] = null
-
-    call s__circleEffect_deallocate(this_)
-endfunction
-
-function sa__circleEffect_fromTimer takes nothing returns boolean
-
-    set f__result_integer = LoadInteger(hash, GetHandleId(GetExpiredTimer()), StringHash("circleEffect|Struct"))
-    return true
-endfunction
+        call this.deallocate()
+    endmethod
+endstruct

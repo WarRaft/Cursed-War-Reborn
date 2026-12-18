@@ -349,7 +349,7 @@ function startGame takes nothing returns nothing
     call initIncome()
     //call TriggerExecute(FRAME_TRIGGER)
 
-    call s__Signal_connect(s__TimerUI_timeout[s__PickTimerUI_timerui[timerui]], "onPickTimerTimeout")
+    call Signal(s__TimerUI_timeout[s__PickTimerUI_timerui[timerui]]).connect("onPickTimerTimeout")
     call sc__TalentsUI_show(tlwindow)
 
     set s__libStartGame__udg_PlayerGroup[1] = CreateForce()

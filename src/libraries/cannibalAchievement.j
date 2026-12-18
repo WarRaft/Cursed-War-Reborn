@@ -39,5 +39,5 @@ function cannibalAchievement_init takes nothing returns nothing
     endif
     set cannibalAchievement_TASK_ITEM = CreateQuestItemBJ(cannibalAchievement_QUEST, cannibalAchievement_TASK)
 
-    call s__Signal_connect(unitDeathSignal, "cannibalAchievement_actions")
+    call Signal(unitDeathSignal).connect("cannibalAchievement_actions")
 endfunction

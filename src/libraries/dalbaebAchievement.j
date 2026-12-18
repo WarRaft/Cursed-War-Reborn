@@ -34,5 +34,5 @@ function dalbaebAchievement_init takes nothing returns nothing
     set dalbaebAchievement_QUEST = CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, dalbaebAchievement_TITLE, dalbaebAchievement_REWARD, dalbaebAchievement_ICON)
     set dalbaebAchievement_TASK_ITEM = CreateQuestItemBJ(dalbaebAchievement_QUEST, dalbaebAchievement_TASK)
 
-    call s__Signal_connect(heroDeathSignal, "dalbaebAchievement_actions")
+    call Signal(heroDeathSignal).connect("dalbaebAchievement_actions")
 endfunction

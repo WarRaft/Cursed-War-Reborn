@@ -1,9 +1,9 @@
 function damageSignal_baseDamageActions takes nothing returns nothing
     set lj_unit = GetTriggerUnit()
-    call s__Signal_emit(castleDamaged)
+    call Signal(castleDamaged).emit()
 
     if getUnitHealthPercent(lj_unit) < 0.15 then
-        call s__Signal_emit(castleReceiveDamageAtLowHP)
+        call Signal(castleReceiveDamageAtLowHP).emit()
     endif
 endfunction
 

@@ -1,13 +1,13 @@
-constant integer pillageTower__GRADE_LEVEL = 1
-constant integer pillageTower__SPELL_ID = 'A04Q'
-constant string pillageTower__EFFECT_PATH = "UI\\Feedback\\GoldCredit\\GoldCredit.mdl"
+constant integer pillageTower_GRADE_LEVEL = 1
+constant integer pillageTower_SPELL_ID = 'A04Q'
+constant string pillageTower_EFFECT_PATH = "UI\\Feedback\\GoldCredit\\GoldCredit.mdl"
 
-function pillageTower__conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetEventDamageSource(), pillageTower__SPELL_ID) > 0 and towerHasAbility(GetEventDamageSource() , pillageTower__GRADE_LEVEL) and not isUnitAlly(GetEventDamageSource() , GetTriggerUnit())
+function pillageTower_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetEventDamageSource(), pillageTower_SPELL_ID) > 0 and towerHasAbility(GetEventDamageSource() , pillageTower_GRADE_LEVEL) and not isUnitAlly(GetEventDamageSource() , GetTriggerUnit())
 endfunction
 
-function pillageTower__init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function pillageTower_actions , function pillageTower__conditions)
+function pillageTower_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function pillageTower_actions , function pillageTower_conditions)
 endfunction
 
 function pillageTower_actions takes nothing returns nothing
@@ -18,7 +18,7 @@ function pillageTower_actions takes nothing returns nothing
     if isPlayerHasGold(getOwnerId(target) , gold) then
         call AdjustPlayerStateBJ(- gold, GetOwningPlayer(target), PLAYER_STATE_RESOURCE_GOLD)
         call AdjustPlayerStateBJ(gold, GetOwningPlayer(caster), PLAYER_STATE_RESOURCE_GOLD)
-        call instantEffectTarget(pillageTower__EFFECT_PATH , caster , "origin" , 1.)
+        call instantEffectTarget(pillageTower_EFFECT_PATH , caster , "origin" , 1.)
         call createGoldTextTag(GetOwningPlayer(caster) , gold , GetUnitX(target) , GetUnitY(target))
     endif
 

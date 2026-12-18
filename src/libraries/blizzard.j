@@ -1,21 +1,21 @@
-constant integer blizzard___SPELL_ID = 'A02U'
-constant integer blizzard___BASE_STUN_TIME = 1
-constant integer blizzard___BASE_DAMAGE = 25
-constant integer blizzard___STUN_TIME_PER_LEVEL = 1
-constant integer blizzard___DAMAGE_PER_LEVEL = 25
-constant real blizzard___SPEED = 20.
-constant real blizzard___PERIODIC = 0.03
-constant real blizzard___HERO_COEF = 0.25
-constant real blizzard___DISTANCE = 650.
-constant real blizzard___RANGE = 200.
-constant string blizzard___EFFECT_PATH = "Abilities\\Spells\\Undead\\FreezingBreath\\FreezingBreathMissile.mdl"
+constant integer blizzard_SPELL_ID = 'A02U'
+constant integer blizzard_BASE_STUN_TIME = 1
+constant integer blizzard_BASE_DAMAGE = 25
+constant integer blizzard_STUN_TIME_PER_LEVEL = 1
+constant integer blizzard_DAMAGE_PER_LEVEL = 25
+constant real blizzard_SPEED = 20.
+constant real blizzard_PERIODIC = 0.03
+constant real blizzard_HERO_COEF = 0.25
+constant real blizzard_DISTANCE = 650.
+constant real blizzard_RANGE = 200.
+constant string blizzard_EFFECT_PATH = "Abilities\\Spells\\Undead\\FreezingBreath\\FreezingBreathMissile.mdl"
 constant string FREEZE_EFFECT_PATH = "Abilities\\Spells\\Undead\\FreezingBreath\\FreezingBreathTargetArt.mdl"
 
 function freezeUnit takes unit target, real time returns nothing
     call stunUnitEx("STUN_SPELL" , FREEZE_EFFECT_PATH , "origin" , target , time)
 endfunction
 
-function blizzard___spellFilter takes nothing returns boolean
+function blizzard_spellFilter takes nothing returns boolean
     return enemyLifeFilter() and not IsUnitInGroup(GetFilterUnit(), lj_group)
 endfunction
 
@@ -35,8 +35,8 @@ function blizzard_onLoop takes nothing returns nothing
 
         set lj_unit = s__Spell_caster[spell]
         set lj_group = s__Spell_g[spell]
-        set filter = Filter(function blizzard___spellFilter)
-        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], blizzard___RANGE, filter)
+        set filter = Filter(function blizzard_spellFilter)
+        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], blizzard_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
@@ -44,7 +44,7 @@ function blizzard_onLoop takes nothing returns nothing
             if not IsUnitType(dummy, UNIT_TYPE_HERO) then
                 call freezeUnit(dummy , s__Spell_stunTime[spell])
             else
-                call freezeUnit(dummy , s__Spell_stunTime[spell] * blizzard___HERO_COEF)
+                call freezeUnit(dummy , s__Spell_stunTime[spell] * blizzard_HERO_COEF)
             endif
             call GroupAddUnit(s__Spell_g[spell], dummy)
             call GroupRemoveUnit(g, dummy)
@@ -60,24 +60,24 @@ function blizzard_onLoop takes nothing returns nothing
     set spell = 0
 endfunction
 
-function blizzard___actions takes nothing returns nothing
+function blizzard_actions takes nothing returns nothing
     local unit c = GetTriggerUnit()
-    local integer level = GetUnitAbilityLevel(c, blizzard___SPELL_ID)
+    local integer level = GetUnitAbilityLevel(c, blizzard_SPELL_ID)
     local integer spell = s__Spell_make()
 
     set s__Spell_caster[spell] = c
     set s__Spell_g[spell] = CreateGroup()
-    set s__Spell_damage[spell] = blizzard___BASE_DAMAGE + blizzard___DAMAGE_PER_LEVEL * level
-    set s__Spell_stunTime[spell] = blizzard___BASE_STUN_TIME + blizzard___STUN_TIME_PER_LEVEL * level
+    set s__Spell_damage[spell] = blizzard_BASE_DAMAGE + blizzard_DAMAGE_PER_LEVEL * level
+    set s__Spell_stunTime[spell] = blizzard_BASE_STUN_TIME + blizzard_STUN_TIME_PER_LEVEL * level
     set s__Spell_x[spell] = GetUnitX(c)
     set s__Spell_y[spell] = GetUnitY(c)
-    set s__Spell_speed[spell] = blizzard___SPEED
+    set s__Spell_speed[spell] = blizzard_SPEED
     set s__Spell_angle[spell] = Angle(s__Spell_x[spell] , s__Spell_y[spell] , GetSpellTargetX() , GetSpellTargetY())
     set s__Spell_time[spell] = 1.
     set s__Spell_isExpired[spell] = false
-    set s__Spell_periodic[spell] = blizzard___PERIODIC
-    set s__Spell_distance[spell] = blizzard___DISTANCE
-    set s__Spell_missle[spell] = AddSpecialEffect(blizzard___EFFECT_PATH, s__Spell_x[spell], s__Spell_y[spell])
+    set s__Spell_periodic[spell] = blizzard_PERIODIC
+    set s__Spell_distance[spell] = blizzard_DISTANCE
+    set s__Spell_missle[spell] = AddSpecialEffect(blizzard_EFFECT_PATH, s__Spell_x[spell], s__Spell_y[spell])
     set s__Spell_onLoopMethod[spell] = "blizzard_onLoop"
 
     call SetEffectScale(s__Spell_missle[spell] , 2.)
@@ -88,10 +88,10 @@ function blizzard___actions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function blizzard___conditions takes nothing returns boolean
-    return GetSpellAbilityId() == blizzard___SPELL_ID
+function blizzard_conditions takes nothing returns boolean
+    return GetSpellAbilityId() == blizzard_SPELL_ID
 endfunction
 
-function blizzard___init takes nothing returns nothing
-    call addCastTrigger(function blizzard___actions , function blizzard___conditions)
+function blizzard_init takes nothing returns nothing
+    call addCastTrigger(function blizzard_actions , function blizzard_conditions)
 endfunction

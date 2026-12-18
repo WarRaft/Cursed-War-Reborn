@@ -1,24 +1,24 @@
-constant integer magicFire___SPELL_ID = 'A04E'
-constant real magicFire___DAMAGE_BASE = 35.
-constant real magicFire___CHANCE = .3
-constant real magicFire___MANA_COEF = .5
-constant string magicFire___LIGHTNING_PATH = "MBUR"
-constant string magicFire___EFFECT_PATH = "Abilities\\Spells\\NightElf\\ManaBurn\\ManaBurnTarget.mdl"
+constant integer magicFire_SPELL_ID = 'A04E'
+constant real magicFire_DAMAGE_BASE = 35.
+constant real magicFire_CHANCE = .3
+constant real magicFire_MANA_COEF = .5
+constant string magicFire_LIGHTNING_PATH = "MBUR"
+constant string magicFire_EFFECT_PATH = "Abilities\\Spells\\NightElf\\ManaBurn\\ManaBurnTarget.mdl"
 
-function magicFire___actions takes nothing returns nothing
+function magicFire_actions takes nothing returns nothing
     local unit caster = GetEventDamageSource()
     local unit target = GetTriggerUnit()
 
-    if Chance(magicFire___CHANCE) then
-        call timedLightningTarget(magicFire___LIGHTNING_PATH , true , caster , target , .25)
-        call instantEffectTarget(magicFire___EFFECT_PATH , target , "origin" , 1.)
+    if Chance(magicFire_CHANCE) then
+        call timedLightningTarget(magicFire_LIGHTNING_PATH , true , caster , target , .25)
+        call instantEffectTarget(magicFire_EFFECT_PATH , target , "origin" , 1.)
 
-        if GetUnitState(target, UNIT_STATE_MANA) < magicFire___DAMAGE_BASE then
+        if GetUnitState(target, UNIT_STATE_MANA) < magicFire_DAMAGE_BASE then
             call dealSpellDamage(caster , target , GetUnitState(target, UNIT_STATE_MANA))
-            call addUnitMana(target , GetUnitState(target, UNIT_STATE_MANA) * - 1 * magicFire___MANA_COEF)
+            call addUnitMana(target , GetUnitState(target, UNIT_STATE_MANA) * - 1 * magicFire_MANA_COEF)
         else
-            call dealSpellDamage(caster , target , magicFire___DAMAGE_BASE)
-            call addUnitMana(target , magicFire___DAMAGE_BASE * - 1 * magicFire___MANA_COEF)
+            call dealSpellDamage(caster , target , magicFire_DAMAGE_BASE)
+            call addUnitMana(target , magicFire_DAMAGE_BASE * - 1 * magicFire_MANA_COEF)
         endif
 
 
@@ -27,10 +27,10 @@ function magicFire___actions takes nothing returns nothing
 endfunction
 
 //============================================
-function magicFire___conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetEventDamageSource(), magicFire___SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades___HELLDOG_GRADE_ID, true) > 0 and not isUnitAlly(GetTriggerUnit() , GetEventDamageSource()) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE)
+function magicFire_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetEventDamageSource(), magicFire_SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades_HELLDOG_GRADE_ID, true) > 0 and not isUnitAlly(GetTriggerUnit() , GetEventDamageSource()) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE)
 endfunction
 
-function magicFire___init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function magicFire___actions , function magicFire___conditions)
+function magicFire_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function magicFire_actions , function magicFire_conditions)
 endfunction

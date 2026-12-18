@@ -31,7 +31,7 @@ function Trig_start_Actions takes nothing returns nothing
 
 endfunction
 
-function Start___init takes nothing returns nothing
+function Start_init takes nothing returns nothing
     local trigger t = CreateTrigger()
     call TriggerRegisterTimerEvent(t, 0.1, false)
     call TriggerAddAction(t, function Trig_start_Actions)

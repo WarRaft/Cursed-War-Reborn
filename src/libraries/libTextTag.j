@@ -155,12 +155,12 @@ function libSpawn_onEnd takes nothing returns nothing
 
             if sc__User_canBuildEliteUnit(user) then
                 set lj_int = ps
-                call libSpawn___spawn(s__User_id[user])
+                call libSpawn_spawn(s__User_id[user])
                 call AdjustPlayerStateBJ(- R2I(price), s__User_playerObj[user], PLAYER_STATE_RESOURCE_GOLD)
             endif
         else
             set lj_int = ps
-            call libSpawn___spawn(s__User_id[user])
+            call libSpawn_spawn(s__User_id[user])
         endif
     endif
 

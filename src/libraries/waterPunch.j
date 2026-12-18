@@ -1,16 +1,16 @@
-constant integer waterPunch___SPELL_ID = 'A05C'
-constant integer waterPunch___BASE_DAMAGE = 20
-constant integer waterPunch___DAMAGE_PER_LEVEL = 20
-constant integer waterPunch___BASE_HEAL = 20
-constant integer waterPunch___HEAL_PER_LEVEL = 20
-constant real waterPunch___SPEED = 30.
-constant real waterPunch___DAMAGE_UNDEAD_COEF = 2
-constant real waterPunch___PERIODIC = 0.03
-constant real waterPunch___DISTANCE = 600.
-constant real waterPunch___RANGE = 200.
-constant string waterPunch___EFFECT_PATH = "Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveMissile.mdl"
+constant integer waterPunch_SPELL_ID = 'A05C'
+constant integer waterPunch_BASE_DAMAGE = 20
+constant integer waterPunch_DAMAGE_PER_LEVEL = 20
+constant integer waterPunch_BASE_HEAL = 20
+constant integer waterPunch_HEAL_PER_LEVEL = 20
+constant real waterPunch_SPEED = 30.
+constant real waterPunch_DAMAGE_UNDEAD_COEF = 2
+constant real waterPunch_PERIODIC = 0.03
+constant real waterPunch_DISTANCE = 600.
+constant real waterPunch_RANGE = 200.
+constant string waterPunch_EFFECT_PATH = "Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveMissile.mdl"
 
-function waterPunch___spellAllyFilter takes nothing returns boolean
+function waterPunch_spellAllyFilter takes nothing returns boolean
     return allyLifeFilter() and not IsUnitInGroup(GetFilterUnit(), lj_group)
 endfunction
 
@@ -30,22 +30,22 @@ function waterPunch_onLoop takes nothing returns nothing
 
         set lj_unit = s__Spell_caster[spell]
         set lj_group = s__Spell_g[spell]
-        set filter = Filter(function blizzard___spellFilter)
-        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch___RANGE, filter)
+        set filter = Filter(function blizzard_spellFilter)
+        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
             if not IsUnitType(dummy, UNIT_TYPE_UNDEAD) then
                 call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell])
             else
-                call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell] * waterPunch___DAMAGE_UNDEAD_COEF)
+                call dealSpellDamage(s__Spell_caster[spell] , dummy , s__Spell_damage[spell] * waterPunch_DAMAGE_UNDEAD_COEF)
             endif
             call GroupAddUnit(s__Spell_g[spell], dummy)
             call GroupRemoveUnit(g, dummy)
         endloop
 
-        set filter = Filter(function waterPunch___spellAllyFilter)
-        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch___RANGE, filter)
+        set filter = Filter(function waterPunch_spellAllyFilter)
+        call GroupEnumUnitsInRange(g, s__Spell_x[spell], s__Spell_y[spell], waterPunch_RANGE, filter)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
@@ -67,24 +67,24 @@ function waterPunch_onLoop takes nothing returns nothing
     set spell = 0
 endfunction
 
-function waterPunch___actions takes nothing returns nothing
+function waterPunch_actions takes nothing returns nothing
     local unit c = GetTriggerUnit()
-    local integer level = GetUnitAbilityLevel(c, waterPunch___SPELL_ID)
+    local integer level = GetUnitAbilityLevel(c, waterPunch_SPELL_ID)
     local integer spell = s__Spell_make()
 
     set s__Spell_caster[spell] = c
     set s__Spell_g[spell] = CreateGroup()
-    set s__Spell_damage[spell] = waterPunch___BASE_DAMAGE + waterPunch___DAMAGE_PER_LEVEL * level
-    set s__Spell_heal[spell] = waterPunch___BASE_HEAL + waterPunch___HEAL_PER_LEVEL * level
+    set s__Spell_damage[spell] = waterPunch_BASE_DAMAGE + waterPunch_DAMAGE_PER_LEVEL * level
+    set s__Spell_heal[spell] = waterPunch_BASE_HEAL + waterPunch_HEAL_PER_LEVEL * level
     set s__Spell_x[spell] = GetUnitX(c)
     set s__Spell_y[spell] = GetUnitY(c)
-    set s__Spell_speed[spell] = waterPunch___SPEED
+    set s__Spell_speed[spell] = waterPunch_SPEED
     set s__Spell_angle[spell] = Angle(s__Spell_x[spell] , s__Spell_y[spell] , GetSpellTargetX() , GetSpellTargetY())
     set s__Spell_time[spell] = 1.
     set s__Spell_isExpired[spell] = false
-    set s__Spell_periodic[spell] = waterPunch___PERIODIC
-    set s__Spell_distance[spell] = waterPunch___DISTANCE
-    set s__Spell_missle[spell] = AddSpecialEffect(waterPunch___EFFECT_PATH, s__Spell_x[spell], s__Spell_y[spell])
+    set s__Spell_periodic[spell] = waterPunch_PERIODIC
+    set s__Spell_distance[spell] = waterPunch_DISTANCE
+    set s__Spell_missle[spell] = AddSpecialEffect(waterPunch_EFFECT_PATH, s__Spell_x[spell], s__Spell_y[spell])
     set s__Spell_onLoopMethod[spell] = "waterPunch_onLoop"
 
     call SetEffectScale(s__Spell_missle[spell] , 1.35)
@@ -95,10 +95,10 @@ function waterPunch___actions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function waterPunch___conditions takes nothing returns boolean
-    return GetSpellAbilityId() == waterPunch___SPELL_ID
+function waterPunch_conditions takes nothing returns boolean
+    return GetSpellAbilityId() == waterPunch_SPELL_ID
 endfunction
 
-function waterPunch___init takes nothing returns nothing
-    call addCastTrigger(function waterPunch___actions , function waterPunch___conditions)
+function waterPunch_init takes nothing returns nothing
+    call addCastTrigger(function waterPunch_actions , function waterPunch_conditions)
 endfunction

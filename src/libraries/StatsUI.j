@@ -1,8 +1,8 @@
 trigger st__StatsUI_getByStrId
-constant string StatsUI___UNKNOWN_ICON = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp"
-constant string StatsUI___UNITS_ICON = "ReplaceableTextures\\CommandButtons\\BTNFootman.blp"
-constant string StatsUI___KILLS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSteelMelee.blp"
-constant string StatsUI___DEATHS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"
+constant string StatsUI_UNKNOWN_ICON = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp"
+constant string StatsUI_UNITS_ICON = "ReplaceableTextures\\CommandButtons\\BTNFootman.blp"
+constant string StatsUI_KILLS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSteelMelee.blp"
+constant string StatsUI_DEATHS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"
 
 function s__StatsUI_isHovered takes integer this_ returns boolean
     return FindCLayerUnderCursor() == s__Button_frame[s__StatsUI_talentBtn[this_]]
@@ -35,12 +35,12 @@ endfunction
 function s__StatsUI_onUIInit takes integer this_ returns nothing
     local integer iconSize = s__Vector2_makeFromPoint(.02 , .02)
 
-    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI___UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI___UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
+    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI_UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
+    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
     set s__StatsUI_nickname[this_] = s__Text_make("NicknameText" , GetGameUI() , "whoami" , s__Vector2_makeFromPoint(.016 , .52))
-    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI___UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
-    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI___KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
-    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI___DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
+    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
+    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI_KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
+    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI_DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
 endfunction
 
 function s__StatsUI_show takes integer this_ returns nothing
@@ -82,14 +82,14 @@ function pickRace takes integer userId, string raceId returns nothing
             set s__User_currentUnit[user] = ZOMBIE_APOCALYPSIS_UNIT_ID
         endif
 
-        set RaceMethods___currentUserId = userId
+        set RaceMethods_currentUserId = userId
         call setPlayerRaceIcon(userId , getRaceIcon(raceId))
-        call RaceMethods___createBuildings(userId , raceId)
+        call RaceMethods_createBuildings(userId , raceId)
         if s__User_canSpawnUnits[user] then
             call startSpawn(s__User_base[user] , s__User_barrack[user])
         endif
         call ExecuteFunc("RaceMethods_" + raceId)
-        set RaceMethods___currentUserId = - 1
+        set RaceMethods_currentUserId = - 1
     endif
 
 endfunction 
@@ -271,12 +271,12 @@ endfunction
 function sa__StatsUI_onUIInit takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer iconSize = s__Vector2_makeFromPoint(.02 , .02)
-    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI___UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
-    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI___UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
+    set s__StatsUI_talent[this_] = s__Icon_make("talentIcon" , GetGameUI() , StatsUI_UNKNOWN_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
+    set s__StatsUI_talentBtn[this_] = s__Button_make("talentButton" , GetGameUI() , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.01 , .515) , iconSize)
     set s__StatsUI_nickname[this_] = s__Text_make("NicknameText" , GetGameUI() , "whoami" , s__Vector2_makeFromPoint(.016 , .52))
-    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI___UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
-    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI___KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
-    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI___DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
+    set s__StatsUI_units[this_] = s__Attribute_make("unitsAttr" , "0/36" , StatsUI_UNITS_ICON , s__Vector2_makeFromPoint(.018 , .5) , s__Vector2_makeFromPoint(.012 , .495) , iconSize)
+    set s__StatsUI_killed[this_] = s__Attribute_make("killedAttr" , "0/0" , StatsUI_KILLS_ICON , s__Vector2_makeFromPoint(.018 , .485) , s__Vector2_makeFromPoint(.012 , .48) , iconSize)
+    set s__StatsUI_lost[this_] = s__Attribute_make("lostAttr" , "0/0" , StatsUI_DEATHS_ICON , s__Vector2_makeFromPoint(.018 , .47) , s__Vector2_makeFromPoint(.012 , .465) , iconSize)
     return true
 endfunction
 

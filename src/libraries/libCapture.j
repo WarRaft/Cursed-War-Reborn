@@ -1,6 +1,6 @@
-integer libCapture__size = 0
-integer libCapture__timedCapturePS = 0
-constant string libCapture__EFFECT_PATH = "Abilities\\Weapons\\Mortar\\MortarMissile.mdl"
+integer libCapture_size = 0
+integer libCapture_timedCapturePS = 0
+constant string libCapture_EFFECT_PATH = "Abilities\\Weapons\\Mortar\\MortarMissile.mdl"
 constant real CENTER_CAPTURE_TIME = 180.
 constant real CENTER_CAPTURE_RJ_TIME = 360.
 constant real CENTER_CAPTURE_DAMAGE = 0.4
@@ -17,12 +17,12 @@ function loadUnitFromUnit takes unit caster, string id returns unit
 endfunction
 
 function regCapturableBuilding takes integer unitId, boolean isTimed returns nothing
-    set s__libCapture__registeredBuilds[libCapture__size] = unitId
-    set s__libCapture__isBuildingTimed[libCapture__size] = isTimed
-    set libCapture__size = libCapture__size + 1
+    set s__libCapture__registeredBuilds[libCapture_size] = unitId
+    set s__libCapture__isBuildingTimed[libCapture_size] = isTimed
+    set libCapture_size = libCapture_size + 1
 endfunction
 
-function libCapture__regBuildings takes nothing returns nothing
+function libCapture_regBuildings takes nothing returns nothing
     call regCapturableBuilding('n000' , false) // Рудник 1/5
     call regCapturableBuilding('n001' , false) // Рудник 2/5
     call regCapturableBuilding('n002' , false) // Рудник 3/5
@@ -35,8 +35,8 @@ function libCapture__regBuildings takes nothing returns nothing
     call regCapturableBuilding(christmasTreeId , true) // Новогодняя елка 
 endfunction
 
-function libCapture__win takes nothing returns nothing
-    if IsPlayerAlly(GetEnumPlayer(), GetOwningPlayer(s__Spell_target[s__periodicSpell_spellStruct[libCapture__timedCapturePS]])) then
+function libCapture_win takes nothing returns nothing
+    if IsPlayerAlly(GetEnumPlayer(), GetOwningPlayer(s__Spell_target[s__periodicSpell_spellStruct[libCapture_timedCapturePS]])) then
         call CustomVictoryBJ(GetEnumPlayer(), true, true)
     else
         call CustomDefeatBJ(GetEnumPlayer(), "Вы проиграли!")
@@ -44,7 +44,7 @@ function libCapture__win takes nothing returns nothing
 endfunction
 
 function libCapture_onCaptureEnd takes nothing returns nothing
-    local unit dummy = s__Spell_target[s__periodicSpell_spellStruct[libCapture__timedCapturePS]]
+    local unit dummy = s__Spell_target[s__periodicSpell_spellStruct[libCapture_timedCapturePS]]
     local boolexpr filter = null
     local integer l__lj_int
 
@@ -53,7 +53,7 @@ function libCapture_onCaptureEnd takes nothing returns nothing
         set filter = Filter(function allyAliveFilter)
 
         call healUnit(null , dummy , 1. , true , false , false)
-        call dealSpellDamageAround(dummy , CENTER_CAPTURE_DAMAGE , true , libCapture__EFFECT_PATH , GetUnitX(dummy) , GetUnitY(dummy) , CENTER_CAPTURE_DAMAGE_RANGE , filter)
+        call dealSpellDamageAround(dummy , CENTER_CAPTURE_DAMAGE , true , libCapture_EFFECT_PATH , GetUnitX(dummy) , GetUnitY(dummy) , CENTER_CAPTURE_DAMAGE_RANGE , filter)
         call SetUnitOwner(dummy, Player(PLAYER_NEUTRAL_AGGRESSIVE), true)
 
         call DestroyBoolExpr(filter)
@@ -64,21 +64,21 @@ function libCapture_onCaptureEnd takes nothing returns nothing
             set l__lj_int = l__lj_int + 1
         endloop
     else
-        call ForForce(bj_FORCE_ALL_PLAYERS, function libCapture__win)
+        call ForForce(bj_FORCE_ALL_PLAYERS, function libCapture_win)
     endif
 
-    set libCapture__timedCapturePS = 0
+    set libCapture_timedCapturePS = 0
 endfunction
 
 function libCapture_onCaptureLoop takes nothing returns nothing
     if REJIME != "capture" then
-        call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[libCapture__timedCapturePS]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[libCapture__timedCapturePS]], 0, 1), 0.030)
+        call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[libCapture_timedCapturePS]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[libCapture_timedCapturePS]], 0, 1), 0.030)
     else
-        call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[libCapture__timedCapturePS]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[libCapture__timedCapturePS]], 0, 1) + " до победы!", 0.030)
+        call SetTextTagText(s__Spell_tt[s__periodicSpell_spellStruct[libCapture_timedCapturePS]], R2SW(s__Spell_time[s__periodicSpell_spellStruct[libCapture_timedCapturePS]], 0, 1) + " до победы!", 0.030)
     endif
 endfunction
 
-function libCapture__makeCaptureTimed takes unit target returns nothing
+function libCapture_makeCaptureTimed takes unit target returns nothing
     local integer spell = 0
     local real time = CENTER_CAPTURE_TIME
     local location loc
@@ -86,7 +86,7 @@ function libCapture__makeCaptureTimed takes unit target returns nothing
         set time = CENTER_CAPTURE_RJ_TIME
     endif
 
-    if libCapture__timedCapturePS == 0 then
+    if libCapture_timedCapturePS == 0 then
         if REJIME == "capture" then
             call DisplayTextToForce(bj_FORCE_ALL_PLAYERS, "|c0000FF00Центр был захвачен!|r")
             set loc = GetRectCenter(gg_rct_Center)
@@ -103,15 +103,15 @@ function libCapture__makeCaptureTimed takes unit target returns nothing
         set s__Spell_onLoopMethod[spell] = "libCapture_onCaptureLoop"
         set s__Spell_onEndMethod[spell] = "libCapture_onCaptureEnd"
 
-        set libCapture__timedCapturePS = s__periodicSpell_newWithStruct(spell)
+        set libCapture_timedCapturePS = s__periodicSpell_newWithStruct(spell)
     else
-        call s__periodicSpell_reload(libCapture__timedCapturePS, time , 0.1 , true)
+        call s__periodicSpell_reload(libCapture_timedCapturePS, time , 0.1 , true)
     endif
 
     set spell = 0
 endfunction
 
-function libCapture__isBuildingCaptureTimed takes unit target returns boolean
+function libCapture_isBuildingCaptureTimed takes unit target returns boolean
     local integer unitId = GetUnitTypeId(target)
     local integer index = 0
 
@@ -130,7 +130,7 @@ function libCapture__isBuildingCaptureTimed takes unit target returns boolean
     return false
 endfunction
 
-function libCapture__onBuildingDestroyed takes nothing returns nothing
+function libCapture_onBuildingDestroyed takes nothing returns nothing
     local unit dummy = GetTriggerUnit()
     local integer unitId = GetUnitTypeId(dummy)
     local integer user = sc__User_get(getOwnerId(GetEventDamageSource()))
@@ -149,8 +149,8 @@ function libCapture__onBuildingDestroyed takes nothing returns nothing
         call startSpawn(dummy , dummy)
     endif
 
-    if not isTargetAlly and libCapture__isBuildingCaptureTimed(dummy) then
-        call libCapture__makeCaptureTimed(dummy)
+    if not isTargetAlly and libCapture_isBuildingCaptureTimed(dummy) then
+        call libCapture_makeCaptureTimed(dummy)
     endif
 
     set lj_int = 0
@@ -174,7 +174,7 @@ function libCapture__onBuildingDestroyed takes nothing returns nothing
 
 endfunction
 
-function libCapture__onDeath takes nothing returns nothing
+function libCapture_onDeath takes nothing returns nothing
     local integer unitId = GetUnitTypeId(GetTriggerUnit())
     local real posX = GetUnitX(GetTriggerUnit())
     local real posY = GetUnitY(GetTriggerUnit())
@@ -189,13 +189,13 @@ function libCapture__onDeath takes nothing returns nothing
     call RemoveUnit(GetTriggerUnit())
     call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), unitId, posX, posY, 270.)
 
-    if libCapture__timedCapturePS != 0 then
-        call s__periodicSpell_destroy(libCapture__timedCapturePS)
-        set libCapture__timedCapturePS = 0
+    if libCapture_timedCapturePS != 0 then
+        call s__periodicSpell_destroy(libCapture_timedCapturePS)
+        set libCapture_timedCapturePS = 0
     endif
 endfunction
 
-function libCapture__checkBuilding takes nothing returns boolean
+function libCapture_checkBuilding takes nothing returns boolean
     local integer unitId = GetUnitTypeId(GetTriggerUnit())
     local integer index = 0
 
@@ -214,8 +214,8 @@ function libCapture__checkBuilding takes nothing returns boolean
     return false
 endfunction
 
-function libCapture__init takes nothing returns nothing
-    call libCapture__regBuildings()
-    call addOnAnyDamageTrigger(function libCapture__onBuildingDestroyed , function libCapture__checkBuilding)
-    call addDeathTrigger(function libCapture__onDeath , function libCapture__checkBuilding)
+function libCapture_init takes nothing returns nothing
+    call libCapture_regBuildings()
+    call addOnAnyDamageTrigger(function libCapture_onBuildingDestroyed , function libCapture_checkBuilding)
+    call addDeathTrigger(function libCapture_onDeath , function libCapture_checkBuilding)
 endfunction

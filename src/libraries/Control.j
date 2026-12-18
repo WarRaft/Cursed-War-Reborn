@@ -1,8 +1,8 @@
-constant integer Control__ATTACK_ID = 'A00T'
-constant integer Control__MOVE_ID = 'A00U'
-constant integer Control__KEEP_ID = 'A00V'
+constant integer Control_ATTACK_ID = 'A00T'
+constant integer Control_MOVE_ID = 'A00U'
+constant integer Control_KEEP_ID = 'A00V'
 
-function Control__attackActions takes nothing returns nothing
+function Control_attackActions takes nothing returns nothing
     local group g = CreateGroup()
     local unit dummy
 
@@ -22,7 +22,7 @@ function Control__attackActions takes nothing returns nothing
 
 endfunction
 
-function Control__moveActions takes nothing returns nothing
+function Control_moveActions takes nothing returns nothing
     local group g = CreateGroup()
     local unit dummy
 
@@ -38,7 +38,7 @@ function Control__moveActions takes nothing returns nothing
 
 endfunction
 
-function Control__keepActions takes nothing returns nothing
+function Control_keepActions takes nothing returns nothing
     local group g = CreateGroup()
     local unit dummy
 
@@ -55,20 +55,20 @@ function Control__keepActions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function Control__attackConditions takes nothing returns boolean
-    return GetSpellAbilityId() == Control__ATTACK_ID
+function Control_attackConditions takes nothing returns boolean
+    return GetSpellAbilityId() == Control_ATTACK_ID
 endfunction
 
-function Control__moveConditions takes nothing returns boolean
-    return GetSpellAbilityId() == Control__MOVE_ID
+function Control_moveConditions takes nothing returns boolean
+    return GetSpellAbilityId() == Control_MOVE_ID
 endfunction
 
-function Control__keepConditions takes nothing returns boolean
-    return GetSpellAbilityId() == Control__KEEP_ID
+function Control_keepConditions takes nothing returns boolean
+    return GetSpellAbilityId() == Control_KEEP_ID
 endfunction
 
-function Control__init takes nothing returns nothing
-    call addCastTrigger(function Control__attackActions , function Control__attackConditions)
-    call addCastTrigger(function Control__moveActions , function Control__moveConditions)
-    call addCastTrigger(function Control__keepActions , function Control__keepConditions)
+function Control_init takes nothing returns nothing
+    call addCastTrigger(function Control_attackActions , function Control_attackConditions)
+    call addCastTrigger(function Control_moveActions , function Control_moveConditions)
+    call addCastTrigger(function Control_keepActions , function Control_keepConditions)
 endfunction

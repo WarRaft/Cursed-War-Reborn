@@ -1,5 +1,5 @@
 integer GAME_TIME = 0
-integer libTime___EVERY_SECOND_EVENT_TRIGGERS_COUNT = 0
+integer libTime_EVERY_SECOND_EVENT_TRIGGERS_COUNT = 0
 integer timeUI = 0
 integer periodicSpellCountUI = 0
 integer spellCountUI = 0
@@ -48,7 +48,7 @@ function updatePlayersUnits takes nothing returns nothing
     endloop
 endfunction
 
-function libTime___onPeriodic takes nothing returns nothing
+function libTime_onPeriodic takes nothing returns nothing
     local trigger trig = null
     local integer i = 0
 
@@ -67,7 +67,7 @@ function libTime___onPeriodic takes nothing returns nothing
     call updatePlayersUnits()
 
     loop
-        exitwhen i == libTime___EVERY_SECOND_EVENT_TRIGGERS_COUNT
+        exitwhen i == libTime_EVERY_SECOND_EVENT_TRIGGERS_COUNT
         set trig = LoadTriggerHandle(hash, StringHash("libTime"), StringHash("everySecondEvent" + I2S(i)))
         if TriggerEvaluate(trig) then
             call TriggerExecute(trig)
@@ -77,15 +77,15 @@ function libTime___onPeriodic takes nothing returns nothing
 
 endfunction
 
-function libTime___init takes nothing returns nothing
+function libTime_init takes nothing returns nothing
     local trigger t = CreateTrigger()
 
-    call TriggerAddAction(t, function libTime___onPeriodic)
+    call TriggerAddAction(t, function libTime_onPeriodic)
     call TriggerRegisterTimerEvent(t, 1.0, true)
 
 endfunction
 
 function onEverySecondEvent takes trigger t returns nothing
-    call SaveTriggerHandle(hash, StringHash("libTime"), StringHash("everySecondEvent" + I2S(libTime___EVERY_SECOND_EVENT_TRIGGERS_COUNT)), t)
-    set libTime___EVERY_SECOND_EVENT_TRIGGERS_COUNT = libTime___EVERY_SECOND_EVENT_TRIGGERS_COUNT + 1
+    call SaveTriggerHandle(hash, StringHash("libTime"), StringHash("everySecondEvent" + I2S(libTime_EVERY_SECOND_EVENT_TRIGGERS_COUNT)), t)
+    set libTime_EVERY_SECOND_EVENT_TRIGGERS_COUNT = libTime_EVERY_SECOND_EVENT_TRIGGERS_COUNT + 1
 endfunction

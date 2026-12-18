@@ -118,7 +118,7 @@ function Trig_Sync_Actions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function sync__init takes nothing returns nothing
+function sync_init takes nothing returns nothing
     local integer i = 0
     local integer j = 0
     loop

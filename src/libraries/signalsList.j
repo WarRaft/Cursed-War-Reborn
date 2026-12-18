@@ -3,7 +3,7 @@ integer onTalentHoveredSignal = 0
 integer onRacePickedSignal = 0
 integer onRaceHoveredSignal = 0
 
-function signalsList__init takes nothing returns nothing
+function signalsList_init takes nothing returns nothing
     set heroDeathSignal = sc__Signal_make("heroDeath")
     set unitDeathSignal = sc__Signal_make("unitDeath")
     set castleDamaged = sc__Signal_make("castleDamaged")

@@ -1,6 +1,6 @@
 constant integer ZOMBIE_APOCALYPSIS_HERO_ID = 'U00D'
-integer RaceMethods___currentUserId = - 1
-constant integer RaceMethods___TOWER_SPELL_ID = 'A058'
+integer RaceMethods_currentUserId = - 1
+constant integer RaceMethods_TOWER_SPELL_ID = 'A058'
 constant integer DEFAULT_HERO_LEVEL = 1
 
 function initRaceHero takes string raceId, integer heroId, integer itemId returns nothing
@@ -12,7 +12,7 @@ function initRaceHero takes string raceId, integer heroId, integer itemId return
 endfunction
 
 //============================= НОВЫЕ РАСЫ =========================
-function RaceMethods___initRaces takes nothing returns nothing
+function RaceMethods_initRaces takes nothing returns nothing
     call s__Race_make(ALLIANCE_ID , 'h005' , 'h003' , 'h004' , 'h007') // айди, база, башня, барак, базовый юнит
     call s__Race_make(HORDE_ID , 'h00C' , 'h00A' , 'h009' , 'h008')
     call s__Race_make(UNDEAD_ID , 'u000' , 'h00O' , 'h00P' , 'h00Q')
@@ -21,7 +21,7 @@ function RaceMethods___initRaces takes nothing returns nothing
 endfunction
 
 //============================= НОВЫЕ ГЕРОИ ========================
-function RaceMethods___initHeroes takes nothing returns nothing
+function RaceMethods_initHeroes takes nothing returns nothing
     call initRaceHero(ALLIANCE_ID , 'H00F' , 'I003') // альянс, утер, молот света
     //call initRaceHero(ALLIANCE_ID,  'H01C', 'IZ00') // альянс, джайна, волшебный посох
     call initRaceHero(HORDE_ID , 'O000' , 'I004') // орда, тролл, громовержец
@@ -39,7 +39,7 @@ function getHeroItem takes string raceId, integer heroId returns integer
     return LoadInteger(hash, StringHash(raceId), StringHash(I2S(heroId) + "|heroItem|"))
 endfunction
 
-function RaceMethods___createBuildings takes integer userId, string raceId returns nothing
+function RaceMethods_createBuildings takes integer userId, string raceId returns nothing
     local integer user = sc__User_get(userId)
     local integer raceObj = s__Race_get(raceId)
     local integer heroId = 0
@@ -118,7 +118,7 @@ function RaceMethods___createBuildings takes integer userId, string raceId retur
             set lj_unit = ReplaceUnitBJ(dummy, s__Race_towerId[raceObj], bj_UNIT_STATE_METHOD_RELATIVE)
         endif
 
-        call UnitAddAbility(lj_unit, RaceMethods___TOWER_SPELL_ID) // Ремонтировать [Башни]
+        call UnitAddAbility(lj_unit, RaceMethods_TOWER_SPELL_ID) // Ремонтировать [Башни]
 
         if s__User_isOnAngle(user) then
             call UnitAddAbility(lj_unit, 'A014') // Книга заклинаний [Угловая база]
@@ -181,9 +181,9 @@ function RaceMethods___createBuildings takes integer userId, string raceId retur
 
 endfunction
 
-function RaceMethods___init takes nothing returns nothing
-    call RaceMethods___initRaces()
-    call RaceMethods___initHeroes()
+function RaceMethods_init takes nothing returns nothing
+    call RaceMethods_initRaces()
+    call RaceMethods_initHeroes()
 endfunction
 
 function getRaceIcon takes string id returns string

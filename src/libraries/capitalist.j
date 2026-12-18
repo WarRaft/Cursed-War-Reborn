@@ -1,7 +1,7 @@
 constant real CAPITALIST_WAIT_TIME_MEDIUM = 900.
 constant real CAPITALIST_WAIT_TIME_END = 1800.
 
-function capitalist__onCapitalistTimeAction takes nothing returns nothing
+function capitalist_onCapitalistTimeAction takes nothing returns nothing
     local integer user = 0
     local integer i = 0
 
@@ -15,7 +15,7 @@ function capitalist__onCapitalistTimeAction takes nothing returns nothing
     endloop
 endfunction
 
-function capitalist__onCapitalistMediumTimeAction takes nothing returns nothing
+function capitalist_onCapitalistMediumTimeAction takes nothing returns nothing
     local integer user = 0
     local integer i = 0
 
@@ -29,9 +29,9 @@ function capitalist__onCapitalistMediumTimeAction takes nothing returns nothing
     endloop
 endfunction
 
-function capitalist__init takes nothing returns nothing
-    call addTimeTrigger(function capitalist__onCapitalistTimeAction , null , CAPITALIST_WAIT_TIME_END)
-    call addTimeTrigger(function capitalist__onCapitalistMediumTimeAction , null , CAPITALIST_WAIT_TIME_MEDIUM)
+function capitalist_init takes nothing returns nothing
+    call addTimeTrigger(function capitalist_onCapitalistTimeAction , null , CAPITALIST_WAIT_TIME_END)
+    call addTimeTrigger(function capitalist_onCapitalistMediumTimeAction , null , CAPITALIST_WAIT_TIME_MEDIUM)
 endfunction
 
 function capitalist_start takes nothing returns nothing

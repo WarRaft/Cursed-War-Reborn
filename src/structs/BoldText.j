@@ -50,17 +50,17 @@ function s__BoldText_show takes integer this_ returns nothing
 endfunction     
 
 function s__BoldText_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameBoldText___HASH_ID + "|" + id), StringHash(libFrameBoldText___HASH_ID))
+    return LoadInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID))
 endfunction
 
 function s__BoldText_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameBoldText___HASH_ID + "|" + id), StringHash(libFrameBoldText___HASH_ID), obj)
+    call SaveInteger(hash, StringHash(libFrameBoldText_HASH_ID + "|" + id), StringHash(libFrameBoldText_HASH_ID), obj)
 endfunction
 
 function s__BoldText_incIndex takes nothing returns nothing
-    set libFrameBoldText___CUR_INDEX = libFrameBoldText___CUR_INDEX + 1
-    if libFrameBoldText___CUR_INDEX > libFrameBoldText___START + libFrameBoldText___SIZE then
-        set libFrameBoldText___CUR_INDEX = libFrameBoldText___START
+    set libFrameBoldText_CUR_INDEX = libFrameBoldText_CUR_INDEX + 1
+    if libFrameBoldText_CUR_INDEX > libFrameBoldText_START + libFrameBoldText_SIZE then
+        set libFrameBoldText_CUR_INDEX = libFrameBoldText_START
     endif
 endfunction
 
@@ -68,8 +68,8 @@ function s__BoldText_make takes string id, string text, integer pos returns inte
     local integer obj = s__BoldText__allocate()
 
     set s__BoldText_id[obj] = id
-    set s__BoldText_index[obj] = libFrameBoldText___START + libFrameBoldText___CUR_INDEX
-    set s__BoldText_frame[obj] = CreateCFrameByTagNameEx(libFrameBoldText___FRAME_TYPE , ChooseBackdrop , 0 , 0 , s__BoldText_index[obj])
+    set s__BoldText_index[obj] = libFrameBoldText_START + libFrameBoldText_CUR_INDEX
+    set s__BoldText_frame[obj] = CreateCFrameByTagNameEx(libFrameBoldText_FRAME_TYPE , ChooseBackdrop , 0 , 0 , s__BoldText_index[obj])
     set s__BoldText_pos[obj] = pos
 
     call SetFrameAbsolutePoint(s__BoldText_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))

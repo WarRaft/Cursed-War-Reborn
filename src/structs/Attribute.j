@@ -56,17 +56,17 @@ function s__Attribute_show takes integer this_ returns nothing
 endfunction     
 
 function s__Attribute_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameAttribute___HASH_ID + "|" + id), StringHash(libFrameAttribute___HASH_ID))
+    return LoadInteger(hash, StringHash(libFrameAttribute_HASH_ID + "|" + id), StringHash(libFrameAttribute_HASH_ID))
 endfunction
 
 function s__Attribute_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameAttribute___HASH_ID + "|" + id), StringHash(libFrameAttribute___HASH_ID), obj)
+    call SaveInteger(hash, StringHash(libFrameAttribute_HASH_ID + "|" + id), StringHash(libFrameAttribute_HASH_ID), obj)
 endfunction
 
 function s__Attribute_incIndex takes nothing returns nothing
-    set libFrameAttribute___CUR_INDEX = libFrameAttribute___CUR_INDEX + 1
-    if libFrameAttribute___CUR_INDEX > libFrameAttribute___START + libFrameAttribute___SIZE then
-        set libFrameAttribute___CUR_INDEX = libFrameAttribute___START
+    set libFrameAttribute_CUR_INDEX = libFrameAttribute_CUR_INDEX + 1
+    if libFrameAttribute_CUR_INDEX > libFrameAttribute_START + libFrameAttribute_SIZE then
+        set libFrameAttribute_CUR_INDEX = libFrameAttribute_START
     endif
 endfunction
 
@@ -74,8 +74,8 @@ function s__Attribute_make takes string id, string text, string texture, integer
     local integer obj = s__Attribute__allocate()
 
     set s__Attribute_id[obj] = id
-    set s__Attribute_index[obj] = libFrameAttribute___START + libFrameAttribute___CUR_INDEX
-    set s__Attribute_frame[obj] = CreateCFrameByTagNameEx(libFrameAttribute___TEXT_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Attribute_index[obj])
+    set s__Attribute_index[obj] = libFrameAttribute_START + libFrameAttribute_CUR_INDEX
+    set s__Attribute_frame[obj] = CreateCFrameByTagNameEx(libFrameAttribute_TEXT_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Attribute_index[obj])
     set s__Attribute_pos[obj] = pos
 
     call SetFrameAbsolutePoint(s__Attribute_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))
@@ -84,8 +84,8 @@ function s__Attribute_make takes string id, string text, string texture, integer
 
     call s__Attribute_incIndex()
 
-    set s__Attribute_iconIndex[obj] = libFrameAttribute___START + libFrameAttribute___CUR_INDEX
-    set s__Attribute_iconFrame[obj] = CreateCFrameByTagNameEx(libFrameAttribute___ICON_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Attribute_iconIndex[obj])
+    set s__Attribute_iconIndex[obj] = libFrameAttribute_START + libFrameAttribute_CUR_INDEX
+    set s__Attribute_iconFrame[obj] = CreateCFrameByTagNameEx(libFrameAttribute_ICON_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Attribute_iconIndex[obj])
     set s__Attribute_texture[obj] = texture
     set s__Attribute_iconPos[obj] = iconPos
     set s__Attribute_iconSize[obj] = iconSize

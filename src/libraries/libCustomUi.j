@@ -1,7 +1,7 @@
 real UI_PERIODIC_TIME = .1
 boolean KeySpan
 
-function libCustomUi__onPeriodicActions takes nothing returns nothing
+function libCustomUi_onPeriodicActions takes nothing returns nothing
     local integer el = 0
     local integer i = 0
 
@@ -15,7 +15,7 @@ function libCustomUi__onPeriodicActions takes nothing returns nothing
     endloop
 endfunction
 
-function libCustomUi__makeSyncUnits takes nothing returns nothing
+function libCustomUi_makeSyncUnits takes nothing returns nothing
     local real x = 4948
     local real y = 2898
     local integer i = 0
@@ -29,12 +29,12 @@ function libCustomUi__makeSyncUnits takes nothing returns nothing
     set EndTransT = CreateUnit(Player(13), 'hfoo', x, y, 0)
 endfunction
 
-function libCustomUi__onInitUI takes nothing returns nothing
+function libCustomUi_onInitUI takes nothing returns nothing
     local integer el = 0
     local integer i = 0
 
     call LoadTOCFile("uitoc.toc")
-    call libCustomUi__makeSyncUnits()
+    call libCustomUi_makeSyncUnits()
 
     loop
         exitwhen i >= CUSTOM_UI_ELEMENTS_COUNT
@@ -44,7 +44,7 @@ function libCustomUi__onInitUI takes nothing returns nothing
     endloop
 endfunction
 
-function libCustomUi__mouseActions takes nothing returns nothing
+function libCustomUi_mouseActions takes nothing returns nothing
     //.36 
     local integer el = 0
     local integer pid = 0
@@ -94,8 +94,8 @@ function libCustomUi__mouseActions takes nothing returns nothing
 
 endfunction
 
-function libCustomUi__init takes nothing returns nothing
-    call addPeriodicTrigger(function libCustomUi__onPeriodicActions , null , UI_PERIODIC_TIME)
-    call addTimeTrigger(function libCustomUi__onInitUI , null , 0.1)
-    call addPeriodicTrigger(function libCustomUi__mouseActions , null , .065)
+function libCustomUi_init takes nothing returns nothing
+    call addPeriodicTrigger(function libCustomUi_onPeriodicActions , null , UI_PERIODIC_TIME)
+    call addTimeTrigger(function libCustomUi_onInitUI , null , 0.1)
+    call addPeriodicTrigger(function libCustomUi_mouseActions , null , .065)
 endfunction

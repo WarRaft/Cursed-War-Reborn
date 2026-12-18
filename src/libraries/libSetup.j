@@ -1,6 +1,6 @@
 constant integer TOWERS_LIMIT = 4
 
-function libSetup__actions takes nothing returns nothing
+function libSetup_actions takes nothing returns nothing
 
     local integer i = 0
     loop
@@ -37,10 +37,10 @@ function libSetup__actions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function libSetup__init takes nothing returns nothing
+function libSetup_init takes nothing returns nothing
 
     local trigger t = CreateTrigger()
     call TriggerRegisterTimerEvent(t, 0.01, false)
-    call TriggerAddAction(t, function libSetup__actions)
+    call TriggerAddAction(t, function libSetup_actions)
 
 endfunction

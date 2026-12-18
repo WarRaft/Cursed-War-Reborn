@@ -6,7 +6,7 @@ function enemyBuildingFilter takes nothing returns boolean
     return result
 endfunction
 
-function suicidesquad__onDeathSuicideSquad takes nothing returns nothing
+function suicidesquad_onDeathSuicideSquad takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local boolexpr filter = null
     local real x = GetUnitX(c)
@@ -27,11 +27,11 @@ function suicidesquad__onDeathSuicideSquad takes nothing returns nothing
 
 endfunction
 
-function suicidesquad__onDeathSuicideSquadConditions takes nothing returns boolean
+function suicidesquad_onDeathSuicideSquadConditions takes nothing returns boolean
     local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
     return s__User_hasSuicideSquad(user) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_SUMMONED) and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO)
 endfunction
 
-function suicidesquad__init takes nothing returns nothing
-    call addDeathTrigger(function suicidesquad__onDeathSuicideSquad , function suicidesquad__onDeathSuicideSquadConditions)
+function suicidesquad_init takes nothing returns nothing
+    call addDeathTrigger(function suicidesquad_onDeathSuicideSquad , function suicidesquad_onDeathSuicideSquadConditions)
 endfunction

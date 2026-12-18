@@ -1,6 +1,6 @@
 constant real CHRISTMAS_TREE_PERIODIC = 25.
 
-function christmasTree__spawnGifts takes nothing returns nothing
+function christmasTree_spawnGifts takes nothing returns nothing
     local group g
     local unit u
     local real x
@@ -25,6 +25,6 @@ function christmasTree__spawnGifts takes nothing returns nothing
     call DestroyGroup(g)
 endfunction
 
-function christmasTree__init takes nothing returns nothing
-    call addPeriodicTrigger(function christmasTree__spawnGifts , function iceSnowman__conditions , CHRISTMAS_TREE_PERIODIC)
+function christmasTree_init takes nothing returns nothing
+    call addPeriodicTrigger(function christmasTree_spawnGifts , function iceSnowman_conditions , CHRISTMAS_TREE_PERIODIC)
 endfunction

@@ -1,11 +1,11 @@
-constant integer capitalistTalent__GOLD_START = 300
-constant integer capitalistTalent__GOLD_MEDIUM = 1000
-constant integer capitalistTalent__GOLD_END = 2000
-constant real capitalistTalent__WAIT_TIME_END = 1800
-constant real capitalistTalent__WAIT_TIME_MEDIUM = 900
+constant integer capitalistTalent_GOLD_START = 300
+constant integer capitalistTalent_GOLD_MEDIUM = 1000
+constant integer capitalistTalent_GOLD_END = 2000
+constant real capitalistTalent_WAIT_TIME_END = 1800
+constant real capitalistTalent_WAIT_TIME_MEDIUM = 900
 
 function s__capitalist_onPick takes integer this_, integer user returns nothing
-    call playerAddGold(s__User_playerObj[user] , capitalistTalent__GOLD_START)
+    call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_START)
 endfunction
 
 function s__capitalist_pick takes integer this_, integer user returns nothing
@@ -36,7 +36,7 @@ function s__capitalist__allocate takes nothing returns integer
     set s__Talent_id[this_] = CAPITALIST_ID
     set s__Talent_category[this_] = TALENT_CAT_RESOURCES
     set s__Talent_name[this_] = "Капиталист"
-    set s__Talent_description[this_] = "|c00FFFFFFВ начале игры вы получаете " + I2S(capitalistTalent__GOLD_START) + " ед. золота и " + I2S(capitalistTalent__GOLD_MEDIUM) + " ед. золота на 15 минуте игры и " + I2S(capitalistTalent__GOLD_END) + " ед. золота на 30 минуте игры.|r"
+    set s__Talent_description[this_] = "|c00FFFFFFВ начале игры вы получаете " + I2S(capitalistTalent_GOLD_START) + " ед. золота и " + I2S(capitalistTalent_GOLD_MEDIUM) + " ед. золота на 15 минуте игры и " + I2S(capitalistTalent_GOLD_END) + " ед. золота на 30 минуте игры.|r"
     set s__Talent_icon[this_] = "BTNChestOfGold.blp"
     set s__Talent_isActive[this_] = false
     set si__Talent_V[this_] = -1
@@ -51,7 +51,7 @@ function s__capitalist_onEndTimeAction takes nothing returns nothing
         exitwhen i > 5
         set user = sc__User_get(i)
         if s__User_hasCapitalist(user) then
-            call playerAddGold(s__User_playerObj[user] , capitalistTalent__GOLD_END)
+            call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_END)
         endif
         set i = i + 1
     endloop
@@ -65,15 +65,15 @@ function s__capitalist_onMediumTimeAction takes nothing returns nothing
         exitwhen i > 5
         set user = sc__User_get(i)
         if s__User_hasCapitalist(user) then
-            call playerAddGold(s__User_playerObj[user] , capitalistTalent__GOLD_MEDIUM)
+            call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_MEDIUM)
         endif
         set i = i + 1
     endloop
 endfunction
 
 function s__capitalist_onGameInit takes integer this_ returns nothing
-    call addTimeTrigger(function s__capitalist_onEndTimeAction , null , capitalistTalent__WAIT_TIME_END)
-    call addTimeTrigger(function s__capitalist_onMediumTimeAction , null , capitalistTalent__WAIT_TIME_MEDIUM)
+    call addTimeTrigger(function s__capitalist_onEndTimeAction , null , capitalistTalent_WAIT_TIME_END)
+    call addTimeTrigger(function s__capitalist_onMediumTimeAction , null , capitalistTalent_WAIT_TIME_MEDIUM)
 endfunction 
 
 function s__capitalist_make takes nothing returns integer
@@ -95,13 +95,13 @@ endfunction
 
 function sa__capitalist_onPick takes nothing returns boolean
     local integer user = f__arg_integer1
-    call playerAddGold(s__User_playerObj[user] , capitalistTalent__GOLD_START)
+    call playerAddGold(s__User_playerObj[user] , capitalistTalent_GOLD_START)
     return true
 endfunction
 
 function sa__capitalist_onGameInit takes nothing returns boolean
-    call addTimeTrigger(function s__capitalist_onEndTimeAction , null , capitalistTalent__WAIT_TIME_END)
-    call addTimeTrigger(function s__capitalist_onMediumTimeAction , null , capitalistTalent__WAIT_TIME_MEDIUM)
+    call addTimeTrigger(function s__capitalist_onEndTimeAction , null , capitalistTalent_WAIT_TIME_END)
+    call addTimeTrigger(function s__capitalist_onMediumTimeAction , null , capitalistTalent_WAIT_TIME_MEDIUM)
     return true
 endfunction
 

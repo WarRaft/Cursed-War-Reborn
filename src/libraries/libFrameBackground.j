@@ -1,5 +1,5 @@
-constant integer libFrameBackground__START = 2100
-constant integer libFrameBackground__SIZE = 100
-integer libFrameBackground__CUR_INDEX = 0
-constant string libFrameBackground__HASH_ID = "FrameBackgroundStruct"
-constant string libFrameBackground__FRAME_TYPE = "ChatHistoryBackdrop"
+constant integer libFrameBackground_START = 2100
+constant integer libFrameBackground_SIZE = 100
+integer libFrameBackground_CUR_INDEX = 0
+constant string libFrameBackground_HASH_ID = "FrameBackgroundStruct"
+constant string libFrameBackground_FRAME_TYPE = "ChatHistoryBackdrop"

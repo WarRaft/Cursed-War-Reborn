@@ -1,18 +1,18 @@
-constant integer spiritFire___SPELL_ID = 'A00S'
-constant integer spiritFire___CAST_SPELL_ID = 'A003'
-constant real spiritFire___CHANCE = 0.1
-constant real spiritFire___RANGE = 500.
+constant integer spiritFire_SPELL_ID = 'A00S'
+constant integer spiritFire_CAST_SPELL_ID = 'A003'
+constant real spiritFire_CHANCE = 0.1
+constant real spiritFire_RANGE = 500.
 
-function spiritFire___spellFilter takes nothing returns boolean
+function spiritFire_spellFilter takes nothing returns boolean
     return allyLifeFilter() and GetUnitAbilityLevel(GetFilterUnit(), 'Binf') == 0
 endfunction
 
-function spiritFire___conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetEventDamageSource(), spiritFire___SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades___HEALER_INITIATION_ID, true) > 1 and Chance(spiritFire___CHANCE)
+function spiritFire_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetEventDamageSource(), spiritFire_SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades_HEALER_INITIATION_ID, true) > 1 and Chance(spiritFire_CHANCE)
 endfunction
 
-function spiritFire___init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function spiritFire_actions , function spiritFire___conditions)
+function spiritFire_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function spiritFire_actions , function spiritFire_conditions)
 endfunction
 
 function spiritFire_actions takes nothing returns nothing
@@ -21,10 +21,10 @@ function spiritFire_actions takes nothing returns nothing
     local unit dummy
 
     set lj_unit = caster
-    set filter = Filter(function spiritFire___spellFilter)
-    set dummy = pickRandomUnitInRange(GetUnitX(caster) , GetUnitY(caster) , spiritFire___RANGE , filter)
+    set filter = Filter(function spiritFire_spellFilter)
+    set dummy = pickRandomUnitInRange(GetUnitX(caster) , GetUnitY(caster) , spiritFire_RANGE , filter)
     if dummy != null then
-        call CastAbilityTargetWidget(spiritFire___CAST_SPELL_ID , caster , dummy , 1 , true)
+        call CastAbilityTargetWidget(spiritFire_CAST_SPELL_ID , caster , dummy , 1 , true)
     endif
 
     call DestroyBoolExpr(filter)

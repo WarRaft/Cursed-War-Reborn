@@ -1,18 +1,18 @@
-constant integer immolation__SPELL_ID = 'A025'
-constant integer immolation__DEMON_ID = 'E005'
-constant integer immolation__SPELL_DEMON_ID = 'A023'
-constant real immolation__MANA_BASE = 4.
-constant real immolation__MANA_PER_LEVEL = 2.
-constant real immolation__SOLOHERO_PERCENT = .15
-constant real immolation__DAMAGE_BASE = 8.
-constant real immolation__DAMAGE_DEMON_BASE_COEF = 0.2
-constant real immolation__DAMAGE_DEMON_COEF = 0.1
-constant real immolation__DAMAGE_PER_LEVEL = 3.
-constant real immolation__COOLDOWN = 1.
-constant real immolation__RANGE = 200.
-constant string immolation__EFFECT_PATH = "Abilities\\Spells\\NightElf\\Immolation\\ImmolationDamage.mdl"
+constant integer immolation_SPELL_ID = 'A025'
+constant integer immolation_DEMON_ID = 'E005'
+constant integer immolation_SPELL_DEMON_ID = 'A023'
+constant real immolation_MANA_BASE = 4.
+constant real immolation_MANA_PER_LEVEL = 2.
+constant real immolation_SOLOHERO_PERCENT = .15
+constant real immolation_DAMAGE_BASE = 8.
+constant real immolation_DAMAGE_DEMON_BASE_COEF = 0.2
+constant real immolation_DAMAGE_DEMON_COEF = 0.1
+constant real immolation_DAMAGE_PER_LEVEL = 3.
+constant real immolation_COOLDOWN = 1.
+constant real immolation_RANGE = 200.
+constant string immolation_EFFECT_PATH = "Abilities\\Spells\\NightElf\\Immolation\\ImmolationDamage.mdl"
 
-function immolation__periodic takes nothing returns nothing
+function immolation_periodic takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local unit u = LoadUnitHandle(hash, GetHandleId(t), StringHash("illidan"))
     local integer user = sc__User_get(getOwnerId(u))
@@ -20,40 +20,40 @@ function immolation__periodic takes nothing returns nothing
     local boolexpr filter
     local unit ug
 
-    local real dmg = immolation__DAMAGE_BASE + GetUnitAbilityLevel(u, immolation__SPELL_ID) * immolation__DAMAGE_PER_LEVEL
-    local real demondmg = dmg * ( immolation__DAMAGE_DEMON_BASE_COEF + immolation__DAMAGE_DEMON_COEF * GetUnitAbilityLevel(u, immolation__SPELL_DEMON_ID) ) + dmg
-    local real demonrange = immolation__RANGE * ( 0.2 * GetUnitAbilityLevel(u, immolation__SPELL_DEMON_ID) ) + immolation__RANGE
+    local real dmg = immolation_DAMAGE_BASE + GetUnitAbilityLevel(u, immolation_SPELL_ID) * immolation_DAMAGE_PER_LEVEL
+    local real demondmg = dmg * ( immolation_DAMAGE_DEMON_BASE_COEF + immolation_DAMAGE_DEMON_COEF * GetUnitAbilityLevel(u, immolation_SPELL_DEMON_ID) ) + dmg
+    local real demonrange = immolation_RANGE * ( 0.2 * GetUnitAbilityLevel(u, immolation_SPELL_DEMON_ID) ) + immolation_RANGE
 
     set lj_unit = u
     set filter = Filter(function enemyLifeFilter)
 
     if UnitHasBuffBJ(u, 'BEim') then
-        if GetUnitTypeId(u) == immolation__DEMON_ID then
+        if GetUnitTypeId(u) == immolation_DEMON_ID then
             call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), demonrange, filter)
         else
-            call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), immolation__RANGE, filter)
+            call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), immolation_RANGE, filter)
         endif
         loop
             set ug = FirstOfGroup(g)
             exitwhen ug == null
             if IsUnitEnemy(ug, GetOwningPlayer(u)) then
-                if GetUnitTypeId(u) == immolation__DEMON_ID then
-                    call timedEffectTarget(immolation__EFFECT_PATH , ug , "head" , 0.5 , 1.)
+                if GetUnitTypeId(u) == immolation_DEMON_ID then
+                    call timedEffectTarget(immolation_EFFECT_PATH , ug , "head" , 0.5 , 1.)
                     if s__User_hasSoloHero(user) then
-                        call addUnitHealth(u , demondmg * immolation__SOLOHERO_PERCENT)
+                        call addUnitHealth(u , demondmg * immolation_SOLOHERO_PERCENT)
                     endif
                     call dealSpellDamage(u , ug , demondmg)
                 else
-                    call timedEffectTarget(immolation__EFFECT_PATH , ug , "head" , 0.5 , 1.)
+                    call timedEffectTarget(immolation_EFFECT_PATH , ug , "head" , 0.5 , 1.)
                     if s__User_hasSoloHero(user) then
-                        call addUnitHealth(u , dmg * immolation__SOLOHERO_PERCENT)
+                        call addUnitHealth(u , dmg * immolation_SOLOHERO_PERCENT)
                     endif
                     call dealSpellDamage(u , ug , dmg)
                 endif
                 if s__User_hasSoloHero(user) then
-                    call addUnitMana(u , GetUnitAbilityLevel(u, immolation__SPELL_ID) * immolation__MANA_PER_LEVEL * immolation__SOLOHERO_PERCENT)
+                    call addUnitMana(u , GetUnitAbilityLevel(u, immolation_SPELL_ID) * immolation_MANA_PER_LEVEL * immolation_SOLOHERO_PERCENT)
                 endif
-                call addUnitMana(ug , ( immolation__MANA_BASE + GetUnitAbilityLevel(u, immolation__SPELL_ID) * immolation__MANA_PER_LEVEL ) * - 1.)
+                call addUnitMana(ug , ( immolation_MANA_BASE + GetUnitAbilityLevel(u, immolation_SPELL_ID) * immolation_MANA_PER_LEVEL ) * - 1.)
             endif
             call GroupRemoveUnit(g, ug)
         endloop
@@ -67,18 +67,18 @@ function immolation__periodic takes nothing returns nothing
     call DestroyGroup(g)
 endfunction
 
-function immolation__actions takes nothing returns nothing
+function immolation_actions takes nothing returns nothing
     local timer t = CreateTimer()
 
     call SaveUnitHandle(hash, GetHandleId(t), StringHash("illidan"), GetTriggerUnit())
-    call TimerStart(t, immolation__COOLDOWN, true, function immolation__periodic)
+    call TimerStart(t, immolation_COOLDOWN, true, function immolation_periodic)
 
 endfunction
 
-function immolation__conditions takes nothing returns boolean
-    return GetSpellAbilityId() == immolation__SPELL_ID
+function immolation_conditions takes nothing returns boolean
+    return GetSpellAbilityId() == immolation_SPELL_ID
 endfunction
 
-function immolation__init takes nothing returns nothing
-    call addCastTrigger(function immolation__actions , function immolation__conditions)
+function immolation_init takes nothing returns nothing
+    call addCastTrigger(function immolation_actions , function immolation_conditions)
 endfunction

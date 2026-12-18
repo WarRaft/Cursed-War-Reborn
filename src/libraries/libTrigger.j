@@ -95,6 +95,6 @@ function holodomor_start takes nothing returns nothing
     call s__User_setMaxFood(user, HOLODOMOR_MAX_FOOD)
     //call user.disableFood()
 
-    call addOnMapEnteredTrigger(function holodomor___onUnitEnteredHolodomorAction , function holodomor___onUnitEnteredHolodomorCondition)
-    call addDeathTrigger(function holodomor___onDeathHolodomorAction , function holodomor___onDeathHolodomorCondition)
+    call addOnMapEnteredTrigger(function holodomor_onUnitEnteredHolodomorAction , function holodomor_onUnitEnteredHolodomorCondition)
+    call addDeathTrigger(function holodomor_onDeathHolodomorAction , function holodomor_onDeathHolodomorCondition)
 endfunction

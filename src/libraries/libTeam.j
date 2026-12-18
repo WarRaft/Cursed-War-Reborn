@@ -26,7 +26,7 @@ function getPlayerTeam takes integer pid returns integer
     return 2
 endfunction
 
-function libTeam__playerLeaveAction takes nothing returns nothing
+function libTeam_playerLeaveAction takes nothing returns nothing
     local player leaver = GetTriggerPlayer()
     local integer team = getPlayerTeam(GetPlayerId(leaver))
     local integer gold = GetPlayerState(leaver, PLAYER_STATE_RESOURCE_GOLD)
@@ -52,12 +52,12 @@ function libTeam__playerLeaveAction takes nothing returns nothing
 
 endfunction
 
-function libTeam__playerLeaveCondition takes nothing returns boolean
+function libTeam_playerLeaveCondition takes nothing returns boolean
     return REJIME == "teams"
 endfunction
 
-function libTeam__init takes nothing returns nothing
-    call addLeaveTrigger(function libTeam__playerLeaveAction , function libTeam__playerLeaveCondition)
+function libTeam_init takes nothing returns nothing
+    call addLeaveTrigger(function libTeam_playerLeaveAction , function libTeam_playerLeaveCondition)
 endfunction
 
 function getAlivePlayersCount takes nothing returns integer

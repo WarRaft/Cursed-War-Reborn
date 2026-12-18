@@ -1,4 +1,4 @@
-function goldenhorde__doGoldenHordeAction takes player target returns nothing
+function goldenhorde_doGoldenHordeAction takes player target returns nothing
     local group g = CreateGroup()
     local boolexpr filter
     local unit dummy
@@ -18,7 +18,7 @@ function goldenhorde__doGoldenHordeAction takes player target returns nothing
 
 endfunction
 
-function goldenhorde__onPeriodicGoldenHordeAction takes nothing returns nothing
+function goldenhorde_onPeriodicGoldenHordeAction takes nothing returns nothing
     local integer user = 0
     local integer i = 0
 
@@ -26,12 +26,12 @@ function goldenhorde__onPeriodicGoldenHordeAction takes nothing returns nothing
         exitwhen i > 5
         set user = sc__User_get(i)
         if s__User_hasGoldenHorde(user) then
-            call goldenhorde__doGoldenHordeAction(s__User_playerObj[user])
+            call goldenhorde_doGoldenHordeAction(s__User_playerObj[user])
         endif
         set i = i + 1
     endloop
 endfunction
 
-function goldenhorde__init takes nothing returns nothing
-    call addPeriodicTrigger(function goldenhorde__onPeriodicGoldenHordeAction , null , GOLDEN_HORDE_PERIODIC)
+function goldenhorde_init takes nothing returns nothing
+    call addPeriodicTrigger(function goldenhorde_onPeriodicGoldenHordeAction , null , GOLDEN_HORDE_PERIODIC)
 endfunction

@@ -1,5 +1,5 @@
 //import "rfAlliance.vj"
-function Lose___actions takes nothing returns nothing
+function Lose_actions takes nothing returns nothing
     local group g
     local unit u
 
@@ -14,12 +14,12 @@ function Lose___actions takes nothing returns nothing
     call DestroyGroup(g)
 endfunction
 
-function Lose___conditions takes nothing returns boolean
+function Lose_conditions takes nothing returns boolean
     local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
     return sc__User_isUnitPlayerBase(user, GetTriggerUnit())
 endfunction
 
 //===========================================================================
-function Lose___init takes nothing returns nothing
-    call addDeathTrigger(function Lose___actions , function Lose___conditions)
+function Lose_init takes nothing returns nothing
+    call addDeathTrigger(function Lose_actions , function Lose_conditions)
 endfunction

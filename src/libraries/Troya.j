@@ -1,7 +1,7 @@
-constant integer Troya___SPELL_ID = 'A02G'
-constant integer Troya___UNIT_COUNT = 3
+constant integer Troya_SPELL_ID = 'A02G'
+constant integer Troya_UNIT_COUNT = 3
 
-function Troya___deathActions takes nothing returns nothing
+function Troya_deathActions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local integer user = sc__User_get(getOwnerId(caster))
     local integer target = s__User_currentUnit[user]
@@ -13,17 +13,17 @@ function Troya___deathActions takes nothing returns nothing
     endif
 
     loop
-        exitwhen count >= Troya___UNIT_COUNT
+        exitwhen count >= Troya_UNIT_COUNT
         call CreateUnit(s__User_playerObj[user], target, GetUnitX(caster), GetUnitY(caster), GetUnitFacing(caster))
         set count = count + 1
     endloop
 
 endfunction
 
-function Troya___deathConditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetTriggerUnit(), Troya___SPELL_ID) > 0
+function Troya_deathConditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetTriggerUnit(), Troya_SPELL_ID) > 0
 endfunction
 
-function Troya___init takes nothing returns nothing
-    call addDeathTrigger(function Troya___deathActions , function Troya___deathConditions)
+function Troya_init takes nothing returns nothing
+    call addDeathTrigger(function Troya_deathActions , function Troya_deathConditions)
 endfunction

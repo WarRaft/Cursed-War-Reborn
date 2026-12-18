@@ -1,4 +1,4 @@
-constant integer tombRider__SPELL_ID = 'A037'
+constant integer tombRider_SPELL_ID = 'A037'
 
 function getHeroItemBySlotId takes unit target, integer slotId returns item
     local integer index = 0
@@ -16,14 +16,14 @@ function getHeroItemBySlotId takes unit target, integer slotId returns item
     return null
 endfunction
 
-function tombRider__spellActions takes nothing returns nothing
+function tombRider_spellActions takes nothing returns nothing
     call UnitAddItemById(GetTriggerUnit(), GetItemTypeId(getHeroItemBySlotId(GetSpellTargetUnit() , 0)))
 endfunction
 
-function tombRider__spellConditions takes nothing returns boolean
-    return GetSpellAbilityId() == tombRider__SPELL_ID
+function tombRider_spellConditions takes nothing returns boolean
+    return GetSpellAbilityId() == tombRider_SPELL_ID
 endfunction
 
-function tombRider__init takes nothing returns nothing
-    call addCastTrigger(function tombRider__spellActions , function tombRider__spellConditions)
+function tombRider_init takes nothing returns nothing
+    call addCastTrigger(function tombRider_spellActions , function tombRider_spellConditions)
 endfunction

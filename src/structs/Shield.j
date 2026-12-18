@@ -44,7 +44,7 @@ function s__Shield_make takes unit target, real value, real maxValue returns int
     set s__Shield_target[obj] = target
     set s__Shield_value[obj] = value
     set s__Shield_maxValue[obj] = maxValue
-    set s__Shield_eff[obj] = AddSpecialEffectTarget(libShield__EFFECT_PATH, target, libShield__ATTACH)
+    set s__Shield_eff[obj] = AddSpecialEffectTarget(libShield_EFFECT_PATH, target, libShield_ATTACH)
 
     call SaveInteger(hash, GetHandleId(target), StringHash("ShieldStruct"), obj)
 

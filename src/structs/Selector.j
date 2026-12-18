@@ -44,17 +44,17 @@ function s__Selector_show takes integer this_ returns nothing
 endfunction     
 
 function s__Selector_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameSelector__HASH_ID + "|" + id), StringHash(libFrameSelector__HASH_ID))
+    return LoadInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID))
 endfunction
 
 function s__Selector_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameSelector__HASH_ID + "|" + id), StringHash(libFrameSelector__HASH_ID), obj)
+    call SaveInteger(hash, StringHash(libFrameSelector_HASH_ID + "|" + id), StringHash(libFrameSelector_HASH_ID), obj)
 endfunction
 
 function s__Selector_incIndex takes nothing returns nothing
-    set libFrameSelector__CUR_INDEX = libFrameSelector__CUR_INDEX + 1
-    if libFrameSelector__CUR_INDEX > libFrameSelector__START + libFrameSelector__SIZE then
-        set libFrameSelector__CUR_INDEX = libFrameSelector__START
+    set libFrameSelector_CUR_INDEX = libFrameSelector_CUR_INDEX + 1
+    if libFrameSelector_CUR_INDEX > libFrameSelector_START + libFrameSelector_SIZE then
+        set libFrameSelector_CUR_INDEX = libFrameSelector_START
     endif
 endfunction
 
@@ -67,8 +67,8 @@ function s__Selector_make takes string id, integer pos, integer size returns int
     local integer obj = s__Selector__allocate()
 
     set s__Selector_id[obj] = id
-    set s__Selector_index[obj] = libFrameSelector__START + libFrameSelector__CUR_INDEX
-    set s__Selector_frame[obj] = CreateCFrameByTagNameEx(libFrameSelector__FRAME_TYPE , GetGameUI() , 0 , 0 , s__Selector_index[obj])
+    set s__Selector_index[obj] = libFrameSelector_START + libFrameSelector_CUR_INDEX
+    set s__Selector_frame[obj] = CreateCFrameByTagNameEx(libFrameSelector_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Selector_index[obj])
     set s__Selector_pos[obj] = pos
     set s__Selector_size[obj] = size
 

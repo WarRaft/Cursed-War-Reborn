@@ -1,10 +1,10 @@
-integer array libCraft___CRAFTS
-integer libCraft___CRAFT_COUNTER = 0
-integer array libCraft___ITEMS
+integer array libCraft_CRAFTS
+integer libCraft_CRAFT_COUNTER = 0
+integer array libCraft_ITEMS
 
-function libCraft___setCraft takes integer craftId, integer ing1, integer ing2, integer ing3, integer ing4, integer ing5, integer ing6 returns nothing
-    set libCraft___CRAFTS[libCraft___CRAFT_COUNTER] = craftId
-    set libCraft___CRAFT_COUNTER = libCraft___CRAFT_COUNTER + 1
+function libCraft_setCraft takes integer craftId, integer ing1, integer ing2, integer ing3, integer ing4, integer ing5, integer ing6 returns nothing
+    set libCraft_CRAFTS[libCraft_CRAFT_COUNTER] = craftId
+    set libCraft_CRAFT_COUNTER = libCraft_CRAFT_COUNTER + 1
     call SaveInteger(hash, craftId, StringHash("Craft_ing1"), ing1)
     call SaveInteger(hash, craftId, StringHash("Craft_ing2"), ing2)
     call SaveInteger(hash, craftId, StringHash("Craft_ing3"), ing3)
@@ -13,27 +13,27 @@ function libCraft___setCraft takes integer craftId, integer ing1, integer ing2, 
     call SaveInteger(hash, craftId, StringHash("Craft_ing6"), ing6)
 endfunction
 
-function libCraft___initCraft takes integer craftId, integer ing1, integer ing2, integer ing3, integer ing4, integer ing5, integer ing6 returns nothing
-    call libCraft___setCraft(craftId , ing1 , ing2 , ing3 , ing4 , ing5 , ing6)
+function libCraft_initCraft takes integer craftId, integer ing1, integer ing2, integer ing3, integer ing4, integer ing5, integer ing6 returns nothing
+    call libCraft_setCraft(craftId , ing1 , ing2 , ing3 , ing4 , ing5 , ing6)
 endfunction
 
 // ==================== ПРЕДМЕТЫ ==================
-function libCraft___initItems takes nothing returns nothing
+function libCraft_initItems takes nothing returns nothing
     // крафт итема: 1 - скрафченный итем, 2,3,4,5,6,7 - ингредиенты
-    call libCraft___setCraft('I00D' , 'I005' , 'I00B' , 0 , 0 , 0 , 0) // Таларии
-    call libCraft___setCraft('I00E' , 'I00C' , 'I009' , 0 , 0 , 0 , 0) // Плащ очищения
-    call libCraft___setCraft('I00J' , 'I00I' , 'I00H' , 'I00G' , 0 , 0 , 0) // Ключ Трех Лун
+    call libCraft_setCraft('I00D' , 'I005' , 'I00B' , 0 , 0 , 0 , 0) // Таларии
+    call libCraft_setCraft('I00E' , 'I00C' , 'I009' , 0 , 0 , 0 , 0) // Плащ очищения
+    call libCraft_setCraft('I00J' , 'I00I' , 'I00H' , 'I00G' , 0 , 0 , 0) // Ключ Трех Лун
 endfunction
 
-function libCraft___setHeroCrafting takes unit target, boolean value returns nothing
+function libCraft_setHeroCrafting takes unit target, boolean value returns nothing
     call SaveBoolean(hash, GetHandleId(target), StringHash("libBuy_isCrafting"), value)
 endfunction
 
-function libCraft___isHeroCrafting takes unit target returns boolean
+function libCraft_isHeroCrafting takes unit target returns boolean
     return LoadBoolean(hash, GetHandleId(target), StringHash("libBuy_isCrafting"))
 endfunction
 
-function libCraft___getCraftIngredient takes integer craftId, integer index returns integer
+function libCraft_getCraftIngredient takes integer craftId, integer index returns integer
     return LoadInteger(hash, craftId, StringHash("Craft_ing" + I2S(index)))
 endfunction
 
@@ -46,46 +46,46 @@ function removeHeroItemById takes unit target, integer itemId returns nothing
     call RemoveItem(slotItem)
 endfunction
 
-function libCraft___craftItem takes unit target, integer craftIndex returns nothing
-    call UnitAddItemById(target, libCraft___CRAFTS[craftIndex])
+function libCraft_craftItem takes unit target, integer craftIndex returns nothing
+    call UnitAddItemById(target, libCraft_CRAFTS[craftIndex])
 endfunction
 
-function libCraft___clearCollectedItems takes nothing returns nothing
+function libCraft_clearCollectedItems takes nothing returns nothing
     local integer i = 1
 
     loop
         exitwhen i > 6
-        set libCraft___ITEMS[i] = 0
+        set libCraft_ITEMS[i] = 0
         set i = i + 1
     endloop
 endfunction
 
-function libCraft___returnHeroItems takes unit target returns nothing
+function libCraft_returnHeroItems takes unit target returns nothing
     local integer index = 1
 
     loop
         exitwhen index > 6
-        call UnitAddItemById(target, libCraft___ITEMS[index])
+        call UnitAddItemById(target, libCraft_ITEMS[index])
         set index = index + 1
     endloop
 endfunction
 
-function libCraft___hasCraftIngredients takes unit target, integer craftId returns boolean
+function libCraft_hasCraftIngredients takes unit target, integer craftId returns boolean
     local integer index = 1
     local integer ingId = 0
 
     loop
         exitwhen index > 6
-        set ingId = libCraft___getCraftIngredient(craftId , index)
+        set ingId = libCraft_getCraftIngredient(craftId , index)
 
         if ingId != 0 then
             if heroHasItemById(target , ingId) then
                 call removeHeroItemById(target , ingId)
-                set libCraft___ITEMS[index] = ingId
+                set libCraft_ITEMS[index] = ingId
             else
-                set libCraft___ITEMS[index] = 0
-                call libCraft___returnHeroItems(target)
-                call libCraft___clearCollectedItems()
+                set libCraft_ITEMS[index] = 0
+                call libCraft_returnHeroItems(target)
+                call libCraft_clearCollectedItems()
                 return false
             endif
         endif
@@ -93,43 +93,43 @@ function libCraft___hasCraftIngredients takes unit target, integer craftId retur
         set index = index + 1
     endloop
 
-    call libCraft___clearCollectedItems()
+    call libCraft_clearCollectedItems()
 
     return true
 endfunction
 
-function libCraft___craftItemConditions takes nothing returns boolean
-    return not libCraft___isHeroCrafting(GetTriggerUnit())
+function libCraft_craftItemConditions takes nothing returns boolean
+    return not libCraft_isHeroCrafting(GetTriggerUnit())
 endfunction
 
-function libCraft___craftItemActions takes nothing returns nothing
+function libCraft_craftItemActions takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local integer craftIndex = 0
 
-    call libCraft___setHeroCrafting(target , true)
+    call libCraft_setHeroCrafting(target , true)
 
     loop
-        exitwhen craftIndex > libCraft___CRAFT_COUNTER
+        exitwhen craftIndex > libCraft_CRAFT_COUNTER
 
-        if libCraft___hasCraftIngredients(target , libCraft___CRAFTS[craftIndex]) then
-            call libCraft___craftItem(target , craftIndex)
-            set craftIndex = libCraft___CRAFT_COUNTER * 2
+        if libCraft_hasCraftIngredients(target , libCraft_CRAFTS[craftIndex]) then
+            call libCraft_craftItem(target , craftIndex)
+            set craftIndex = libCraft_CRAFT_COUNTER * 2
         endif
 
         set craftIndex = craftIndex + 1
     endloop
 
-    call libCraft___setHeroCrafting(target , false)
+    call libCraft_setHeroCrafting(target , false)
 
 endfunction
 
-function libCraft___init takes nothing returns nothing
+function libCraft_init takes nothing returns nothing
     local trigger craftTrig = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(craftTrig, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-    call TriggerAddCondition(craftTrig, Condition(function libCraft___craftItemConditions))
-    call TriggerAddAction(craftTrig, function libCraft___craftItemActions)
+    call TriggerAddCondition(craftTrig, Condition(function libCraft_craftItemConditions))
+    call TriggerAddAction(craftTrig, function libCraft_craftItemActions)
 
-    call libCraft___initItems()
+    call libCraft_initItems()
 endfunction
 
 function GetHeroItemById takes unit target, integer itemId returns item

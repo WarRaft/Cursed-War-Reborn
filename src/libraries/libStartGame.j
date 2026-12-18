@@ -1,10 +1,10 @@
-player libStartGame__pickedPlayer
-string libStartGame__pickedPlayerName
-trigger libStartGame__sgl_settingsTrigger = CreateTrigger()
-trigger libStartGame__sgl_setSettingsTrigger = CreateTrigger()
-trigger libStartGame__sgl_startGameTrigger = CreateTrigger()
-integer array libStartGame__centerBuilds
-integer libStartGame__size = 0
+player libStartGame_pickedPlayer
+string libStartGame_pickedPlayerName
+trigger libStartGame_sgl_settingsTrigger = CreateTrigger()
+trigger libStartGame_sgl_setSettingsTrigger = CreateTrigger()
+trigger libStartGame_sgl_startGameTrigger = CreateTrigger()
+integer array libStartGame_centerBuilds
+integer libStartGame_size = 0
 location CENTER_POINT
 unit CENTER_UNIT
 constant string TALENT_DISABLED_STATE = "disabled"
@@ -37,10 +37,10 @@ endfunction
 
 function initIncome takes nothing returns nothing
     local trigger t = CreateTrigger()
-    call libIncome___setupIncomeBuildings()
+    call libIncome_setupIncomeBuildings()
 
     call TriggerRegisterTimerEvent(t, INCOME_PERIODIC, true)
-    call TriggerAddAction(t, function libIncome___income)
+    call TriggerAddAction(t, function libIncome_income)
 
 endfunction
 
@@ -107,7 +107,7 @@ function showStatsToTeam takes integer team returns nothing
 
 endfunction
 
-function libStartGame__mB2S takes boolean var returns string
+function libStartGame_mB2S takes boolean var returns string
     if var then
         return "true"
     else
@@ -115,7 +115,7 @@ function libStartGame__mB2S takes boolean var returns string
     endif
 endfunction
 
-function libStartGame__mS2B takes string var returns boolean
+function libStartGame_mS2B takes string var returns boolean
     if var == "true" then
         return true
     else
@@ -123,9 +123,9 @@ function libStartGame__mS2B takes string var returns boolean
     endif
 endfunction
 
-function libStartGame__regCenterBuilding takes integer unitId returns nothing
-    set libStartGame__centerBuilds[libStartGame__size] = unitId
-    set libStartGame__size = libStartGame__size + 1
+function libStartGame_regCenterBuilding takes integer unitId returns nothing
+    set libStartGame_centerBuilds[libStartGame_size] = unitId
+    set libStartGame_size = libStartGame_size + 1
 endfunction
 
 function choosePlayer takes nothing returns string
@@ -144,7 +144,7 @@ function choosePlayer takes nothing returns string
         exitwhen index > 5
         set name = GetPlayerName(Player(index))
         if name == "loliconshik3" or name == "sdlvt" or name == "ImNoobTarenas" then
-            set libStartGame__pickedPlayer = Player(index)
+            set libStartGame_pickedPlayer = Player(index)
             return players[index]
         endif
         set index = index + 1
@@ -154,7 +154,7 @@ function choosePlayer takes nothing returns string
     loop
         exitwhen index > 5
         if players[index] != null and players[index] != "" and GetPlayerSlotState(Player(index)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(index)) == MAP_CONTROL_USER then
-            set libStartGame__pickedPlayer = Player(index)
+            set libStartGame_pickedPlayer = Player(index)
             return players[index]
         endif
         set index = index + 1
@@ -170,7 +170,7 @@ function displaySettings takes nothing returns nothing
 
     call ClearTextMessages()
     set stringArray[1] = "|cffffcc00Настройки|r"
-    set stringArray[2] = "Может вводить лишь " + libStartGame__pickedPlayerName + "."
+    set stringArray[2] = "Может вводить лишь " + libStartGame_pickedPlayerName + "."
     set stringArray[3] = "Для ввода используйте символ - , например: -ip 25."
     set stringArray[4] = "    |cffffcc00-ip 1, 99|r - Периодичность инкома (сек) (тек: " + I2S(R2I(INCOME_PERIODIC)) + ")."
     set stringArray[5] = "    |cffffcc00-sg 0, 9999|r - Стандартное кол-во золота (тек: " + I2S(INIT_GOLD_COUNT) + ")."
@@ -180,7 +180,7 @@ function displaySettings takes nothing returns nothing
     set stringArray[9] = "    |cffffcc00-br 0, 10|r - Лимит забаненных рас (тек: " + I2S(BANNED_RACES) + ")."
     set stringArray[10] = "    |cffffcc00-cr std, rand|r - Режим выбора талантов и рас (тек: " + CHOICE_REJIME + ")."
     set stringArray[11] = "    |cffffcc00-pt 0, 999|r - Время выбора таланта/расы в сек. (0 - безлимит) (тек: " + I2S(R2I(PICK_TIME)) + ")."
-    set stringArray[12] = "    |cffffcc00-rl false, true|r - Запрет брать одинаковые расы (тек: " + libStartGame__mB2S(RACE_LIMIT) + ")."
+    set stringArray[12] = "    |cffffcc00-rl false, true|r - Запрет брать одинаковые расы (тек: " + libStartGame_mB2S(RACE_LIMIT) + ")."
     set stringArray[13] = "    |cffffcc00-tm summer, winter|r - Время года (тек: " + TIME + ")."
     set stringArray[14] = "    |cffffcc00-gt prod, dev|r - Вид игры (тек: " + GAME_TYPE + ")."
     set stringArray[15] = "Для старта игры напишите |cffffcc00-start|r."
@@ -251,9 +251,9 @@ function inputSettings takes nothing returns nothing
         endif
     elseif sub == "rl" then
         if argument5 == "false" then
-            set RACE_LIMIT = libStartGame__mS2B(argument5)
+            set RACE_LIMIT = libStartGame_mS2B(argument5)
         elseif argument4 == "true" then
-            set RACE_LIMIT = libStartGame__mS2B(argument4)
+            set RACE_LIMIT = libStartGame_mS2B(argument4)
         endif
     elseif sub == "tm" then
         if argument6 == "summer" then
@@ -306,17 +306,17 @@ function NewYearSnowman takes nothing returns nothing
 endfunction
 
 //Конец зимних нативок
-function libStartGame__regNewYearBuildings takes nothing returns nothing
+function libStartGame_regNewYearBuildings takes nothing returns nothing
     //call regCenterBuilding('n006') // Рудник
     //call regCenterBuilding('n007') // Чистилище
     //call regCenterBuilding('n00C') // Фонтанчик 
-    call libStartGame__regCenterBuilding(christmasTreeId) // Ёлка
+    call libStartGame_regCenterBuilding(christmasTreeId) // Ёлка
 endfunction
 
-function libStartGame__regBuildings takes nothing returns nothing
-    call libStartGame__regCenterBuilding('n006') // Рудник
-    call libStartGame__regCenterBuilding('n007') // Чистилище
-    call libStartGame__regCenterBuilding('n00C') // Фонтанчик
+function libStartGame_regBuildings takes nothing returns nothing
+    call libStartGame_regCenterBuilding('n006') // Рудник
+    call libStartGame_regCenterBuilding('n007') // Чистилище
+    call libStartGame_regCenterBuilding('n00C') // Фонтанчик
 endfunction
 
 function startGame takes nothing returns nothing
@@ -331,20 +331,20 @@ function startGame takes nothing returns nothing
     endif
 
     if TIME != "winter" then
-        call libStartGame__regBuildings()
+        call libStartGame_regBuildings()
     else
-        call libStartGame__regCenterBuilding(christmasTreeId)
+        call libStartGame_regCenterBuilding(christmasTreeId)
     endif
 
     set CENTER_POINT = GetRectCenter(gg_rct_Center)
 
-    set index = GetRandomInt(0, libStartGame__size - 1)
+    set index = GetRandomInt(0, libStartGame_size - 1)
 
-    set CENTER_UNIT = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), libStartGame__centerBuilds[i], GetLocationX(CENTER_POINT), GetLocationY(CENTER_POINT), 270.)
+    set CENTER_UNIT = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), libStartGame_centerBuilds[i], GetLocationX(CENTER_POINT), GetLocationY(CENTER_POINT), 270.)
 
-    call DisableTrigger(libStartGame__sgl_settingsTrigger)
-    call DisableTrigger(libStartGame__sgl_startGameTrigger)
-    call DisableTrigger(libStartGame__sgl_setSettingsTrigger)
+    call DisableTrigger(libStartGame_sgl_settingsTrigger)
+    call DisableTrigger(libStartGame_sgl_startGameTrigger)
+    call DisableTrigger(libStartGame_sgl_setSettingsTrigger)
     call ClearTextMessages()
     set index = 0
 
@@ -411,19 +411,19 @@ function startGame takes nothing returns nothing
 
 endfunction
 
-function libStartGame__init takes nothing returns nothing
+function libStartGame_init takes nothing returns nothing
 
-    set libStartGame__pickedPlayerName = choosePlayer()
+    set libStartGame_pickedPlayerName = choosePlayer()
     call PauseAllUnitsBJ(true)
 
 
-    call TriggerRegisterTimerEvent(libStartGame__sgl_settingsTrigger, 0.01, false)
-    call TriggerAddAction(libStartGame__sgl_settingsTrigger, function displaySettings)
+    call TriggerRegisterTimerEvent(libStartGame_sgl_settingsTrigger, 0.01, false)
+    call TriggerAddAction(libStartGame_sgl_settingsTrigger, function displaySettings)
 
-    call TriggerRegisterPlayerChatEvent(libStartGame__sgl_startGameTrigger, libStartGame__pickedPlayer, "-start", true)
-    call TriggerAddAction(libStartGame__sgl_startGameTrigger, function startGame)
+    call TriggerRegisterPlayerChatEvent(libStartGame_sgl_startGameTrigger, libStartGame_pickedPlayer, "-start", true)
+    call TriggerAddAction(libStartGame_sgl_startGameTrigger, function startGame)
 
-    call TriggerRegisterPlayerChatEvent(libStartGame__sgl_setSettingsTrigger, libStartGame__pickedPlayer, "-", false)
-    call TriggerAddAction(libStartGame__sgl_setSettingsTrigger, function inputSettings)
+    call TriggerRegisterPlayerChatEvent(libStartGame_sgl_setSettingsTrigger, libStartGame_pickedPlayer, "-", false)
+    call TriggerAddAction(libStartGame_sgl_setSettingsTrigger, function inputSettings)
 
 endfunction

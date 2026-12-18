@@ -1,7 +1,7 @@
-constant integer darkRanger___ITEM_ID = 'I00A'
-constant real darkRanger___DAMAGE_PER_SHOT = 3.
+constant integer darkRanger_ITEM_ID = 'I00A'
+constant real darkRanger_DAMAGE_PER_SHOT = 3.
 
-function darkRanger___actions takes nothing returns nothing
+function darkRanger_actions takes nothing returns nothing
     local unit caster = GetEventDamageSource()
     local unit target = GetTriggerUnit()
 
@@ -11,16 +11,16 @@ function darkRanger___actions takes nothing returns nothing
         set s__Spell_name[spell] = "DarkRanger"
         set s__Spell_caster[spell] = caster
         set s__Spell_target[spell] = target
-        set s__Spell_damage[spell] = darkRanger___DAMAGE_PER_SHOT
+        set s__Spell_damage[spell] = darkRanger_DAMAGE_PER_SHOT
         call s__Spell_toUnit(spell, caster , "DarkRanger | Spell")
     else
         if s__Spell_target[spell] == target then
-            set s__Spell_damage[spell] = s__Spell_damage[spell] + darkRanger___DAMAGE_PER_SHOT
+            set s__Spell_damage[spell] = s__Spell_damage[spell] + darkRanger_DAMAGE_PER_SHOT
             if s__Spell_damage[spell] > 40. then
                 set s__Spell_damage[spell] = 40.
             endif
         else
-            set s__Spell_damage[spell] = darkRanger___DAMAGE_PER_SHOT
+            set s__Spell_damage[spell] = darkRanger_DAMAGE_PER_SHOT
             set s__Spell_target[spell] = target
         endif
     endif
@@ -31,10 +31,10 @@ function darkRanger___actions takes nothing returns nothing
 
 endfunction
 
-function darkRanger___conditions takes nothing returns boolean
-    return UnitHasItemOfTypeBJ(GetEventDamageSource(), darkRanger___ITEM_ID)
+function darkRanger_conditions takes nothing returns boolean
+    return UnitHasItemOfTypeBJ(GetEventDamageSource(), darkRanger_ITEM_ID)
 endfunction
 
-function darkRanger___init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function darkRanger___actions , function darkRanger___conditions)
+function darkRanger_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function darkRanger_actions , function darkRanger_conditions)
 endfunction

@@ -1,11 +1,11 @@
-constant integer fullBelly__SPELL_ID = 'A01O'
-constant integer fullBelly__UNIT_ID = 'u000'
-constant real fullBelly__DAMAGE = 75.
-constant real fullBelly__RANGE = 250.
-constant real fullBelly__TIME = 60.
-constant string fullBelly__EFFECT_PATH = "SpellBloodExplosive-Explosive.mdx"
+constant integer fullBelly_SPELL_ID = 'A01O'
+constant integer fullBelly_UNIT_ID = 'u000'
+constant real fullBelly_DAMAGE = 75.
+constant real fullBelly_RANGE = 250.
+constant real fullBelly_TIME = 60.
+constant string fullBelly_EFFECT_PATH = "SpellBloodExplosive-Explosive.mdx"
 
-function fullBelly__actions takes nothing returns nothing
+function fullBelly_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
     local real x = GetUnitX(caster)
     local real y = GetUnitY(caster)
@@ -14,20 +14,20 @@ function fullBelly__actions takes nothing returns nothing
     set lj_unit = caster
     set filter = Filter(function enemyLifeFilter)
 
-    call dealSpellDamageAround(caster , fullBelly__DAMAGE , false , "" , x , y , fullBelly__RANGE , filter)
-    call instantEffect(fullBelly__EFFECT_PATH , x , y , 1.)
-    call summonUnit(GetOwningPlayer(caster) , fullBelly__UNIT_ID , x , y , 270. , fullBelly__TIME)
-    call summonUnit(GetOwningPlayer(caster) , fullBelly__UNIT_ID , x , y , 270. , fullBelly__TIME)
+    call dealSpellDamageAround(caster , fullBelly_DAMAGE , false , "" , x , y , fullBelly_RANGE , filter)
+    call instantEffect(fullBelly_EFFECT_PATH , x , y , 1.)
+    call summonUnit(GetOwningPlayer(caster) , fullBelly_UNIT_ID , x , y , 270. , fullBelly_TIME)
+    call summonUnit(GetOwningPlayer(caster) , fullBelly_UNIT_ID , x , y , 270. , fullBelly_TIME)
 
     call DestroyBoolExpr(filter)
 
 endfunction
 
 //============================================
-function fullBelly__conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetTriggerUnit(), fullBelly__SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetTriggerUnit()), libGrades___FULL_BELLY_ID, true) > 1
+function fullBelly_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetTriggerUnit(), fullBelly_SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetTriggerUnit()), libGrades_FULL_BELLY_ID, true) > 1
 endfunction
 
-function fullBelly__init takes nothing returns nothing
-    call addDeathTrigger(function fullBelly__actions , function fullBelly__conditions)
+function fullBelly_init takes nothing returns nothing
+    call addDeathTrigger(function fullBelly_actions , function fullBelly_conditions)
 endfunction

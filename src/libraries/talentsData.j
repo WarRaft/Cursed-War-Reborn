@@ -5,7 +5,7 @@ constant string COMMANDER_ID = "commander"
 constant string PROLETARIAN_DICTATURE_ID = "proletariandictature"
 string array s__TitleTalents
 
-function talentsData__init takes nothing returns nothing
+function talentsData_init takes nothing returns nothing
     set s__TitleTalents[0] = "Атака:"
     set s__TitleTalents[1] = "Защита:"
     set s__TitleTalents[2] = "Ресурсы:"

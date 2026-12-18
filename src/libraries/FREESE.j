@@ -22,7 +22,7 @@ function Trig_FREESE_Actions takes nothing returns nothing
 endfunction
 
 //===========================================================================
-function FREESE___init takes nothing returns nothing
+function FREESE_init takes nothing returns nothing
     local trigger t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddCondition(t, Condition(function Trig_FREESE_Conditions))

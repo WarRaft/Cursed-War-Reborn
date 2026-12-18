@@ -49,17 +49,17 @@ function s__Title_show takes integer this_ returns nothing
 endfunction     
 
 function s__Title_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameTitle___HASH_ID + "|" + id), StringHash(libFrameTitle___HASH_ID))
+    return LoadInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID))
 endfunction
 
 function s__Title_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameTitle___HASH_ID + "|" + id), StringHash(libFrameTitle___HASH_ID), obj)
+    call SaveInteger(hash, StringHash(libFrameTitle_HASH_ID + "|" + id), StringHash(libFrameTitle_HASH_ID), obj)
 endfunction
 
 function s__Title_incIndex takes nothing returns nothing
-    set libFrameTitle___CUR_INDEX = libFrameTitle___CUR_INDEX + 1
-    if libFrameTitle___CUR_INDEX > libFrameTitle___START + libFrameTitle___SIZE then
-        set libFrameTitle___CUR_INDEX = libFrameTitle___START
+    set libFrameTitle_CUR_INDEX = libFrameTitle_CUR_INDEX + 1
+    if libFrameTitle_CUR_INDEX > libFrameTitle_START + libFrameTitle_SIZE then
+        set libFrameTitle_CUR_INDEX = libFrameTitle_START
     endif
 endfunction
 
@@ -67,8 +67,8 @@ function s__Title_make takes string id, integer parent, string text, integer pos
     local integer obj = s__Title__allocate()
 
     set s__Title_id[obj] = id
-    set s__Title_index[obj] = libFrameTitle___START + libFrameTitle___CUR_INDEX
-    set s__Title_frame[obj] = CreateCFrameByTagNameEx(libFrameTitle___FRAME_TYPE , parent , 0 , 0 , s__Title_index[obj])
+    set s__Title_index[obj] = libFrameTitle_START + libFrameTitle_CUR_INDEX
+    set s__Title_frame[obj] = CreateCFrameByTagNameEx(libFrameTitle_FRAME_TYPE , parent , 0 , 0 , s__Title_index[obj])
     set s__Title_pos[obj] = pos
 
     call SetFrameAbsolutePoint(s__Title_frame[obj] , 0 , sc__Vector2_getX(pos) , sc__Vector2_getY(pos))

@@ -1,4 +1,4 @@
-function libCustomSpell___onCastActions takes nothing returns nothing
+function libCustomSpell_onCastActions takes nothing returns nothing
     local integer spell = 0
     local integer data = 0
     local integer i = 0
@@ -25,11 +25,11 @@ function libCustomSpell___onCastActions takes nothing returns nothing
     endloop
 endfunction
 
-function libCustomSpell___hasSpellFilter takes nothing returns boolean
+function libCustomSpell_hasSpellFilter takes nothing returns boolean
     return GetUnitAbilityLevel(GetFilterUnit(), lj_int) > 0
 endfunction
 
-function libCustomSpell___onPeriodicActions takes nothing returns nothing
+function libCustomSpell_onPeriodicActions takes nothing returns nothing
     local group g = CreateGroup()
     local boolexpr filter = null
     local integer spell = 0
@@ -46,7 +46,7 @@ function libCustomSpell___onPeriodicActions takes nothing returns nothing
                 set s__customSpell_currentPeriodicTime[spell] = s__customSpell_periodicTime[spell]
 
                 set lj_int = s__customSpell_abilityId[spell]
-                set filter = Filter(function libCustomSpell___hasSpellFilter)
+                set filter = Filter(function libCustomSpell_hasSpellFilter)
                 call GroupEnumUnitsInRange(g, 0, 0, 999999999, filter)
                 loop
                     set dummy = FirstOfGroup(g)
@@ -72,7 +72,7 @@ function libCustomSpell___onPeriodicActions takes nothing returns nothing
 
 endfunction
 
-function libCustomSpell___onDeathActions takes nothing returns nothing
+function libCustomSpell_onDeathActions takes nothing returns nothing
     local integer spell = 0
     local integer data = 0
     local integer i = 0
@@ -94,8 +94,8 @@ function libCustomSpell___onDeathActions takes nothing returns nothing
     endloop
 endfunction
 
-function libCustomSpell___init takes nothing returns nothing
-    call addCastTrigger(function libCustomSpell___onCastActions , null)
-    call addPeriodicTrigger(function libCustomSpell___onPeriodicActions , null , 0.1)
-    call addDeathTrigger(function libCustomSpell___onDeathActions , null)
+function libCustomSpell_init takes nothing returns nothing
+    call addCastTrigger(function libCustomSpell_onCastActions , null)
+    call addPeriodicTrigger(function libCustomSpell_onPeriodicActions , null , 0.1)
+    call addDeathTrigger(function libCustomSpell_onDeathActions , null)
 endfunction

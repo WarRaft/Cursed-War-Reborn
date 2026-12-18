@@ -1,13 +1,13 @@
-constant integer keenEye___SPELL_ID = 'A018'
-constant real keenEye___DISTANCE = 100.
-constant real keenEye___CHANCE_PER_DIST = 0.01
-constant real keenEye___MIN_CHANCE = 0.08
-constant real keenEye___DAMAGE_PER_DIST = 3.
-constant real keenEye___MIN_DAMAGE = 15.
-constant real keenEye___STUN_PER_DIST = 0.1
-constant real keenEye___MIN_STUN = 0.5
+constant integer keenEye_SPELL_ID = 'A018'
+constant real keenEye_DISTANCE = 100.
+constant real keenEye_CHANCE_PER_DIST = 0.01
+constant real keenEye_MIN_CHANCE = 0.08
+constant real keenEye_DAMAGE_PER_DIST = 3.
+constant real keenEye_MIN_DAMAGE = 15.
+constant real keenEye_STUN_PER_DIST = 0.1
+constant real keenEye_MIN_STUN = 0.5
 
-function keenEye___conditions takes nothing returns boolean
+function keenEye_conditions takes nothing returns boolean
     local unit u1 = GetEventDamageSource()
     local unit u2 = GetTriggerUnit()
 
@@ -18,15 +18,15 @@ function keenEye___conditions takes nothing returns boolean
 
     local real dist = distanceBetweenPoints(x , y , x1 , y1)
 
-    local integer level = GetUnitAbilityLevel(u1, keenEye___SPELL_ID)
-    local integer gradeLevel = GetPlayerTechCount(GetOwningPlayer(u1), libGrades___ALIANCE_SNIPER_ID, true)
-    local real chance = keenEye___MIN_CHANCE + dist / keenEye___DISTANCE * keenEye___CHANCE_PER_DIST
+    local integer level = GetUnitAbilityLevel(u1, keenEye_SPELL_ID)
+    local integer gradeLevel = GetPlayerTechCount(GetOwningPlayer(u1), libGrades_ALIANCE_SNIPER_ID, true)
+    local real chance = keenEye_MIN_CHANCE + dist / keenEye_DISTANCE * keenEye_CHANCE_PER_DIST
 
     return level > 0 and Chance(chance) and gradeLevel > 0 and IsUnitEnemy(u1, GetOwningPlayer(u2)) and not IsUnitType(u2, UNIT_TYPE_STRUCTURE)
 endfunction
 
-function keenEye___init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function keenEye_actions , function keenEye___conditions)
+function keenEye_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function keenEye_actions , function keenEye_conditions)
 endfunction
 
 function keenEye_actions takes nothing returns nothing
@@ -38,8 +38,8 @@ function keenEye_actions takes nothing returns nothing
     local real y1 = GetUnitY(target)
 
     local real dist = distanceBetweenPoints(x , y , x1 , y1)
-    local real damage = keenEye___MIN_DAMAGE + dist / keenEye___DISTANCE * keenEye___DAMAGE_PER_DIST
-    local real stun = keenEye___MIN_STUN + dist / keenEye___DISTANCE * keenEye___STUN_PER_DIST
+    local real damage = keenEye_MIN_DAMAGE + dist / keenEye_DISTANCE * keenEye_DAMAGE_PER_DIST
+    local real stun = keenEye_MIN_STUN + dist / keenEye_DISTANCE * keenEye_STUN_PER_DIST
 
     call dealSpellDamage(caster , target , damage)
     if not IsUnitType(target, UNIT_TYPE_HERO) then

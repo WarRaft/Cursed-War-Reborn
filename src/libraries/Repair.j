@@ -1,8 +1,8 @@
-constant integer Repair___SPELL_ID = 'A058'
-constant real Repair___TIME = 25.
-constant real Repair___PERIODIC = 1
-constant real Repair___HEAL_PER_SECOND = 15.
-constant string Repair___EFFECT_PATH = "units\\human\\Peasant\\Peasant.mdx"
+constant integer Repair_SPELL_ID = 'A058'
+constant real Repair_TIME = 25.
+constant real Repair_PERIODIC = 1
+constant real Repair_HEAL_PER_SECOND = 15.
+constant string Repair_EFFECT_PATH = "units\\human\\Peasant\\Peasant.mdx"
 
 function timedEffectReturn takes string path, real x, real y, real time, real scale returns effect
     local integer spellStruct = s__Spell_make()
@@ -19,7 +19,7 @@ function timedEffectReturn takes string path, real x, real y, real time, real sc
     return s__Spell_eff[spellStruct]
 endfunction
 
-function Repair___time takes nothing returns nothing
+function Repair_time takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local real r = LoadReal(hash, GetHandleId(t), StringHash("r"))
     local unit u = LoadUnitHandle(hash, GetHandleId(t), StringHash("u"))
@@ -29,7 +29,7 @@ function Repair___time takes nothing returns nothing
 
 
     if r > 0 then
-        call healUnit(u , u , Repair___HEAL_PER_SECOND * Repair___PERIODIC , false , false , true)
+        call healUnit(u , u , Repair_HEAL_PER_SECOND * Repair_PERIODIC , false , false , true)
 
         set x = GetUnitX(u) - 100
         set e = LoadEffectHandle(hash, GetHandleId(t), StringHash("e1"))
@@ -63,11 +63,11 @@ function Repair___time takes nothing returns nothing
         call DestroyTimer(t)
     endif
 
-    set r = r - Repair___PERIODIC
+    set r = r - Repair_PERIODIC
     call SaveReal(hash, GetHandleId(t), StringHash("r"), r)
 endfunction
 
-function Repair___repairActions takes nothing returns nothing
+function Repair_repairActions takes nothing returns nothing
     local unit u = GetTriggerUnit()
     local timer t = CreateTimer()
     local real r = 25
@@ -84,7 +84,7 @@ function Repair___repairActions takes nothing returns nothing
     set loc2 = GetUnitLoc(u)
     set loc1 = Location(x, y)
 
-    set e = timedEffectReturn(Repair___EFFECT_PATH , x , y , Repair___TIME , 0.9)
+    set e = timedEffectReturn(Repair_EFFECT_PATH , x , y , Repair_TIME , 0.9)
     call SetEffectYaw(e , AngleBetweenPoints(loc1, loc2))
     //call SetEffectAnimationByIndex( e, 6)
     call SaveEffectHandle(hash, GetHandleId(t), StringHash("e1"), e)
@@ -99,7 +99,7 @@ function Repair___repairActions takes nothing returns nothing
     set loc2 = GetUnitLoc(u)
     set loc1 = Location(x, y)
 
-    set e = timedEffectReturn(Repair___EFFECT_PATH , x , y , Repair___TIME , 0.9)
+    set e = timedEffectReturn(Repair_EFFECT_PATH , x , y , Repair_TIME , 0.9)
     call SetEffectYaw(e , AngleBetweenPoints(loc1, loc2))
     //call SetEffectAnimationByIndex( e, 6)
     call SaveEffectHandle(hash, GetHandleId(t), StringHash("e2"), e)
@@ -114,7 +114,7 @@ function Repair___repairActions takes nothing returns nothing
     set loc2 = GetUnitLoc(u)
     set loc1 = Location(x, y)
 
-    set e = timedEffectReturn(Repair___EFFECT_PATH , x , y , Repair___TIME , 0.9)
+    set e = timedEffectReturn(Repair_EFFECT_PATH , x , y , Repair_TIME , 0.9)
     call SetEffectYaw(e , AngleBetweenPoints(loc1, loc2))
     //call SetEffectAnimationByIndex( e, 6)
     call SaveEffectHandle(hash, GetHandleId(t), StringHash("e3"), e)
@@ -129,19 +129,19 @@ function Repair___repairActions takes nothing returns nothing
     set loc2 = GetUnitLoc(u)
     set loc1 = Location(x, y)
 
-    set e = timedEffectReturn(Repair___EFFECT_PATH , x , y , Repair___TIME , 0.9)
+    set e = timedEffectReturn(Repair_EFFECT_PATH , x , y , Repair_TIME , 0.9)
     call SetEffectYaw(e , AngleBetweenPoints(loc1, loc2))
     //call SetEffectAnimationByIndex( e, 6)
     call SaveEffectHandle(hash, GetHandleId(t), StringHash("e4"), e)
     call SetEffectVertexColour(e , 20 , 20 , 20 , 140)
 
-    call TimerStart(t, Repair___PERIODIC, true, function Repair___time)
+    call TimerStart(t, Repair_PERIODIC, true, function Repair_time)
 endfunction
 
-function Repair___repairConditions takes nothing returns boolean
-    return GetSpellAbilityId() == Repair___SPELL_ID
+function Repair_repairConditions takes nothing returns boolean
+    return GetSpellAbilityId() == Repair_SPELL_ID
 endfunction
 
-function Repair___init takes nothing returns nothing
-    call addCastTrigger(function Repair___repairActions , function Repair___repairConditions)
+function Repair_init takes nothing returns nothing
+    call addCastTrigger(function Repair_repairActions , function Repair_repairConditions)
 endfunction

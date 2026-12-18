@@ -1,12 +1,12 @@
-constant integer godHand___SPELL_ID = 'A02X'
-constant string godHand___EFFECT_PATH = "Abilities\\Spells\\NightElf\\FaerieDragonInvis\\FaerieDragon_Invis.mdl"
+constant integer godHand_SPELL_ID = 'A02X'
+constant string godHand_EFFECT_PATH = "Abilities\\Spells\\NightElf\\FaerieDragonInvis\\FaerieDragon_Invis.mdl"
 
-function godHand___conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetEventDamageSource(), godHand___SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades___HEALER_INITIATION_ID, true) > 2 and enemyLifeFilter() and IsUnitType(GetFilterUnit(), UNIT_TYPE_UNDEAD)
+function godHand_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetEventDamageSource(), godHand_SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades_HEALER_INITIATION_ID, true) > 2 and enemyLifeFilter() and IsUnitType(GetFilterUnit(), UNIT_TYPE_UNDEAD)
 endfunction
 
-function godHand___init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function godHand_actions , function godHand___conditions)
+function godHand_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function godHand_actions , function godHand_conditions)
 endfunction
 
 function godHand_actions takes nothing returns nothing
@@ -17,6 +17,6 @@ function godHand_actions takes nothing returns nothing
     local real damage = GetEventDamage() * coef
 
     call dealSpellDamage(caster , target , damage)
-    call timedEffectTarget(godHand___EFFECT_PATH , target , "origin" , 1. , 1.)
+    call timedEffectTarget(godHand_EFFECT_PATH , target , "origin" , 1. , 1.)
 
 endfunction

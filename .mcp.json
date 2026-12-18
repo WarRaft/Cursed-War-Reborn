@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wc3": {
+      "command": "/Volumes/TrascendSSD/Work/wc3-rs/extension/bin/wc3-macos",
+      "args": ["mcp"]
+    }
+  }
+}

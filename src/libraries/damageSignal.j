@@ -1,4 +1,4 @@
-function damageSignal__baseDamageActions takes nothing returns nothing
+function damageSignal_baseDamageActions takes nothing returns nothing
     set lj_unit = GetTriggerUnit()
     call s__Signal_emit(castleDamaged)
 
@@ -7,6 +7,6 @@ function damageSignal__baseDamageActions takes nothing returns nothing
     endif
 endfunction
 
-function damageSignal__init takes nothing returns nothing
-    call addOnAnyDamageTrigger(function damageSignal__baseDamageActions , function Lose___conditions)
+function damageSignal_init takes nothing returns nothing
+    call addOnAnyDamageTrigger(function damageSignal_baseDamageActions , function Lose_conditions)
 endfunction

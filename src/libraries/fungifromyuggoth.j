@@ -1,4 +1,4 @@
-function fungifromyuggoth__init takes nothing returns nothing
+function fungifromyuggoth_init takes nothing returns nothing
     call addDeathTrigger(function fungifromyuggoth_onDeathFungiFromYuggoth , function fungifromyuggoth_onDeathFungiFromYuggothConditions)
 endfunction
 

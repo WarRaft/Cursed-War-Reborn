@@ -1,4 +1,4 @@
-function racesData___init takes nothing returns nothing
+function racesData_init takes nothing returns nothing
 
     set s__RaceId[0] = ALLIANCE_ID
     set s__RaceChoosePath[0] = "BTNHumanCaptureFlag.blp"

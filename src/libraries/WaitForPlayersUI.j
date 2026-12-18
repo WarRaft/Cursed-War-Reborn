@@ -3,13 +3,13 @@ integer si__WaitForPlayersUI_arrN = 0
 integer array si__WaitForPlayersUI_arr
 integer array si__WaitForPlayersUI_arrV
 trigger st__WaitForPlayersUI_getByStrId
-constant string WaitForPlayersUI___WAIT_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp"
-constant string WaitForPlayersUI___DISABLED_PLAYER_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNCancel.blp"
-constant string WaitForPlayersUI___READY_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNSkillz.blp"
+constant string WaitForPlayersUI_WAIT_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp"
+constant string WaitForPlayersUI_DISABLED_PLAYER_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNCancel.blp"
+constant string WaitForPlayersUI_READY_TEXTURE = "ReplaceableTextures\\CommandButtons\\BTNSkillz.blp"
 
 function s__WaitForPlayersUI_clearUserPick takes integer this_, integer uid returns nothing
-    call s__Icon_setTexture(s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + uid], WaitForPlayersUI___WAIT_TEXTURE)
-    call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + uid], WaitForPlayersUI___WAIT_TEXTURE)
+    call s__Icon_setTexture(s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + uid], WaitForPlayersUI_WAIT_TEXTURE)
+    call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + uid], WaitForPlayersUI_WAIT_TEXTURE)
 endfunction
 
 function s__WaitForPlayersUI_hide takes integer this_ returns nothing
@@ -48,7 +48,7 @@ function s__WaitForPlayersUI_onPeriodic takes integer this_, real period returns
             else
                 call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i], getRaceIcon(s__User_prePickedRaceId[u]))
                 call s__Text_setText(s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i], s__User_getColorHex(u) + s__User_defaultName[u] + "|r готов.")
-                call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI___READY_TEXTURE)
+                call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI_READY_TEXTURE)
             endif
 
             set j = 0
@@ -69,7 +69,7 @@ function s__WaitForPlayersUI_onPeriodic takes integer this_, real period returns
                 set j = j + 1
             endloop
         else
-            call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI___DISABLED_PLAYER_TEXTURE)
+            call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI_DISABLED_PLAYER_TEXTURE)
             call s__Text_setText(s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i], "|c00808080Неактивен...|r")
         endif
         set i = i + 1
@@ -85,10 +85,10 @@ function s__WaitForPlayersUI_onUIInit takes integer this_ returns nothing
 
     loop
         exitwhen i == 6
-        set s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i] = s__Icon_make("WaitForPlayersIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___WAIT_TEXTURE , s__Vector2_makeFromPoint(.32 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i] = s__Icon_make("WaitForPlayersIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_WAIT_TEXTURE , s__Vector2_makeFromPoint(.32 , .445 - .025 * i) , iconSize)
         set s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i] = s__Text_make("WaitForPlayersText" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , GetPlayerName(Player(i)) , s__Vector2_makeFromPoint(.33 , .45 - .025 * i))
-        set s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + i] = s__Icon_make("WaitForPlayersTalentIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.465 , .445 - .025 * i) , iconSize)
-        set s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i] = s__Icon_make("WaitForPlayersRaceIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.485 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + i] = s__Icon_make("WaitForPlayersTalentIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.465 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i] = s__Icon_make("WaitForPlayersRaceIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.485 , .445 - .025 * i) , iconSize)
         set i = i + 1
     endloop
 
@@ -207,8 +207,8 @@ endfunction
 function sa__WaitForPlayersUI_clearUserPick takes nothing returns boolean
     local integer this_ = f__arg_this
     local integer uid = f__arg_integer1
-    call s__Icon_setTexture(s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + uid], WaitForPlayersUI___WAIT_TEXTURE)
-    call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + uid], WaitForPlayersUI___WAIT_TEXTURE)
+    call s__Icon_setTexture(s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + uid], WaitForPlayersUI_WAIT_TEXTURE)
+    call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + uid], WaitForPlayersUI_WAIT_TEXTURE)
     return true
 endfunction
 
@@ -230,7 +230,7 @@ function sa__WaitForPlayersUI_onPeriodic takes nothing returns boolean
             else
                 call s__Icon_setTexture(s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i], getRaceIcon(s__User_prePickedRaceId[u]))
                 call s__Text_setText(s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i], s__User_getColorHex(u) + s__User_defaultName[u] + "|r готов.")
-                call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI___READY_TEXTURE)
+                call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI_READY_TEXTURE)
             endif
             set j = 0
             loop
@@ -250,7 +250,7 @@ function sa__WaitForPlayersUI_onPeriodic takes nothing returns boolean
                 set j = j + 1
             endloop
         else
-            call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI___DISABLED_PLAYER_TEXTURE)
+            call s__Icon_setTexture(s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i], WaitForPlayersUI_DISABLED_PLAYER_TEXTURE)
             call s__Text_setText(s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i], "|c00808080Неактивен...|r")
         endif
         set i = i + 1
@@ -266,10 +266,10 @@ function sa__WaitForPlayersUI_onUIInit takes nothing returns boolean
     set s__WaitForPlayersUI_title[this_] = s__Title_make("WaitForPlayersWinTitle" , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , "ОЖИДАНИЕ ИГРОКОВ" , s__Vector2_makeFromPoint(.33 , .485))
     loop
         exitwhen i == 6
-        set s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i] = s__Icon_make("WaitForPlayersIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___WAIT_TEXTURE , s__Vector2_makeFromPoint(.32 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersIcons[s__WaitForPlayersUI_playersIcons[this_] + i] = s__Icon_make("WaitForPlayersIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_WAIT_TEXTURE , s__Vector2_makeFromPoint(.32 , .445 - .025 * i) , iconSize)
         set s___WaitForPlayersUI_playersNicks[s__WaitForPlayersUI_playersNicks[this_] + i] = s__Text_make("WaitForPlayersText" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , GetPlayerName(Player(i)) , s__Vector2_makeFromPoint(.33 , .45 - .025 * i))
-        set s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + i] = s__Icon_make("WaitForPlayersTalentIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.465 , .445 - .025 * i) , iconSize)
-        set s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i] = s__Icon_make("WaitForPlayersRaceIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI___DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.485 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersTalent[s__WaitForPlayersUI_playersTalent[this_] + i] = s__Icon_make("WaitForPlayersTalentIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.465 , .445 - .025 * i) , iconSize)
+        set s___WaitForPlayersUI_playersRace[s__WaitForPlayersUI_playersRace[this_] + i] = s__Icon_make("WaitForPlayersRaceIcon" + I2S(i) , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , WaitForPlayersUI_DISABLED_PLAYER_TEXTURE , s__Vector2_makeFromPoint(.485 , .445 - .025 * i) , iconSize)
         set i = i + 1
     endloop
     set s__WaitForPlayersUI_repickTooltip[this_] = s__Text_make("repickTooltip" , s__Background_frame[s__WaitForPlayersUI_bg[this_]] , "-repick чтобы перевыбрать талант и расу." , s__Vector2_makeFromPoint(.3125 , .3))

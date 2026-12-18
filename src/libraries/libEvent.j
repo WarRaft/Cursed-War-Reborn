@@ -1,6 +1,6 @@
-group libEvent__EVERY_FRAME_GROUP = CreateGroup()
-boolexpr libEvent__EVERY_FRAME_FILTER = null
-integer libEvent__HEALTH_CHANGED_TRIGGERS_COUNT = 0
+group libEvent_EVERY_FRAME_GROUP = CreateGroup()
+boolexpr libEvent_EVERY_FRAME_FILTER = null
+integer libEvent_HEALTH_CHANGED_TRIGGERS_COUNT = 0
 boolean lj_bool = false
 boolean lj_bool2 = false
 
@@ -27,23 +27,23 @@ function healthChangedFilter takes nothing returns boolean
     endif
 endfunction
 
-function libEvent__onEveryFrameAction takes nothing returns nothing
+function libEvent_onEveryFrameAction takes nothing returns nothing
     local unit dummy = null
     local trigger t = null
     local integer i = 0
 
     loop
-        exitwhen i == libEvent__HEALTH_CHANGED_TRIGGERS_COUNT
+        exitwhen i == libEvent_HEALTH_CHANGED_TRIGGERS_COUNT
         set lj_bool = LoadBoolean(hash, StringHash("libEvent"), StringHash("healthChangedTriggerIsPercentage" + I2S(i)))
         set lj_bool2 = LoadBoolean(hash, StringHash("libEvent"), StringHash("healthChangedTriggerIsLower" + I2S(i)))
         set lj_real = LoadReal(hash, StringHash("libEvent"), StringHash("healthChangedTriggerValue" + I2S(i)))
         set lj_int = LoadInteger(hash, StringHash("libEvent"), StringHash("healthChangedTriggerAbilId" + I2S(i)))
-        set libEvent__EVERY_FRAME_FILTER = Filter(function healthChangedFilter)
+        set libEvent_EVERY_FRAME_FILTER = Filter(function healthChangedFilter)
         set t = LoadTriggerHandle(hash, StringHash("libEvent"), StringHash("healthChangedTrigger" + I2S(i)))
 
-        call GroupEnumUnitsInRect(libEvent__EVERY_FRAME_GROUP, bj_mapInitialPlayableArea, libEvent__EVERY_FRAME_FILTER)
+        call GroupEnumUnitsInRect(libEvent_EVERY_FRAME_GROUP, bj_mapInitialPlayableArea, libEvent_EVERY_FRAME_FILTER)
         loop
-            set dummy = FirstOfGroup(libEvent__EVERY_FRAME_GROUP)
+            set dummy = FirstOfGroup(libEvent_EVERY_FRAME_GROUP)
             exitwhen dummy == null
 
             set lj_unit = dummy
@@ -51,19 +51,19 @@ function libEvent__onEveryFrameAction takes nothing returns nothing
                 call TriggerExecute(t)
             endif
 
-            call GroupRemoveUnit(libEvent__EVERY_FRAME_GROUP, dummy)
+            call GroupRemoveUnit(libEvent_EVERY_FRAME_GROUP, dummy)
         endloop
 
-        call DestroyBoolExpr(libEvent__EVERY_FRAME_FILTER)
+        call DestroyBoolExpr(libEvent_EVERY_FRAME_FILTER)
         set i = i + 1
     endloop
 
 endfunction
 
-function libEvent__init takes nothing returns nothing
+function libEvent_init takes nothing returns nothing
     local trigger t = CreateTrigger()
     call TriggerRegisterTimerEvent(t, 0.15, true)
-    call TriggerAddAction(t, function libEvent__onEveryFrameAction)
+    call TriggerAddAction(t, function libEvent_onEveryFrameAction)
 endfunction
 
 function addOnDamageEvent takes trigger trig, unit target returns nothing

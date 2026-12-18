@@ -1,4 +1,4 @@
-function libPreload__preload takes integer start, integer stop returns nothing
+function libPreload_preload takes integer start, integer stop returns nothing
     local integer i = start
 
     loop
@@ -9,16 +9,16 @@ function libPreload__preload takes integer start, integer stop returns nothing
     endloop
 endfunction
 
-function libPreload__init takes nothing returns nothing
+function libPreload_init takes nothing returns nothing
 
-    call libPreload__preload('h000' , 'h00Z')
-    call libPreload__preload('H000' , 'H00Z')
-    call libPreload__preload('o000' , 'o00Z')
-    call libPreload__preload('O000' , 'O00Z')
+    call libPreload_preload('h000' , 'h00Z')
+    call libPreload_preload('H000' , 'H00Z')
+    call libPreload_preload('o000' , 'o00Z')
+    call libPreload_preload('O000' , 'O00Z')
 
-    call libPreload__preload('u000' , 'u00Z')
-    call libPreload__preload('U000' , 'U00Z')
-    call libPreload__preload('e000' , 'e00Z')
-    call libPreload__preload('E000' , 'E00Z')
+    call libPreload_preload('u000' , 'u00Z')
+    call libPreload_preload('U000' , 'U00Z')
+    call libPreload_preload('e000' , 'e00Z')
+    call libPreload_preload('E000' , 'E00Z')
 
 endfunction

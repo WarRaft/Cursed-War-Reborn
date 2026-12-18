@@ -1,12 +1,12 @@
-constant trigger libDamage__STARTUP_TRIGGER = CreateTrigger()
-constant trigger libDamage__ON_DAMAGE_TRIGGER = CreateTrigger()
-constant trigger libDamage__ON_MAP_ENTERED_TRIGGER = CreateTrigger()
-integer libDamage__ANY_DAMAGE_TRIGGERS_COUNT = 0
-integer libDamage__PHYSIC_DAMAGE_TRIGGERS_COUNT = 0
-integer libDamage__MAGIC_DAMAGE_TRIGGERS_COUNT = 0
-integer libDamage__SPELL_DAMAGE_TRIGGERS_COUNT = 0
+constant trigger libDamage_STARTUP_TRIGGER = CreateTrigger()
+constant trigger libDamage_ON_DAMAGE_TRIGGER = CreateTrigger()
+constant trigger libDamage_ON_MAP_ENTERED_TRIGGER = CreateTrigger()
+integer libDamage_ANY_DAMAGE_TRIGGERS_COUNT = 0
+integer libDamage_PHYSIC_DAMAGE_TRIGGERS_COUNT = 0
+integer libDamage_MAGIC_DAMAGE_TRIGGERS_COUNT = 0
+integer libDamage_SPELL_DAMAGE_TRIGGERS_COUNT = 0
 
-function libDamage__onDamage takes unit source, unit target, real damage, string dmgType, integer trigCount returns nothing
+function libDamage_onDamage takes unit source, unit target, real damage, string dmgType, integer trigCount returns nothing
     local trigger trig = null
     local integer i = 0
 
@@ -24,17 +24,17 @@ endfunction
 function onUnitDamagedHandler takes unit source, unit target, real dmg returns nothing
     if BlzGetEventIsAttack() then // Non-Spell Damage
         set lj_isDamagePhysic = true
-        call libDamage__onDamage(source , target , dmg , "physic" , libDamage__PHYSIC_DAMAGE_TRIGGERS_COUNT)
+        call libDamage_onDamage(source , target , dmg , "physic" , libDamage_PHYSIC_DAMAGE_TRIGGERS_COUNT)
         if BlzGetEventAttackType() == ATTACK_TYPE_MAGIC then
-            call libDamage__onDamage(source , target , dmg , "magic" , libDamage__MAGIC_DAMAGE_TRIGGERS_COUNT)
+            call libDamage_onDamage(source , target , dmg , "magic" , libDamage_MAGIC_DAMAGE_TRIGGERS_COUNT)
         endif
         set lj_isDamagePhysic = false
     else
-        call libDamage__onDamage(source , target , dmg , "spell" , libDamage__SPELL_DAMAGE_TRIGGERS_COUNT)
+        call libDamage_onDamage(source , target , dmg , "spell" , libDamage_SPELL_DAMAGE_TRIGGERS_COUNT)
     endif
 endfunction
 
-function libDamage__onAnyDamage takes nothing returns nothing
+function libDamage_onAnyDamage takes nothing returns nothing
     local unit source = GetEventDamageSource()
     local real damage = GetEventDamage()
     local unit target = GetTriggerUnit()
@@ -44,7 +44,7 @@ function libDamage__onAnyDamage takes nothing returns nothing
     call onUnitDamagedHandler(source , target , damage)
 
     loop
-        exitwhen i == libDamage__ANY_DAMAGE_TRIGGERS_COUNT
+        exitwhen i == libDamage_ANY_DAMAGE_TRIGGERS_COUNT
         set trig = LoadTriggerHandle(hash, StringHash("libDamage"), StringHash("anyDamageTrigger" + I2S(i)))
         if TriggerEvaluate(trig) then
             call TriggerExecute(trig)
@@ -54,14 +54,14 @@ function libDamage__onAnyDamage takes nothing returns nothing
 
 endfunction
 
-function libDamage__onMapEntered takes nothing returns nothing
+function libDamage_onMapEntered takes nothing returns nothing
     local unit target = GetTriggerUnit()
 
-    call TriggerRegisterUnitEvent(libDamage__ON_DAMAGE_TRIGGER, target, EVENT_UNIT_DAMAGED)
+    call TriggerRegisterUnitEvent(libDamage_ON_DAMAGE_TRIGGER, target, EVENT_UNIT_DAMAGED)
 
 endfunction
 
-function libDamage__addUnits takes nothing returns nothing
+function libDamage_addUnits takes nothing returns nothing
     local group g = CreateGroup()
     local unit dummy
 
@@ -69,7 +69,7 @@ function libDamage__addUnits takes nothing returns nothing
     loop
         set dummy = FirstOfGroup(g)
         exitwhen dummy == null
-        call TriggerRegisterUnitEvent(libDamage__ON_DAMAGE_TRIGGER, dummy, EVENT_UNIT_DAMAGED)
+        call TriggerRegisterUnitEvent(libDamage_ON_DAMAGE_TRIGGER, dummy, EVENT_UNIT_DAMAGED)
         call GroupRemoveUnit(g, dummy)
     endloop
 
@@ -77,19 +77,19 @@ function libDamage__addUnits takes nothing returns nothing
 
 endfunction
 
-function libDamage__init takes nothing returns nothing
-    call TriggerRegisterTimerEvent(libDamage__STARTUP_TRIGGER, 0.1, false)
-    call TriggerAddAction(libDamage__STARTUP_TRIGGER, function libDamage__addUnits)
+function libDamage_init takes nothing returns nothing
+    call TriggerRegisterTimerEvent(libDamage_STARTUP_TRIGGER, 0.1, false)
+    call TriggerAddAction(libDamage_STARTUP_TRIGGER, function libDamage_addUnits)
 
-    call TriggerRegisterEnterRectSimple(libDamage__ON_MAP_ENTERED_TRIGGER, bj_mapInitialPlayableArea)
-    call TriggerAddAction(libDamage__ON_MAP_ENTERED_TRIGGER, function libDamage__onMapEntered)
+    call TriggerRegisterEnterRectSimple(libDamage_ON_MAP_ENTERED_TRIGGER, bj_mapInitialPlayableArea)
+    call TriggerAddAction(libDamage_ON_MAP_ENTERED_TRIGGER, function libDamage_onMapEntered)
 
-    call TriggerAddAction(libDamage__ON_DAMAGE_TRIGGER, function libDamage__onAnyDamage)
+    call TriggerAddAction(libDamage_ON_DAMAGE_TRIGGER, function libDamage_onAnyDamage)
 endfunction
 
 function onPhysicDamageEvent takes trigger t returns nothing
-    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("physicDamageTrigger" + I2S(libDamage__PHYSIC_DAMAGE_TRIGGERS_COUNT)), t)
-    set libDamage__PHYSIC_DAMAGE_TRIGGERS_COUNT = libDamage__PHYSIC_DAMAGE_TRIGGERS_COUNT + 1
+    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("physicDamageTrigger" + I2S(libDamage_PHYSIC_DAMAGE_TRIGGERS_COUNT)), t)
+    set libDamage_PHYSIC_DAMAGE_TRIGGERS_COUNT = libDamage_PHYSIC_DAMAGE_TRIGGERS_COUNT + 1
 endfunction
 
 function addOnPhysicDamageTrigger takes code actionFunc, code conditionFunc returns nothing
@@ -98,8 +98,8 @@ function addOnPhysicDamageTrigger takes code actionFunc, code conditionFunc retu
 endfunction
 
 function onSpellDamageEvent takes trigger t returns nothing
-    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("spellDamageTrigger" + I2S(libDamage__SPELL_DAMAGE_TRIGGERS_COUNT)), t)
-    set libDamage__SPELL_DAMAGE_TRIGGERS_COUNT = libDamage__SPELL_DAMAGE_TRIGGERS_COUNT + 1
+    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("spellDamageTrigger" + I2S(libDamage_SPELL_DAMAGE_TRIGGERS_COUNT)), t)
+    set libDamage_SPELL_DAMAGE_TRIGGERS_COUNT = libDamage_SPELL_DAMAGE_TRIGGERS_COUNT + 1
 endfunction
 
 function addOnSpellDamageTrigger takes code actionFunc, code conditionFunc returns nothing
@@ -153,8 +153,8 @@ function isDamageFromHand takes nothing returns boolean
 endfunction
 
 function onAnyDamageEvent takes trigger t returns nothing
-    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("anyDamageTrigger" + I2S(libDamage__ANY_DAMAGE_TRIGGERS_COUNT)), t)
-    set libDamage__ANY_DAMAGE_TRIGGERS_COUNT = libDamage__ANY_DAMAGE_TRIGGERS_COUNT + 1
+    call SaveTriggerHandle(hash, StringHash("libDamage"), StringHash("anyDamageTrigger" + I2S(libDamage_ANY_DAMAGE_TRIGGERS_COUNT)), t)
+    set libDamage_ANY_DAMAGE_TRIGGERS_COUNT = libDamage_ANY_DAMAGE_TRIGGERS_COUNT + 1
 endfunction
 
 function setEventDamage takes real damage returns nothing

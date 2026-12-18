@@ -39,7 +39,7 @@ function isGameEnd takes nothing returns boolean
     return false
 endfunction
 
-function libEndGame__actions takes nothing returns nothing
+function libEndGame_actions takes nothing returns nothing
     local integer user = 0
     local integer i = 0
 
@@ -75,18 +75,18 @@ function libEndGame__actions takes nothing returns nothing
     endif
 endfunction
 
-function libEndGame__conditions takes nothing returns boolean
+function libEndGame_conditions takes nothing returns boolean
     local integer user = sc__User_get(getOwnerId(GetTriggerUnit()))
     return sc__User_isUnitPlayerBase(user, GetTriggerUnit()) and isGameEnd()
 endfunction
 
-function libEndGame__leaveConditions takes nothing returns boolean
+function libEndGame_leaveConditions takes nothing returns boolean
     return isGameEnd()
 endfunction
 
-function libEndGame__init takes nothing returns nothing
-    call addDeathTrigger(function libEndGame__actions , function libEndGame__conditions)
-    call addLeaveTrigger(function libEndGame__actions , function libEndGame__leaveConditions)
+function libEndGame_init takes nothing returns nothing
+    call addDeathTrigger(function libEndGame_actions , function libEndGame_conditions)
+    call addLeaveTrigger(function libEndGame_actions , function libEndGame_leaveConditions)
 endfunction
 
 function libEndGame_Defeat takes player target returns nothing

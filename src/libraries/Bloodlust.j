@@ -1,55 +1,55 @@
-constant integer Bloodlust__SPELL_ID = 'A01L'
-constant real Bloodlust__BASE_HEAL_COEF = 0.15
-constant real Bloodlust__HEAL_COEF_PER_SHOT = 0.02
-constant real Bloodlust__MAX_HEAL_COEF = 0.5
-constant string Bloodlust__HASH_ID = "Bloodlust | Spell"
-constant string Bloodlust__EFFECT_PATH = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"
+constant integer Bloodlust_SPELL_ID = 'A01L'
+constant real Bloodlust_BASE_HEAL_COEF = 0.15
+constant real Bloodlust_HEAL_COEF_PER_SHOT = 0.02
+constant real Bloodlust_MAX_HEAL_COEF = 0.5
+constant string Bloodlust_HASH_ID = "Bloodlust | Spell"
+constant string Bloodlust_EFFECT_PATH = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"
 
-function Bloodlust__actions takes nothing returns nothing
+function Bloodlust_actions takes nothing returns nothing
     local unit caster = GetEventDamageSource()
     local unit target = GetTriggerUnit()
 
-    local integer spell = s__periodicSpell_fromUnit(caster , Bloodlust__HASH_ID)
+    local integer spell = s__periodicSpell_fromUnit(caster , Bloodlust_HASH_ID)
     if spell == 0 then
         set spell = s__Spell_make()
         set s__Spell_caster[spell] = caster
         set s__Spell_target[spell] = target
-        set s__Spell_heal[spell] = Bloodlust__BASE_HEAL_COEF
-        call s__Spell_toUnit(spell, caster , Bloodlust__HASH_ID)
+        set s__Spell_heal[spell] = Bloodlust_BASE_HEAL_COEF
+        call s__Spell_toUnit(spell, caster , Bloodlust_HASH_ID)
     else
         if s__Spell_target[spell] == target then
-            set s__Spell_heal[spell] = s__Spell_heal[spell] + Bloodlust__HEAL_COEF_PER_SHOT
+            set s__Spell_heal[spell] = s__Spell_heal[spell] + Bloodlust_HEAL_COEF_PER_SHOT
         else
-            set s__Spell_heal[spell] = Bloodlust__BASE_HEAL_COEF
+            set s__Spell_heal[spell] = Bloodlust_BASE_HEAL_COEF
         endif
     endif
 
-    if s__Spell_heal[spell] > Bloodlust__MAX_HEAL_COEF then
-        set s__Spell_heal[spell] = Bloodlust__MAX_HEAL_COEF
+    if s__Spell_heal[spell] > Bloodlust_MAX_HEAL_COEF then
+        set s__Spell_heal[spell] = Bloodlust_MAX_HEAL_COEF
     endif
 
     call healUnit(caster , caster , GetEventDamage() * s__Spell_heal[spell] , false , false , true)
-    call instantEffectTarget(Bloodlust__EFFECT_PATH , caster , "origin" , 1.)
+    call instantEffectTarget(Bloodlust_EFFECT_PATH , caster , "origin" , 1.)
 
 endfunction
 
-function Bloodlust__onDeath takes nothing returns nothing
-    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust__HASH_ID)
+function Bloodlust_onDeath takes nothing returns nothing
+    local integer spell = s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust_HASH_ID)
 
-    call s__Spell_deleteStructWithUnit(spell, s__Spell_caster[spell] , Bloodlust__HASH_ID)
+    call s__Spell_deleteStructWithUnit(spell, s__Spell_caster[spell] , Bloodlust_HASH_ID)
     call s__Spell_destroy(spell)
 endfunction
 
 //============================================
-function Bloodlust__conditions takes nothing returns boolean
-    return GetUnitAbilityLevel(GetEventDamageSource(), Bloodlust__SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades___POWER_OF_THE_DAMNED_ID, true) > 0 and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE)
+function Bloodlust_conditions takes nothing returns boolean
+    return GetUnitAbilityLevel(GetEventDamageSource(), Bloodlust_SPELL_ID) > 0 and GetPlayerTechCount(GetOwningPlayer(GetEventDamageSource()), libGrades_POWER_OF_THE_DAMNED_ID, true) > 0 and not IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE)
 endfunction
 
-function Bloodlust__onDeathConditions takes nothing returns boolean
-    return s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust__HASH_ID) > 0
+function Bloodlust_onDeathConditions takes nothing returns boolean
+    return s__periodicSpell_fromUnit(GetTriggerUnit() , Bloodlust_HASH_ID) > 0
 endfunction
 
-function Bloodlust__init takes nothing returns nothing
-    call addOnPhysicDamageTrigger(function Bloodlust__actions , function Bloodlust__conditions)
-    call addDeathTrigger(function Bloodlust__onDeath , function Bloodlust__onDeathConditions)
+function Bloodlust_init takes nothing returns nothing
+    call addOnPhysicDamageTrigger(function Bloodlust_actions , function Bloodlust_conditions)
+    call addDeathTrigger(function Bloodlust_onDeath , function Bloodlust_onDeathConditions)
 endfunction

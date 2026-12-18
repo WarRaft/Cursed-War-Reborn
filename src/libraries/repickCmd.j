@@ -5,7 +5,7 @@ function sc__WaitForPlayersUI_clearUserPick takes integer this_, integer uid ret
     call TriggerEvaluate(st__WaitForPlayersUI_clearUserPick)
 endfunction
 
-function repickCmd__action takes nothing returns nothing
+function repickCmd_action takes nothing returns nothing
     local integer user = sc__User_get(GetPlayerId(GetTriggerPlayer()))
     local integer tui = sc__WaitForPlayersUI_getByStrId("TalentsWindow")
     local integer rui = sc__WaitForPlayersUI_getByStrId("RaceWindow")
@@ -23,20 +23,20 @@ function repickCmd__action takes nothing returns nothing
     endif
 endfunction
 
-function repickCmd__conditions takes nothing returns boolean
+function repickCmd_conditions takes nothing returns boolean
     local integer t = sc__WaitForPlayersUI_getByStrId("PickTimer")
     return s__uiElement_isPeriodic[s__PickTimerUI_timerui[t]]
 endfunction
 
-function repickCmd__init takes nothing returns nothing
+function repickCmd_init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local integer i = 0
 
     loop
         exitwhen i == 6
         call TriggerRegisterPlayerChatEvent(t, Player(i), "-repick", false)
-        call TriggerAddCondition(t, Condition(function repickCmd__conditions))
+        call TriggerAddCondition(t, Condition(function repickCmd_conditions))
         set i = i + 1
     endloop
-    call TriggerAddAction(t, function repickCmd__action)
+    call TriggerAddAction(t, function repickCmd_action)
 endfunction

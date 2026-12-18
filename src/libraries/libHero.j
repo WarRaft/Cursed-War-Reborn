@@ -6,7 +6,7 @@ function createKillerTextTag takes unit whichUnit, string whichString returns te
     return createTextTag(whichString + "!" , 0.02 , GetUnitX(whichUnit) , GetUnitY(whichUnit) , 75 , 55 , 255 , 55 , 25 , 1.0)
 endfunction
 
-function libHero__showHeroLifes takes integer playerId returns nothing
+function libHero_showHeroLifes takes integer playerId returns nothing
     local integer user = sc__User_get(playerId)
     local integer i = 0
 
@@ -25,7 +25,7 @@ function libHero__showHeroLifes takes integer playerId returns nothing
     endloop
 endfunction
 
-function libHero__checkUnitType takes nothing returns boolean
+function libHero_checkUnitType takes nothing returns boolean
     return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO)
 endfunction
 
@@ -61,7 +61,7 @@ function libHero_reviveLoop takes nothing returns nothing
     endif
 endfunction
 
-function libHero__StartRev takes nothing returns nothing
+function libHero_StartRev takes nothing returns nothing
     local integer spell = s__Spell_make()
     local unit u = GetTriggerUnit()
     local integer user = sc__User_get(getOwnerId(u))
@@ -79,7 +79,7 @@ function libHero__StartRev takes nothing returns nothing
             call s__User_decreaseHeroLifes(user)
         endif
         call createLocalTextTag(s__User_playerObj[user] , "Осталось жизней: " + I2S(s__User_heroLifes[user]) , 0.023 , GetUnitX(u) , GetUnitY(u) , 0 , 150 , 255 , 150 , 255 , 3.0)
-        call libHero__showHeroLifes(s__User_id[user])
+        call libHero_showHeroLifes(s__User_id[user])
     endif
 
     if s__User_isBaseAlive(user) or s__User_isHeroHasLifes(user) then
@@ -104,7 +104,7 @@ function libHero__StartRev takes nothing returns nothing
 
 endfunction
 
-function libHero__createReviveTextFrame takes nothing returns nothing
+function libHero_createReviveTextFrame takes nothing returns nothing
     local integer i = 0
 
     loop
@@ -116,13 +116,13 @@ function libHero__createReviveTextFrame takes nothing returns nothing
     set heroReviveTextFrame = s__Title_make("heroReviveText" , GetGameUI() , "0" , s__Vector2_makeFromPoint(.016 , .5625))
 endfunction
 
-function libHero__init takes nothing returns nothing
+function libHero_init takes nothing returns nothing
     local trigger t = CreateTrigger()
 
-    call addTimeTrigger(function libHero__createReviveTextFrame , null , .1)
+    call addTimeTrigger(function libHero_createReviveTextFrame , null , .1)
 
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DEATH)
-    call TriggerAddCondition(t, Condition(function libHero__checkUnitType))
-    call TriggerAddAction(t, function libHero__StartRev)
+    call TriggerAddCondition(t, Condition(function libHero_checkUnitType))
+    call TriggerAddAction(t, function libHero_StartRev)
 
 endfunction

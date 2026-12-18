@@ -44,17 +44,17 @@ function s__Background_show takes integer this_ returns nothing
 endfunction     
 
 function s__Background_get takes string id returns integer
-    return LoadInteger(hash, StringHash(libFrameBackground__HASH_ID + "|" + id), StringHash(libFrameBackground__HASH_ID))
+    return LoadInteger(hash, StringHash(libFrameBackground_HASH_ID + "|" + id), StringHash(libFrameBackground_HASH_ID))
 endfunction
 
 function s__Background_setObj takes string id, integer obj returns nothing
-    call SaveInteger(hash, StringHash(libFrameBackground__HASH_ID + "|" + id), StringHash(libFrameBackground__HASH_ID), obj)
+    call SaveInteger(hash, StringHash(libFrameBackground_HASH_ID + "|" + id), StringHash(libFrameBackground_HASH_ID), obj)
 endfunction
 
 function s__Background_incIndex takes nothing returns nothing
-    set libFrameBackground__CUR_INDEX = libFrameBackground__CUR_INDEX + 1
-    if libFrameBackground__CUR_INDEX > libFrameBackground__START + libFrameBackground__SIZE then
-        set libFrameBackground__CUR_INDEX = libFrameBackground__START
+    set libFrameBackground_CUR_INDEX = libFrameBackground_CUR_INDEX + 1
+    if libFrameBackground_CUR_INDEX > libFrameBackground_START + libFrameBackground_SIZE then
+        set libFrameBackground_CUR_INDEX = libFrameBackground_START
     endif
 endfunction
 
@@ -62,8 +62,8 @@ function s__Background_make takes string id, integer pos, integer size returns i
     local integer obj = s__Background__allocate()
 
     set s__Background_id[obj] = id
-    set s__Background_index[obj] = libFrameBackground__START + libFrameBackground__CUR_INDEX
-    set s__Background_frame[obj] = CreateCFrameByTagNameEx(libFrameBackground__FRAME_TYPE , GetGameUI() , 0 , 0 , s__Background_index[obj])
+    set s__Background_index[obj] = libFrameBackground_START + libFrameBackground_CUR_INDEX
+    set s__Background_frame[obj] = CreateCFrameByTagNameEx(libFrameBackground_FRAME_TYPE , GetGameUI() , 0 , 0 , s__Background_index[obj])
     set s__Background_pos[obj] = pos
     set s__Background_size[obj] = size
 

@@ -1,10 +1,10 @@
-constant integer fury___SPELL_ID = 'A00E'
-constant integer fury___BUFF_ID = 'A00F'
-constant real fury___HEAL = 35.
-constant real fury___DAMAGE_COEF = 0.3
-constant real fury___PERIODIC = 0.1
+constant integer fury_SPELL_ID = 'A00E'
+constant integer fury_BUFF_ID = 'A00F'
+constant real fury_HEAL = 35.
+constant real fury_DAMAGE_COEF = 0.3
+constant real fury_PERIODIC = 0.1
 
-function fury___periodic takes nothing returns nothing
+function fury_periodic takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local unit caster = LoadUnitHandle(hash, GetHandleId(t), StringHash("unit"))
     local real hp = LoadReal(hash, GetHandleId(t), StringHash("hp"))
@@ -20,11 +20,11 @@ function fury___periodic takes nothing returns nothing
 
 endfunction
 
-function fury___actions takes nothing returns nothing
+function fury_actions takes nothing returns nothing
     local unit caster = GetTriggerUnit()
-    local real hp = fury___HEAL
+    local real hp = fury_HEAL
     local real chp = GetUnitStatePercent(caster, UNIT_STATE_LIFE, UNIT_STATE_MAX_LIFE)
-    local real dmg = GetUnitAttackOffsetValue(caster , 0xA0) * fury___DAMAGE_COEF
+    local real dmg = GetUnitAttackOffsetValue(caster , 0xA0) * fury_DAMAGE_COEF
     local timer t = CreateTimer()
 
     if GetUnitAbilityLevel(caster, 'Bspl') > 0 then
@@ -35,20 +35,20 @@ function fury___actions takes nothing returns nothing
     call AddUnitBaseDamage(caster , R2I(dmg))
     call AddUnitMaxLife(caster , hp)
     call SetUnitLifePercentBJ(caster, chp)
-    call CastAbilityTargetWidget(fury___BUFF_ID , caster , caster , 1 , true)
+    call CastAbilityTargetWidget(fury_BUFF_ID , caster , caster , 1 , true)
     call SaveUnitHandle(hash, GetHandleId(t), StringHash("unit"), caster)
     call SaveReal(hash, GetHandleId(t), StringHash("hp"), hp)
     call SaveReal(hash, GetHandleId(t), StringHash("dmg"), dmg)
 
-    call TimerStart(t, fury___PERIODIC, true, function fury___periodic)
+    call TimerStart(t, fury_PERIODIC, true, function fury_periodic)
 
 endfunction
 
 //===========================================================================
-function fury___conditions takes nothing returns boolean
-    return GetSpellAbilityId() == fury___SPELL_ID
+function fury_conditions takes nothing returns boolean
+    return GetSpellAbilityId() == fury_SPELL_ID
 endfunction
 
-function fury___init takes nothing returns nothing
-    call addCastTrigger(function fury___actions , function fury___conditions)
+function fury_init takes nothing returns nothing
+    call addCastTrigger(function fury_actions , function fury_conditions)
 endfunction

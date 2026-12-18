@@ -49,8 +49,8 @@ struct RacesUI extends uiElement
     endmethod
 
     method updateInfo takes integer raceId returns nothing
-        call Title(this.name).setText(s__RaceTitle[raceId])
-        call Text(this.description).setText(s__RaceDesc[raceId])
+        call Title(this.name).setText(RaceTitle[raceId])
+        call Text(this.description).setText(RaceDesc[raceId])
 
         call Title(this.name).show()
         call Text(this.description).show()

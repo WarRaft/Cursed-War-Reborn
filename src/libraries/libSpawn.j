@@ -1,15 +1,15 @@
 integer libSpawn_size = 0
 constant integer CANCEL_ORDER = 851976
-integer array s__libSpawn___barracks
+integer array libSpawn_barracks[100]
 
 function libSpawn_setupBarrack takes integer unitId returns nothing
-    set s__libSpawn___barracks[libSpawn_size] = unitId
+    set libSpawn_barracks[libSpawn_size] = unitId
     set libSpawn_size = libSpawn_size + 1
 endfunction
 
 function libSpawn_setupEliteUnit takes integer unitId, integer price returns nothing
     call SaveInteger(hash, unitId, StringHash("ElitePrice"), price)
-    set s__eliteUnits[eliteUnitsCount] = unitId
+    set eliteUnits[eliteUnitsCount] = unitId
     set eliteUnitsCount = eliteUnitsCount + 1
 endfunction
 
@@ -92,7 +92,7 @@ function libSpawn_checkUnitType takes nothing returns boolean
 
     loop
         exitwhen index > libSpawn_size
-        if id == s__libSpawn___barracks[index] then
+        if id == libSpawn_barracks[index] then
             return true
         endif
         set index = index + 1

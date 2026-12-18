@@ -87,8 +87,8 @@ struct TalentsUI extends uiElement
 
     method updateInfo takes integer talentId returns nothing
 
-        call Title(this.name).setText(s__TalentsTitle[talentId])
-        call Text(this.description).setText(s__TalentsDesc[talentId])
+        call Title(this.name).setText(TalentsTitle[talentId])
+        call Text(this.description).setText(TalentsDesc[talentId])
 
         call Title(this.name).show()
         call Text(this.description).show()

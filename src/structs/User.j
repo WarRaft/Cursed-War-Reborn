@@ -105,7 +105,7 @@ struct User
         call SetPlayerTechMaxAllowed(this.playerObj, 'R00F', 0)
         loop
             exitwhen i > eliteUnitsCount
-            call SetPlayerTechMaxAllowed(this.playerObj, s__eliteUnits[i], 0)
+            call SetPlayerTechMaxAllowed(this.playerObj, eliteUnits[i], 0)
             set i = i + 1
         endloop
     endmethod

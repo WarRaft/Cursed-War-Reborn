@@ -20,11 +20,11 @@ constant real GIFTS_SPAWN_PERIODIC = 45.
 constant real SNOWMAN_SPAWN_PERIODIC = 30.
 timer timerWinter = null
 timer timerSnowman = null
-force array s__libStartGame__udg_PlayerGroup
-integer array s__Choose
-integer array s__playerName
-integer array s__playerGoldIcon
-integer array s__playerUnitsIcon
+force array libStartGame_udg_PlayerGroup[2]
+integer array Choose[31]
+integer array playerName[6]
+integer array playerGoldIcon[6]
+integer array playerUnitsIcon[6]
 
 function initIncome takes nothing returns nothing
     local trigger t = CreateTrigger()
@@ -61,13 +61,13 @@ endfunction
 
 function showStatsToPlayer takes integer caster, integer target returns nothing
     if GetLocalPlayer() == Player(caster) then
-        call ShowCLayer(s__playerTalent[target])
-        call ShowCLayer(s__playerRace[target])
-        call ShowCLayer(s__playerName[target])
-        call ShowCLayer(s__playerGoldIcon[target])
-        call ShowCLayer(s__playerGold[target])
-        call ShowCLayer(s__playerUnitsIcon[target])
-        call ShowCLayer(s__playerUnits[target])
+        call ShowCLayer(playerTalent[target])
+        call ShowCLayer(playerRace[target])
+        call ShowCLayer(playerName[target])
+        call ShowCLayer(playerGoldIcon[target])
+        call ShowCLayer(playerGold[target])
+        call ShowCLayer(playerUnitsIcon[target])
+        call ShowCLayer(playerUnits[target])
     endif
 endfunction
 
@@ -343,15 +343,15 @@ function startGame takes nothing returns nothing
     call Signal(timerui.timerui.timeout).connect("onPickTimerTimeout")
     call tlwindow.show()
 
-    set s__libStartGame__udg_PlayerGroup[1] = CreateForce()
-    set s__libStartGame__udg_PlayerGroup[2] = CreateForce()
+    set libStartGame_udg_PlayerGroup[1] = CreateForce()
+    set libStartGame_udg_PlayerGroup[2] = CreateForce()
 
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[1], Player(0))
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[1], Player(1))
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[1], Player(2))
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[2], Player(3))
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[2], Player(4))
-    call ForceAddPlayer(s__libStartGame__udg_PlayerGroup[2], Player(5))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[1], Player(0))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[1], Player(1))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[1], Player(2))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[2], Player(3))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[2], Player(4))
+    call ForceAddPlayer(libStartGame_udg_PlayerGroup[2], Player(5))
 
     if REJIME == "teams" or REJIME == "capture" then
         call showStatsToTeam(1)
@@ -362,9 +362,9 @@ function startGame takes nothing returns nothing
         set index = 0
         loop
             exitwhen i > 32
-            if s__TalentsState[i] == TALENT_ON_UPDATE_STATE or s__TalentsState[i] == TALENT_DISABLED_STATE then
-                set s__TalentsState[i] = TALENT_ACTIVE_STATE
-                call SetCBackDropFrameTexture(s__Choose[i] , "ReplaceableTextures\\CommandButtons\\" + s__TalentsChoosePath[i] , false)
+            if TalentsState[i] == TALENT_ON_UPDATE_STATE or TalentsState[i] == TALENT_DISABLED_STATE then
+                set TalentsState[i] = TALENT_ACTIVE_STATE
+                call SetCBackDropFrameTexture(Choose[i] , "ReplaceableTextures\\CommandButtons\\" + TalentsChoosePath[i] , false)
             endif
             set i = i + 1
         endloop
@@ -374,8 +374,8 @@ function startGame takes nothing returns nothing
         exitwhen index > 5
         call AdjustPlayerStateBJ(INIT_GOLD_COUNT, Player(index), PLAYER_STATE_RESOURCE_GOLD)
         if REJIME == "teams" or REJIME == "capture" then
-            call SetForceAllianceStateBJ(s__libStartGame__udg_PlayerGroup[1], s__libStartGame__udg_PlayerGroup[1], bj_ALLIANCE_ALLIED_VISION)
-            call SetForceAllianceStateBJ(s__libStartGame__udg_PlayerGroup[2], s__libStartGame__udg_PlayerGroup[2], bj_ALLIANCE_ALLIED_VISION)
+            call SetForceAllianceStateBJ(libStartGame_udg_PlayerGroup[1], libStartGame_udg_PlayerGroup[1], bj_ALLIANCE_ALLIED_VISION)
+            call SetForceAllianceStateBJ(libStartGame_udg_PlayerGroup[2], libStartGame_udg_PlayerGroup[2], bj_ALLIANCE_ALLIED_VISION)
         else
             call showStatsToPlayer(index , i)
         endif

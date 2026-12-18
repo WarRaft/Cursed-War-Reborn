@@ -108,18 +108,18 @@ constant integer giftId = 'I00O'
 constant integer snowmanId = 'n013'
 constant integer christmasTreeId = 'n014'
 constant integer snowId = 'Nsnw'
-string array s__RaceChoosePath
-string array s__RaceId
-string array s__RaceTitle
-string array s__RaceDesc
-string array s__TalentsChoosePath
-string array s__TalentsTitle
-string array s__TalentsDesc
-string array s__TalentsId
-string array s__TalentsState
-integer array s__eliteUnits
-integer array s__playerRace
-integer array s__playerTalent
-integer array s__playerGold
-integer array s__playerUnits
-unit array s__Bit
+string array RaceChoosePath[32]
+string array RaceId[32]
+string array RaceTitle[32]
+string array RaceDesc[32]
+string array TalentsChoosePath[64]
+string array TalentsTitle[64]
+string array TalentsDesc[64]
+string array TalentsId[64]
+string array TalentsState[64]
+integer array eliteUnits[100]
+integer array playerRace[6]
+integer array playerTalent[6]
+integer array playerGold[6]
+integer array playerUnits[6]
+unit array Bit[8]

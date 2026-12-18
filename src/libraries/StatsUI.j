@@ -7,7 +7,7 @@ constant integer AVAILABLE_RACES = 5
 constant integer ZOMBIE_APOCALYPSIS_UNIT_ID = 'n00W'
 
 function setPlayerRaceIcon takes integer id, string path returns nothing
-    call SetCBackDropFrameTexture(s__playerRace[id] , path , false)
+    call SetCBackDropFrameTexture(playerRace[id] , path , false)
 endfunction
 
 function pickRace takes integer userId, string raceId returns nothing
@@ -16,7 +16,7 @@ function pickRace takes integer userId, string raceId returns nothing
 
     if not user.isRacePicked() then
         if raceId == RANDOM_RACE_ID then
-            set raceId = s__RaceId[GetRandomInt(0, AVAILABLE_RACES - 1)]
+            set raceId = RaceId[GetRandomInt(0, AVAILABLE_RACES - 1)]
             call playerAddGold(user.playerObj , RANDOM_RACE_GOLD)
         endif
         set raceObj = Race.get(raceId)
@@ -47,8 +47,8 @@ function getRandomTalent takes nothing returns string
     local string id
 
     loop
-        set state = s__TalentsState[i]
-        set id = s__TalentsId[i]
+        set state = TalentsState[i]
+        set id = TalentsId[i]
         exitwhen id == EMPTY_ID
 
         if state == TALENT_ACTIVE_STATE then

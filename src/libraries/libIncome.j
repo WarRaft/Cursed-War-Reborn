@@ -3,14 +3,14 @@ integer libIncome_pickedUnitId = 0
 constant integer libIncome_LIB_INCOME_KEY = 12
 constant integer libIncome_INCOME_EVENT_KEY = 14
 integer libIncome_INCOME_TRIGGERS_COUNT = 0
-integer array s__libIncome___buildings
-integer array s__libIncome___goldCount
-boolean array s__libIncome___isForTeam
+integer array libIncome_buildings[100]
+integer array libIncome_goldCount[100]
+boolean array libIncome_isForTeam[100]
 
 function libIncome_setupIncomeBuilding takes integer unitId, integer value, boolean teamIncome returns nothing
-    set s__libIncome___buildings[libIncome_size] = unitId
-    set s__libIncome___goldCount[libIncome_size] = value
-    set s__libIncome___isForTeam[libIncome_size] = teamIncome
+    set libIncome_buildings[libIncome_size] = unitId
+    set libIncome_goldCount[libIncome_size] = value
+    set libIncome_isForTeam[libIncome_size] = teamIncome
     set libIncome_size = libIncome_size + 1
 endfunction
 
@@ -48,19 +48,19 @@ function libIncome_income takes nothing returns nothing
     loop
         exitwhen index > libIncome_size
 
-        set libIncome_pickedUnitId = s__libIncome___buildings[index]
-        set gold = s__libIncome___goldCount[index]
+        set libIncome_pickedUnitId = libIncome_buildings[index]
+        set gold = libIncome_goldCount[index]
         set f = Filter(function libIncome_checkUnits)
         call GroupEnumUnitsInRect(g, bj_mapInitialPlayableArea, f)
         loop
             set dummy = FirstOfGroup(g)
             exitwhen dummy == null
-            set gold = s__libIncome___goldCount[index]
+            set gold = libIncome_goldCount[index]
             if UnitAlive(dummy) then
                 set user = User.get(getOwnerId(dummy))
                 set incomeUser = user
                 set currentIncome = gold
-                set incomeForTeam = s__libIncome___isForTeam[index]
+                set incomeForTeam = libIncome_isForTeam[index]
                 set incomeBuilding = dummy
 
                 if user.isUnitPlayerBase(dummy) and user.hasDoubleIncomeFromTownHall() then

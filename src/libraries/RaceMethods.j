@@ -191,8 +191,8 @@ function getRaceIcon takes string id returns string
 
     loop
         exitwhen i == 32
-        if s__RaceId[i] == id then
-            return "ReplaceableTextures\\CommandButtons\\" + s__RaceChoosePath[i]
+        if RaceId[i] == id then
+            return "ReplaceableTextures\\CommandButtons\\" + RaceChoosePath[i]
         endif
         set i = i + 1
     endloop

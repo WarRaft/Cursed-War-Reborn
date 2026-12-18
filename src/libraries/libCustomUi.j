@@ -22,7 +22,7 @@ function libCustomUi_makeSyncUnits takes nothing returns nothing
 
     loop
         exitwhen i == 8
-        set s__Bit[i] = CreateUnit(Player(13), 'hfoo', x, y, 0)
+        set Bit[i] = CreateUnit(Player(13), 'hfoo', x, y, 0)
         set i = i + 1
     endloop
     set EndTrans = CreateUnit(Player(13), 'hfoo', x, y, 0)

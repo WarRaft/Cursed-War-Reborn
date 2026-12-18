@@ -1,6 +1,6 @@
 integer heroReviveTextFrame = 0
 integer heroReviveText
-integer array s__playerHeroLifesFrame
+Icon array playerHeroLifesFrame[10]
 
 function createKillerTextTag takes unit whichUnit, string whichString returns texttag
     return createTextTag(whichString + "!" , 0.02 , GetUnitX(whichUnit) , GetUnitY(whichUnit) , 75 , 55 , 255 , 55 , 25 , 1.0)
@@ -14,11 +14,11 @@ function libHero_showHeroLifes takes integer playerId returns nothing
         exitwhen i > HERO_LIFES
         if i >= user.heroLifes then
             if user.isLocalPlayer() then
-                call Icon(s__playerHeroLifesFrame[i]).hide()
+                call playerHeroLifesFrame[i].hide()
             endif
         else
             if user.isLocalPlayer() then
-                call Icon(s__playerHeroLifesFrame[i]).show()
+                call playerHeroLifesFrame[i].show()
             endif
         endif
         set i = i + 1
@@ -109,7 +109,7 @@ function libHero_createReviveTextFrame takes nothing returns nothing
 
     loop
         exitwhen i >= HERO_LIFES
-        set s__playerHeroLifesFrame[i] = Icon.make("playerHeroLifesIcon|" + I2S(i), GetGameUI(), "ReplaceableTextures\\CommandButtons\\BTNSkillz.tga", Vector2.makeFromPoint(.055 + .0155 * i, .56), Vector2.makeFromPoint(.0225, .0225))
+        set playerHeroLifesFrame[i] = Icon.make("playerHeroLifesIcon|" + I2S(i), GetGameUI(), "ReplaceableTextures\\CommandButtons\\BTNSkillz.tga", Vector2.makeFromPoint(.055 + .0155 * i, .56), Vector2.makeFromPoint(.0225, .0225))
         set i = i + 1
     endloop
 

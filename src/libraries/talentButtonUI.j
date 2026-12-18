@@ -43,7 +43,7 @@ struct TalentButtonUI extends uiElement
         local integer rcwin = 0
         local User u = User.get(lj_int3)
 
-        if not u.isTalentPrePicked() and s__TalentsId[this.talentId] != EMPTY_ID and s__TalentsState[this.talentId] == TALENT_ACTIVE_STATE then
+        if not u.isTalentPrePicked() and TalentsId[this.talentId] != EMPTY_ID and TalentsState[this.talentId] == TALENT_ACTIVE_STATE then
             call SyncChoose(this.talentId , EndTransT)
             set rcwin = WaitForPlayersUI.getByStrId("RaceWindow")
             call RacesUI(rcwin).show()
@@ -128,13 +128,13 @@ struct TalentButtonUI extends uiElement
         local string disabledTextureCat = "ReplaceableTextures\\CommandButtonsDisabled\\DIS"
         local string textureCat = enabledTextureCat
 
-        if s__TalentsId[id] == EMPTY_ID or s__TalentsState[id] != TALENT_ACTIVE_STATE then
+        if TalentsId[id] == EMPTY_ID or TalentsState[id] != TALENT_ACTIVE_STATE then
             set textureCat = disabledTextureCat
         endif
 
         set obj.talentId = id
-        set obj.btn = Button.make(TalentButtonUI.objType + "Button|" + I2S(id), frameParent, s__TalentsChoosePath[id], pos, size)
-        set obj.icon = Icon.make(TalentButtonUI.objType + "ButtonIcon|" + I2S(id), frameParent, textureCat + s__TalentsChoosePath[id], pos, size)
+        set obj.btn = Button.make(TalentButtonUI.objType + "Button|" + I2S(id), frameParent, TalentsChoosePath[id], pos, size)
+        set obj.icon = Icon.make(TalentButtonUI.objType + "ButtonIcon|" + I2S(id), frameParent, textureCat + TalentsChoosePath[id], pos, size)
 
         set lj_int2 = obj
     endmethod

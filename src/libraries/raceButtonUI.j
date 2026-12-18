@@ -33,7 +33,7 @@ struct RaceButtonUI extends uiElement
         local integer wfwin = WaitForPlayersUI.getByStrId("WaitForPlayersWin")
         local RacesUI rcwin = this.parent
 
-        if s__RaceId[this.raceId] != EMPTY_ID then
+        if RaceId[this.raceId] != EMPTY_ID then
             call SyncChoose(this.raceId , EndTrans)
             call rcwin.hide()
             call WaitForPlayersUI(wfwin).show()
@@ -70,13 +70,13 @@ struct RaceButtonUI extends uiElement
         local string textureCat = ""
 
         set textureCat = enabledTextureCat
-        if s__RaceId[raceId] == EMPTY_ID then
+        if RaceId[raceId] == EMPTY_ID then
             set textureCat = disabledTextureCat
         endif
 
         set obj.raceId = raceId
-        set obj.btn = Button.make("RaceButton|" + I2S(raceId), frameParent, s__RaceChoosePath[raceId], pos, size)
-        set obj.icon = Icon.make("RaceButtonIcon|" + I2S(raceId), frameParent, textureCat + s__RaceChoosePath[raceId], pos, size)
+        set obj.btn = Button.make("RaceButton|" + I2S(raceId), frameParent, RaceChoosePath[raceId], pos, size)
+        set obj.icon = Icon.make("RaceButtonIcon|" + I2S(raceId), frameParent, textureCat + RaceChoosePath[raceId], pos, size)
 
         set lj_int2 = obj
     endmethod

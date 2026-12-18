@@ -1,5 +1,5 @@
 trigger SYNC_TRIGGER = CreateTrigger()
-string array s__TempTrans
+string array TempTrans[6][8]
 
 function PowI takes integer x, integer power returns integer
     local integer y = x
@@ -53,14 +53,14 @@ endfunction
 function CreateRace takes integer n, player p returns nothing
     local User u = User.get(GetPlayerId(p))
 
-    set u.prePickedRaceId = s__RaceId[n]
+    set u.prePickedRaceId = RaceId[n]
     call checkIsAllUsersPicked()
     //call pickRace(GetPlayerId(p), RaceId[n])
 endfunction
 
 function CreateTalent takes integer n, player p returns nothing
     local User u = User.get(GetPlayerId(p))
-    set u.prePickedTalentId = s__TalentsId[n]
+    set u.prePickedTalentId = TalentsId[n]
     //call pickTalent(GetPlayerId(p), TalentsId[n])
 endfunction
 
@@ -73,8 +73,8 @@ function Trig_Sync_Actions takes nothing returns nothing
 
     loop
         exitwhen i == 8
-        if target == s__Bit[i] then
-            set s__TempTrans[pid * 7 + i] = "1"
+        if target == Bit[i] then
+            set TempTrans[pid][i] = "1"
         endif
         set i = i + 1
     endloop
@@ -83,8 +83,8 @@ function Trig_Sync_Actions takes nothing returns nothing
         set i = 0
         loop
             exitwhen i == 8
-            set num = num + s__TempTrans[pid * 7 + i]
-            set s__TempTrans[pid * 7 + i] = "0"
+            set num = num + TempTrans[pid][i]
+            set TempTrans[pid][i] = "0"
             set i = i + 1
         endloop
 
@@ -101,13 +101,13 @@ function Trig_Sync_Actions takes nothing returns nothing
         loop
             exitwhen i == 8
 
-            set s = s__TempTrans[pid * 7 + i]
+            set s = TempTrans[pid][i]
             if s == "" or s == " " or s == null then
                 set s = "0"
             endif
 
             set num = num + s
-            set s__TempTrans[pid * 7 + i] = "0"
+            set TempTrans[pid][i] = "0"
 
             set i = i + 1
         endloop
@@ -122,11 +122,11 @@ function sync_init takes nothing returns nothing
     local integer i = 0
     local integer j = 0
     loop
-        exitwhen i == 2
+        exitwhen i == 6
         set j = 0
         loop
             exitwhen j == 8
-            set s__TempTrans[i * 7 + j] = "0"
+            set TempTrans[i][j] = "0"
             set j = j + 1
         endloop
         set i = i + 1
@@ -198,7 +198,7 @@ function SyncChoose takes integer n, unit target returns nothing
     loop
         exitwhen i == 8
         if SubString(bin, i, i + 1) == "1" then
-            call SelectUnit(s__Bit[i], true)
+            call SelectUnit(Bit[i], true)
             call ClearSelection()
         endif
         set i = i + 1

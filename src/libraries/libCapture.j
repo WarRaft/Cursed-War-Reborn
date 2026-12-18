@@ -5,8 +5,8 @@ constant real CENTER_CAPTURE_TIME = 180.
 constant real CENTER_CAPTURE_RJ_TIME = 360.
 constant real CENTER_CAPTURE_DAMAGE = 0.4
 constant real CENTER_CAPTURE_DAMAGE_RANGE = 900.
-integer array s__libCapture__registeredBuilds
-boolean array s__libCapture__isBuildingTimed
+integer array libCapture_registeredBuilds[100]
+boolean array libCapture_isBuildingTimed[100]
 
 function saveUnitToUnit takes unit caster, string id, unit target returns nothing
     call SaveUnitHandle(hash, GetHandleId(caster), StringHash(id), target)
@@ -17,8 +17,8 @@ function loadUnitFromUnit takes unit caster, string id returns unit
 endfunction
 
 function regCapturableBuilding takes integer unitId, boolean isTimed returns nothing
-    set s__libCapture__registeredBuilds[libCapture_size] = unitId
-    set s__libCapture__isBuildingTimed[libCapture_size] = isTimed
+    set libCapture_registeredBuilds[libCapture_size] = unitId
+    set libCapture_isBuildingTimed[libCapture_size] = isTimed
     set libCapture_size = libCapture_size + 1
 endfunction
 
@@ -116,9 +116,9 @@ function libCapture_isBuildingCaptureTimed takes unit target returns boolean
     local integer index = 0
 
     loop
-        exitwhen s__libCapture__registeredBuilds[index] == 0
-        if unitId == s__libCapture__registeredBuilds[index] then
-            if s__libCapture__isBuildingTimed[index] then
+        exitwhen libCapture_registeredBuilds[index] == 0
+        if unitId == libCapture_registeredBuilds[index] then
+            if libCapture_isBuildingTimed[index] then
                 return true
             else
                 return false
@@ -204,8 +204,8 @@ function libCapture_checkBuilding takes nothing returns boolean
     endif
 
     loop
-        exitwhen s__libCapture__registeredBuilds[index] == 0
-        if unitId == s__libCapture__registeredBuilds[index] then
+        exitwhen libCapture_registeredBuilds[index] == 0
+        if unitId == libCapture_registeredBuilds[index] then
             return true
         endif
         set index = index + 1

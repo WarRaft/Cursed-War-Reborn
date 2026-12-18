@@ -31,7 +31,7 @@ function updatePlayersGold takes nothing returns nothing
 
     loop
         exitwhen i == 6
-        call SetFrameText(s__playerGold[i] , "|c00FFFFFF" + I2S(getPlayerGold(i)) + "|r")
+        call SetFrameText(playerGold[i] , "|c00FFFFFF" + I2S(getPlayerGold(i)) + "|r")
         set i = i + 1
     endloop
 endfunction
@@ -43,7 +43,7 @@ function updatePlayersUnits takes nothing returns nothing
     loop
         exitwhen i == 6
         set user = User.get(i)
-        call SetFrameText(s__playerUnits[i] , "|c00FFFFFF" + I2S(user.getUnitsCount()) + "/" + I2S(user.maxUnits) + "|r")
+        call SetFrameText(playerUnits[i] , "|c00FFFFFF" + I2S(user.getUnitsCount()) + "/" + I2S(user.maxUnits) + "|r")
         set i = i + 1
     endloop
 endfunction

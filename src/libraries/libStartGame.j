@@ -26,15 +26,6 @@ integer array s__playerName
 integer array s__playerGoldIcon
 integer array s__playerUnitsIcon
 
-//Generated method caller for PickTimerUI.createFrame
-function sc__PickTimerUI_createFrame takes string id, real time, Vector2 pos returns integer
-    set f__arg_string1 = id
-    set f__arg_real1 = time
-    set f__arg_integer1 = pos
-    call TriggerEvaluate(st__PickTimerUI_createFrame)
-    return f__result_integer
-endfunction
-
 function initIncome takes nothing returns nothing
     local trigger t = CreateTrigger()
     call libIncome_setupIncomeBuildings()
@@ -318,14 +309,14 @@ function libStartGame_regBuildings takes nothing returns nothing
 endfunction
 
 function startGame takes nothing returns nothing
-    local integer tlwindow = sc__WaitForPlayersUI_getByStrId("TalentsWindow")
-    local integer timerui = sc__PickTimerUI_createFrame("PickTimer" , PICK_TIME , Vector2.makeFromPoint(.15, .52))
+    local TalentsUI tlwindow = WaitForPlayersUI.getByStrId("TalentsWindow")
+    local PickTimerUI timerui = PickTimerUI.createFrame("PickTimer", PICK_TIME, Vector2.makeFromPoint(.15, .52))
     local integer index = 0
     local integer i = 0
 
     if PICK_TIME <= 0 then
-        call sc__TimerUI_stop(s__PickTimerUI_timerui[timerui])
-        call sc__PickTimerUI_hide(timerui)
+        call timerui.timerui.stop()
+        call timerui.hide()
     endif
 
     if TIME != "winter" then
@@ -349,8 +340,8 @@ function startGame takes nothing returns nothing
     call initIncome()
     //call TriggerExecute(FRAME_TRIGGER)
 
-    call Signal(s__TimerUI_timeout[s__PickTimerUI_timerui[timerui]]).connect("onPickTimerTimeout")
-    call sc__TalentsUI_show(tlwindow)
+    call Signal(timerui.timerui.timeout).connect("onPickTimerTimeout")
+    call tlwindow.show()
 
     set s__libStartGame__udg_PlayerGroup[1] = CreateForce()
     set s__libStartGame__udg_PlayerGroup[2] = CreateForce()

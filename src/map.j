@@ -4,7 +4,7 @@ endfunction
 
 function main takes nothing returns nothing
 
-    call ExecuteFunc("jasshelper__initstructs35777247")
+    call ExecuteFunc("initStructs")
     call ExecuteFunc("AntiSaveSystemInit")
     call ExecuteFunc("libCraft_init")
     call ExecuteFunc("libPreload_init")

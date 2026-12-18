@@ -1,172 +1,69 @@
-function s__TimerUI_createFrame takes string id, integer parent, real time, Vector2 pos returns integer
-    local integer obj = sc__TimerUI_make(id)
+struct TimerUI extends uiElement
+    integer text
+    real time
+    integer timeout
 
-    set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
-    set s__TimerUI_time[obj] = time
-    set s__TimerUI_timeout[obj] = Signal.make("TimerTimeout|" + id)
-    call Signal(s__TimerUI_timeout[obj]).connect("s__TimerUI_onTimeout")
-    call sc__TimerUI_show(obj)
+    // uiElement's fields with this struct's own defaults (JassHelper put them
+    // into the allocator; a child cannot give an inherited field a default).
+    static method allocateWithDefaults takes nothing returns thistype
+        local thistype this = thistype.allocate()
+        set this.isPeriodic = true
+        return this
+    endmethod
 
-    return obj
-endfunction
+    static method createFrame takes string id, integer parent, real time, Vector2 pos returns TimerUI
+        local TimerUI obj = TimerUI.make(id)
 
-function s__TimerUI_hide takes integer this_ returns nothing
-    call Text(s__TimerUI_text[this_]).hide()
-endfunction
+        set obj.text = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
+        set obj.time = time
+        set obj.timeout = Signal.make("TimerTimeout|" + id)
+        call Signal(obj.timeout).connect("TimerUI_onTimeout")
+        call obj.show()
 
-function s__TimerUI_make takes string id returns integer
-    local integer obj = s__TimerUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    return obj
-endfunction
+        return obj
+    endmethod
 
-function s__TimerUI_onPeriodic takes integer this_, real period returns nothing
-    set s__TimerUI_time[this_] = s__TimerUI_time[this_] - period
-    call Text(s__TimerUI_text[this_]).setText(R2SW(s__TimerUI_time[this_], 0, 2))
+    method hide takes nothing returns nothing
+        call Text(this.text).hide()
+    endmethod
 
-    if s__TimerUI_time[this_] <= 0 then
-        set lj_int = this_
-        call Signal(s__TimerUI_timeout[this_]).emit()
-    endif
-endfunction
+    static method make takes string id returns TimerUI
+        local TimerUI obj = TimerUI.allocateWithDefaults()
+        set obj.id = id
+        call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
+        call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
+        set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
+        return obj
+    endmethod
 
-function s__TimerUI_onTimeout takes nothing returns nothing
-    local integer obj = lj_int
-    call sc__TimerUI_hide(obj)
-    set s__uiElement_isPeriodic[obj] = false
-endfunction
+    method onPeriodic takes real period returns nothing
+        set this.time = this.time - period
+        call Text(this.text).setText(R2SW(this.time, 0, 2))
 
-function s__TimerUI_show takes integer this_ returns nothing
-    call Text(s__TimerUI_text[this_]).show()
-endfunction
+        if this.time <= 0 then
+            set lj_int = this
+            call Signal(this.timeout).emit()
+        endif
+    endmethod
 
-function s__TimerUI_stop takes integer this_ returns nothing
-    set s__uiElement_isPeriodic[this_] = false
-    call sc__TimerUI_hide(this_)
-endfunction
+    static method onTimeout takes nothing returns nothing
+        local TimerUI obj = lj_int
+        call obj.hide()
+        set obj.isPeriodic = false
+    endmethod
 
-//Generated allocator of TimerUI
-function s__TimerUI__allocate takes nothing returns integer
-    local integer this_ = si__uiElement_F
-    if this_ != 0 then
-        set si__uiElement_F = si__uiElement_V[this_]
-    else
-        set si__uiElement_I = si__uiElement_I + 1
-        set this_ = si__uiElement_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    method show takes nothing returns nothing
+        call Text(this.text).show()
+    endmethod
 
-    set s__uiElement_parent[this_] = 0
-    set s__uiElement_isHovering[this_] = false
-    set s__uiElement_isPreviousHovered[this_] = false
-    set s__uiElement_isPeriodic[this_] = false
-    set si__uiElement_type[this_] = 43
+    method stop takes nothing returns nothing
+        set this.isPeriodic = false
+        call this.hide()
+    endmethod
+endstruct
 
-    set s__uiElement_isPeriodic[this_] = true
-    set si__uiElement_V[this_] = -1
-    return this_
-endfunction
-
-//Generated method caller for TimerUI.createFrame
-function sc__TimerUI_createFrame takes string id, integer parent, real time, Vector2 pos returns integer
-    set f__arg_string1 = id
-    set f__arg_integer1 = parent
-    set f__arg_real1 = time
-    set f__arg_integer2 = pos
-    call TriggerEvaluate(st__TimerUI_createFrame)
-    return f__result_integer
-endfunction
-
-//Generated method caller for TimerUI.hide
-function sc__TimerUI_hide takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_hide[43])
-endfunction
-
-//Generated method caller for TimerUI.make
-function sc__TimerUI_make takes string id returns integer
-    set f__arg_string1 = id
-    call TriggerEvaluate(st__TimerUI_make)
-    return f__result_integer
-endfunction
-
-//Generated method caller for TimerUI.onPeriodic
-function sc__TimerUI_onPeriodic takes integer this_, real period returns nothing
-    set f__arg_this = this_
-    set f__arg_real1 = period
-    call TriggerEvaluate(st__uiElement_onPeriodic[43])
-endfunction
-
-//Generated method caller for TimerUI.show
-function sc__TimerUI_show takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_show[43])
-endfunction
-
-//Generated method caller for TimerUI.stop
-function sc__TimerUI_stop takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__TimerUI_stop)
-endfunction
-
-function sa__TimerUI_onPeriodic takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local real period = f__arg_real1
-    set s__TimerUI_time[this_] = s__TimerUI_time[this_] - period
-    call Text(s__TimerUI_text[this_]).setText(R2SW(s__TimerUI_time[this_], 0, 2))
-    if s__TimerUI_time[this_] <= 0 then
-        set lj_int = this_
-        call Signal(s__TimerUI_timeout[this_]).emit()
-    endif
-    return true
-endfunction
-
-function sa__TimerUI_createFrame takes nothing returns boolean
-    local string id = f__arg_string1
-    local integer parent = f__arg_integer1
-    local real time = f__arg_real1
-    local Vector2 pos = f__arg_integer2
-    local integer obj = sc__TimerUI_make(id)
-    set s__TimerUI_text[obj] = Text.make("TimerText|" + id, parent, R2SW(time, 0, 2), pos)
-    set s__TimerUI_time[obj] = time
-    set s__TimerUI_timeout[obj] = Signal.make("TimerTimeout|" + id)
-    call Signal(s__TimerUI_timeout[obj]).connect("s__TimerUI_onTimeout")
-    call sc__TimerUI_show(obj)
-    set f__result_integer = obj
-    return true
-endfunction
-
-function sa__TimerUI_stop takes nothing returns boolean
-    local integer this_ = f__arg_this
-    set s__uiElement_isPeriodic[this_] = false
-    call sc__TimerUI_hide(this_)
-    return true
-endfunction
-
-function sa__TimerUI_show takes nothing returns boolean
-    local integer this_ = f__arg_this
-    call Text(s__TimerUI_text[this_]).show()
-    return true
-endfunction
-
-function sa__TimerUI_hide takes nothing returns boolean
-    local integer this_ = f__arg_this
-    call Text(s__TimerUI_text[this_]).hide()
-    return true
-endfunction
-
-function sa__TimerUI_make takes nothing returns boolean
-    local string id = f__arg_string1
-    local integer obj = s__TimerUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    set f__result_integer = obj
-    return true
+// Обёртки: метод структуры нельзя назвать строкой (ExecuteFunc, Signal.connect,
+// Spell.onLoopMethod), её имя знает только сборка (см. README, «Шаг 5»).
+function TimerUI_onTimeout takes nothing returns nothing
+    call TimerUI.onTimeout()
 endfunction

@@ -1,94 +1,44 @@
-function s__manaExp_onCast takes integer this_, spellData data returns nothing
-    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * data.level
+struct manaExp extends customSpell
+    integer BASE_DAMAGE = 25
+    integer DAMAGE_PER_LEVEL = 75
+    real RANGE = 400.
+    string EFFECT_PATH = "Abilities\\Spells\\Undead\\ReplenishMana\\ReplenishManaCaster.mdl"
+    string TARGET_EFFECT_PATH = "Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl"
 
-    local group g = CreateGroup()
-    local boolexpr filter
-    local unit dummy
+    method onCast takes spellData data returns nothing
+        local real damage = this.BASE_DAMAGE + this.DAMAGE_PER_LEVEL * data.level
 
-    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , data.caster , "overhead" , 1. , 1.)
+        local group g = CreateGroup()
+        local boolexpr filter
+        local unit dummy
 
-    set lj_unit = data.caster
-    set filter = Filter(function enemyLifeFilter)
-    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__manaExp_RANGE[this_], filter)
-    loop
-        set dummy = FirstOfGroup(g)
-        exitwhen dummy == null
-        call dealSpellDamage(data.caster , dummy , damage)
-        call instantEffectTarget(s__manaExp_TARGET_EFFECT_PATH[this_] , dummy , "origin" , 1.)
-        call GroupRemoveUnit(g, dummy)
-    endloop
+        call timedEffectTarget(this.EFFECT_PATH , data.caster , "overhead" , 1. , 1.)
 
-    call DestroyGroup(g)
-    call DestroyBoolExpr(filter)
+        set lj_unit = data.caster
+        set filter = Filter(function enemyLifeFilter)
+        call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), this.RANGE, filter)
+        loop
+            set dummy = FirstOfGroup(g)
+            exitwhen dummy == null
+            call dealSpellDamage(data.caster , dummy , damage)
+            call instantEffectTarget(this.TARGET_EFFECT_PATH , dummy , "origin" , 1.)
+            call GroupRemoveUnit(g, dummy)
+        endloop
 
-endfunction
+        call DestroyGroup(g)
+        call DestroyBoolExpr(filter)
 
-//Generated allocator of manaExp
-function s__manaExp__allocate takes nothing returns integer
-    local integer this_ = si__customSpell_F
-    if this_ != 0 then
-        set si__customSpell_F = si__customSpell_V[this_]
-    else
-        set si__customSpell_I = si__customSpell_I + 1
-        set this_ = si__customSpell_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    endmethod
 
-    set s__customSpell_isPeriodic[this_] = false
-    set s__customSpell_needAbilityForDeath[this_] = true
-    set s__customSpell_periodicTime[this_] = 0.
-    set s__customSpell_currentPeriodicTime[this_] = 0.
-    set si__customSpell_type[this_] = 31
+    static method make takes integer abilityId returns manaExp
+        local manaExp obj = manaExp.allocate()
+        set obj.abilityId = abilityId
+        call SaveInteger(hash, StringHash("customSpell" + "|" + I2S(CUSTOM_SPELLS_COUNT)), StringHash("customSpellObj"), obj)
+        set CUSTOM_SPELLS_COUNT = CUSTOM_SPELLS_COUNT + 1
+        return obj
+    endmethod
 
-    set s__manaExp_BASE_DAMAGE[this_] = 25
-    set s__manaExp_DAMAGE_PER_LEVEL[this_] = 75
-    set s__manaExp_RANGE[this_] = 400.
-    set s__manaExp_EFFECT_PATH[this_] = "Abilities\\Spells\\Undead\\ReplenishMana\\ReplenishManaCaster.mdl"
-    set s__manaExp_TARGET_EFFECT_PATH[this_] = "Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl"
-    set si__customSpell_V[this_] = -1
-    return this_
-endfunction
-
-function s__manaExp_make takes integer abilityId returns integer
-    local integer obj = s__manaExp__allocate()
-    set s__customSpell_abilityId[obj] = abilityId
-    call SaveInteger(hash, StringHash("customSpell" + "|" + I2S(CUSTOM_SPELLS_COUNT)), StringHash("customSpellObj"), obj)
-    set CUSTOM_SPELLS_COUNT = CUSTOM_SPELLS_COUNT + 1
-    return obj
-endfunction
-
-function s__manaExp_onInit takes nothing returns nothing
-    call s__manaExp_make('AZ01')
-endfunction
-
-function sa__manaExp_onCast takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local spellData data = f__arg_integer1
-    local real damage = s__manaExp_BASE_DAMAGE[this_] + s__manaExp_DAMAGE_PER_LEVEL[this_] * data.level
-    local group g = CreateGroup()
-    local boolexpr filter
-    local unit dummy
-    call timedEffectTarget(s__manaExp_EFFECT_PATH[this_] , data.caster , "overhead" , 1. , 1.)
-    set lj_unit = data.caster
-    set filter = Filter(function enemyLifeFilter)
-    call GroupEnumUnitsInRange(g, data.targetPos.getX(), data.targetPos.getY(), s__manaExp_RANGE[this_], filter)
-    loop
-        set dummy = FirstOfGroup(g)
-        exitwhen dummy == null
-        call dealSpellDamage(data.caster , dummy , damage)
-        call instantEffectTarget(s__manaExp_TARGET_EFFECT_PATH[this_] , dummy , "origin" , 1.)
-        call GroupRemoveUnit(g, dummy)
-    endloop
-    call DestroyGroup(g)
-    call DestroyBoolExpr(filter)
-    return true
-endfunction
-
-//Generated method caller for manaExp.onCast
-function sc__manaExp_onCast takes integer this_, integer data returns nothing
-    set f__arg_this = this_
-    set f__arg_integer1 = data
-    call TriggerEvaluate(st__customSpell_onCast[31])
-endfunction
+    static method init takes nothing returns nothing
+        call manaExp.make('AZ01')
+    endmethod
+endstruct

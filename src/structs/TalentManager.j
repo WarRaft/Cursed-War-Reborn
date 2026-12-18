@@ -18,7 +18,7 @@ struct TalentManager
             set talent = TalentManager.get(i)
             exitwhen i > TALENTS_COUNT
 
-            if s__Talent_isActive[talent] then
+            if Talent(talent).isActive then
                 set availableTalents[index] = talent
                 set index = index + 1
             endif
@@ -48,6 +48,6 @@ struct TalentManager
             call SetPlayerName(user.playerObj, "Фута-демон")
         endif
 
-        call sc__Talent_pick(talent, user)
+        call Talent(talent).pick(user)
     endmethod
 endstruct

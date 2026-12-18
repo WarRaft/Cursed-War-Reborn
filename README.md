@@ -99,10 +99,10 @@
 wc3.bni          проект wc3-rs: игра, корни, код, линт
 root/            файлы карты (World Editor): объекты, ландшафт, импорт
 src/             код карты (jass-vm)
-  libraries/     библиотеки и скоупы: libUnit.j, libSpawn.j, holyBolt.j, TimerUI.j … (200)
-  structs/       структуры: User.j, Spell.j, periodicSpell.j … (23; 17 уже vJASS `struct`)
+  libraries/     библиотеки, скоупы и структуры-наследники (TimerUI, holyBolt …): libUnit.j, libSpawn.j, holyBolt.j, TimerUI.j … (200)
+  structs/       корневые структуры vJASS: User.j, Spell.j, uiElement.j, customSpell.j … (23)
   globals.j      глобалки, которые нужны нескольким файлам
-  vjass.j        служебное JassHelper: jasshelper__initstructs, _prototype
+  structsInit.j  инициализация структур в порядке JassHelper
   map.j          main и config (остальное World Editor сборка делает сама)
 natives/         декларации нативок, которые должен дать движок
 build/map.w3x    результат сборки (не в репозитории)
@@ -410,6 +410,72 @@ JassHelper хранит `string array triggers[32]` в двух глобалка
   запись в игре молча теряется. JassHelper тут ограничивал `this > 254` и
   возвращал 0. Предел должен быть `8191 / размер`. Ни `code_check`, ни сборка
   об этом не предупреждают.
+
+### Шаг 5: иерархии (`uiElement`, `customSpell`, `Talent`)
+
+Подняты три иерархии: `uiElement` и 9 окон UI, `customSpell` и 6 заклинаний,
+`Talent` и `capitalist`. Методы, которые JassHelper вызывал через
+`TriggerEvaluate(st__P_m[тип])`, стали `stub method` родителя с прежним значением
+по умолчанию (`conditions` → `true`, `isHovered` → `false`) и `method` у детей.
+Сгенерированный код JassHelper (`vjass.j`: `jasshelper__initstructs`,
+неиспользуемый функциональный интерфейс `_prototype205`, `sx__`-исполнители) удалён.
+Теперь все 39 структур — vJASS, а в коде нет ни одного имени `s__`/`sc__`/`st__`.
+
+Что пришлось сделать руками и почему:
+- **Обёртки вместо строковых имён методов.** Карта передаёт методы строкой:
+  `ExecuteFunc("s__TalentsUI_makeAttButtons")`, `Signal.connect("s__TimerUI_onTimeout")`,
+  `spell.onLoopMethod = "s__obelisk_onPeriodicActions"`. После подъёма функции с
+  таким именем создаёт только сборка: в игре строка сработает, но `code_check`
+  видит `unknown-name` (10 ошибок), а `jass_rename` и поиск ссылок эту связь не
+  видят. Поэтому для 13 статических методов рядом со структурой стоят обычные
+  функции (`function TimerUI_onTimeout … call TimerUI.onTimeout()`), и строки
+  называют их. **Проблема инструмента:** у vJASS нет способа назвать метод
+  строкой, а линтер не знает, как сборка назовёт метод. Нужно одно из двух:
+  линтер признаёт `"s__S_m"` (имя, которое даст сборка), или синтаксис вроде
+  `ExecuteFunc(S.m.name)`, который сборка заменит строкой. Тогда обёртки не
+  нужны, а переименование видит связь.
+- **Значения по умолчанию у наследников.** `StatsUI`, `TimerUI`,
+  `WaitForPlayersUI`, `RaceButtonUI`, `TalentButtonUI`, `capitalist`, `monolith`,
+  `wonderfulStream` ставят унаследованным полям свои значения (`isPeriodic = true`).
+  JassHelper вписывал их в аллокатор, а в vJASS у наследника так нельзя. Поэтому у
+  этих структур есть `static method allocateWithDefaults`, который вызывается
+  вместо `allocate()`.
+- **Порядок `onInit`.** Сборка вызывает `static method onInit` в `main`
+  по алфавиту (`QRCodeUI, RacesUI, StatsUI, TalentsUI …`), а JassHelper вызывал
+  их в порядке объявления (`holyBolt, electroShield, …, QRCodeUI, TalentsUI,
+  RacesUI …`). От порядка зависят номера заклинаний и порядок окон UI, а
+  `jass_state` порядок создания фреймов не показывает. Поэтому методы названы
+  `init`, а `structsInit.j` вызывает их в прежнем порядке.
+
+Проверка через MCP: `code_check` — 0 проблем (320 файлов), сборка без ошибок.
+`jass_tree` (`anonymize: all`): изменились индексы полей-массивов, строки с
+именами обёрток, вызовы `sc__X_m` стали виртуальными вызовами (тот же объект и
+та же реализация), сгенерированный код. `jass_state` против прежней сборки:
+`other_calls` пуст, глобалки те же, кроме `KeySpan` (см. ниже).
+
+Чего не хватило (баги и пробелы инструментов):
+- **Диспетчер `stub`-метода в сборке не задаёт результат по умолчанию.** JassHelper
+  перед `TriggerEvaluate` писал `set f__result_boolean = false`, поэтому вызов на
+  нулевом объекте или на типе без реализации давал значение по умолчанию.
+  `wcb__d_uiElement_isHovered` сразу возвращает `wcb__dr_…`, и при первом таком
+  вызове это чтение неинициализированной глобалки: в игре поток обрывается.
+  `jass_state` это поймал: `Unset { function: "wcb__d_uiElement_isHovered" }`.
+  Нужно присваивать результату тело `stub`-метода или его значение по умолчанию.
+- **Сборка вызывает `onInit` по алфавиту**, а не в порядке объявления и
+  `requires`, как JassHelper (см. выше).
+- **`jass_state`: `StringHash` возвращает 0.** Поэтому все строковые ключи
+  hashtable слипаются: `LoadInteger(hash, StringHash("customUI|" + I2S(i)), …)`
+  у хоста даёт 0 для каждого `i`, и из-за этого с новой сборкой падает
+  `libCustomUi_mouseActions`. Половина карты держит объекты в hashtable по
+  строкам, так что `StringHash` нужно считать по-настоящему (алгоритм известен).
+- **`jass_state` не следит за порядком.** Порядок `onInit` поменял номера
+  объектов, а `with` показал это как «другие значения» глобалок
+  (`s__customSpell_abilityId[1]`…), а не как перестановку. Порядок создания
+  фреймов (memhack-нативки) не виден вовсе.
+- **Подъёмник — снова агентский скрипт.** Наследование, `stub` с умолчаниями,
+  поля-массивы у наследников (`kthis`), `sx__`, `onInit`, переопределённые
+  значения по умолчанию — всё это должен уметь инструмент «поднять структуры
+  JassHelper» (см. шаг 3).
 
 ### Что мог бы ловить линт (агент проверял это своими скриптами)
 

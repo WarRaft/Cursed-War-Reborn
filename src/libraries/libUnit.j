@@ -190,39 +190,10 @@ function reviveUnit takes unit target, string effectPath returns unit
     return bj_lastCreatedUnit
 endfunction
 
-string s__electroShield_EFFECT_PATH = "Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl"
-
 function anyLifeFilterWithCaster takes nothing returns boolean
     local unit f = GetFilterUnit()
     local boolean result = not IsUnitType(f, UNIT_TYPE_STRUCTURE) and UnitAlive(f)
     return result
-endfunction
-
-// import "heroes/farseer/electroBarrier.vj"
-function s__electroShield_onLoopActions takes nothing returns nothing
-    local periodicSpell ps = periodicSpell.structFromTimer(bj_timer)
-    local Spell spell = ps.spellStruct
-    local User user = User.get(getOwnerId(spell.caster))
-    local boolexpr filter = null
-
-    if user.hasSoloHero() then
-        set lj_unit = spell.caster
-        set filter = Filter(function enemyLifeFilter)
-    else
-        set filter = Filter(function anyLifeFilterWithCaster)
-    endif
-
-    if spell.target != null and not UnitAlive(spell.target) then
-        set spell.vector = Vector2.makeFromPoint(spell.vector.getX(), spell.vector.getY())
-        set spell.target = null
-        call DestroyEffect(spell.eff)
-        set spell.eff = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, spell.vector.getX(), spell.vector.getY())
-    endif
-
-    call dealSpellDamageAround(spell.caster , spell.damage , false , s__electroShield_EFFECT_PATH , spell.vector.getX() , spell.vector.getY() , spell.range , filter)
-
-    call DestroyBoolExpr(filter)
-
 endfunction
 
 function onTimedInvulEnd takes nothing returns nothing
@@ -259,77 +230,4 @@ endfunction
 
 function unitHasAbility takes unit u, integer id returns boolean
     return GetUnitAbilityLevel(u, id) > 0
-endfunction
-
-//Generated allocator of electroShield
-function s__electroShield__allocate takes nothing returns integer
-    local integer this_ = si__customSpell_F
-    if this_ != 0 then
-        set si__customSpell_F = si__customSpell_V[this_]
-    else
-        set si__customSpell_I = si__customSpell_I + 1
-        set this_ = si__customSpell_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
-
-    set s__customSpell_isPeriodic[this_] = false
-    set s__customSpell_needAbilityForDeath[this_] = true
-    set s__customSpell_periodicTime[this_] = 0.
-    set s__customSpell_currentPeriodicTime[this_] = 0.
-    set si__customSpell_type[this_] = 29
-
-    set s__electroShield_BASE_DAMAGE[this_] = 0.15
-    set s__electroShield_DAMAGE_PER_LEVEL[this_] = 0.15
-    set s__electroShield_RANGE[this_] = 150.
-    set s__electroShield_TIME[this_] = 40.
-    set si__customSpell_V[this_] = -1
-    return this_
-endfunction
-
-function s__electroShield_make takes integer abilityId returns integer
-    local integer obj = s__electroShield__allocate()
-    set s__customSpell_abilityId[obj] = abilityId
-    call SaveInteger(hash, StringHash("customSpell" + "|" + I2S(CUSTOM_SPELLS_COUNT)), StringHash("customSpellObj"), obj)
-    set CUSTOM_SPELLS_COUNT = CUSTOM_SPELLS_COUNT + 1
-    return obj
-endfunction
-
-function s__electroShield_onInit takes nothing returns nothing
-    call s__electroShield_make('A00P')
-endfunction
-
-function sa__electroShield_onCast takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local spellData data = f__arg_integer1
-    local Spell spell = Spell.make()
-    set spell.caster = data.caster
-    set spell.target = data.target
-    set spell.damage = s__electroShield_BASE_DAMAGE[this_] + s__electroShield_DAMAGE_PER_LEVEL[this_] * data.level
-    set spell.range = s__electroShield_RANGE[this_]
-    set spell.isDispersible = true
-    set spell.time = s__electroShield_TIME[this_]
-    set spell.periodic = .03
-    set spell.isExpired = true
-    set spell.onLoopMethod = "s__electroShield_onLoopActions"
-    if spell.target != null then
-        if IsUnitType(spell.target, UNIT_TYPE_HERO) then
-            set spell.time = spell.time * 0.5
-        endif
-        set spell.vector = data.targetPos
-        set spell.eff = AddSpecialEffectTarget(s__electroShield_GENERATOR_EFF_PATH, spell.target, "origin")
-    else
-        set spell.vector = data.pointPos
-        set spell.eff = AddSpecialEffect(s__electroShield_GENERATOR_EFF_PATH, spell.vector.getX(), spell.vector.getY())
-    endif
-    call periodicSpell.newWithStruct(spell)
-    return true
-endfunction
-
-//Generated method caller for electroShield.onCast
-function sc__electroShield_onCast takes integer this_, integer data returns nothing
-    set f__arg_this = this_
-    set f__arg_integer1 = data
-    call TriggerEvaluate(st__customSpell_onCast[29])
 endfunction

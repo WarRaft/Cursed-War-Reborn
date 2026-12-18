@@ -2,14 +2,14 @@ real UI_PERIODIC_TIME = .1
 boolean KeySpan
 
 function libCustomUi_onPeriodicActions takes nothing returns nothing
-    local integer el = 0
+    local uiElement el = 0
     local integer i = 0
 
     loop
         exitwhen i >= CUSTOM_UI_ELEMENTS_COUNT
         set el = LoadInteger(hash, StringHash("customUI" + "|" + I2S(i)), StringHash("customUIObj"))
-        if s__uiElement_isPeriodic[el] then
-            call sc__uiElement_onPeriodic(el, UI_PERIODIC_TIME)
+        if el.isPeriodic then
+            call el.onPeriodic(UI_PERIODIC_TIME)
         endif
         set i = i + 1
     endloop
@@ -30,7 +30,7 @@ function libCustomUi_makeSyncUnits takes nothing returns nothing
 endfunction
 
 function libCustomUi_onInitUI takes nothing returns nothing
-    local integer el = 0
+    local uiElement el = 0
     local integer i = 0
 
     call LoadTOCFile("uitoc.toc")
@@ -39,14 +39,14 @@ function libCustomUi_onInitUI takes nothing returns nothing
     loop
         exitwhen i >= CUSTOM_UI_ELEMENTS_COUNT
         set el = LoadInteger(hash, StringHash("customUI" + "|" + I2S(i)), StringHash("customUIObj"))
-        call sc__uiElement_onUIInit(el)
+        call el.onUIInit()
         set i = i + 1
     endloop
 endfunction
 
 function libCustomUi_mouseActions takes nothing returns nothing
     //.36 
-    local integer el = 0
+    local uiElement el = 0
     local integer pid = 0
     local integer eid = 0
 
@@ -57,20 +57,20 @@ function libCustomUi_mouseActions takes nothing returns nothing
         loop
             exitwhen pid == 6
             if GetLocalPlayer() == Player(pid) then
-                if sc__uiElement_isHovered(el) then
+                if el.isHovered() then
                     set lj_int3 = pid
-                    set s__uiElement_isPreviousHovered[el] = true
-                    call sc__uiElement_onHover(el)
+                    set el.isPreviousHovered = true
+                    call el.onHover()
 
                     if IsKeyPressed(0x01) and KeySpan then
                         set lj_int3 = pid
-                        call sc__uiElement_onClick(el)
+                        call el.onClick()
                         set KeySpan = false
                     endif
 
-                elseif s__uiElement_isPreviousHovered[el] then
-                    set s__uiElement_isPreviousHovered[el] = false
-                    call sc__uiElement_onUnhover(el)
+                elseif el.isPreviousHovered then
+                    set el.isPreviousHovered = false
+                    call el.onUnhover()
                 endif
             endif
             set pid = pid + 1

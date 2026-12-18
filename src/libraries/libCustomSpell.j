@@ -1,15 +1,15 @@
 function libCustomSpell_onCastActions takes nothing returns nothing
-    local integer spell = 0
+    local customSpell spell = 0
     local spellData data = 0
     local integer i = 0
 
     loop
         exitwhen i >= CUSTOM_SPELLS_COUNT
         set spell = LoadInteger(hash, StringHash("customSpell" + "|" + I2S(i)), StringHash("customSpellObj"))
-        if GetSpellAbilityId() == s__customSpell_abilityId[spell] and sc__customSpell_conditions(spell) then
+        if GetSpellAbilityId() == spell.abilityId and spell.conditions() then
 
             set data = spellData.allocate()
-            set data.abilityId = s__customSpell_abilityId[spell]
+            set data.abilityId = spell.abilityId
             set data.caster = GetTriggerUnit()
             set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
             set data.target = GetSpellTargetUnit()
@@ -19,7 +19,7 @@ function libCustomSpell_onCastActions takes nothing returns nothing
             set data.user = User.get(getOwnerId(data.caster))
             set data.isTargetAlly = isUnitAlly(data.caster , data.target)
 
-            call sc__customSpell_onCast(spell, data)
+            call spell.onCast(data)
         endif
         set i = i + 1
     endloop
@@ -32,7 +32,7 @@ endfunction
 function libCustomSpell_onPeriodicActions takes nothing returns nothing
     local group g = CreateGroup()
     local boolexpr filter = null
-    local integer spell = 0
+    local customSpell spell = 0
     local spellData data = 0
     local integer i = 0
     local unit dummy
@@ -40,25 +40,25 @@ function libCustomSpell_onPeriodicActions takes nothing returns nothing
     loop
         exitwhen i >= CUSTOM_SPELLS_COUNT
         set spell = LoadInteger(hash, StringHash("customSpell" + "|" + I2S(i)), StringHash("customSpellObj"))
-        if s__customSpell_isPeriodic[spell] then
-            set s__customSpell_currentPeriodicTime[spell] = s__customSpell_currentPeriodicTime[spell] - 0.1
-            if s__customSpell_currentPeriodicTime[spell] <= 0 then
-                set s__customSpell_currentPeriodicTime[spell] = s__customSpell_periodicTime[spell]
+        if spell.isPeriodic then
+            set spell.currentPeriodicTime = spell.currentPeriodicTime - 0.1
+            if spell.currentPeriodicTime <= 0 then
+                set spell.currentPeriodicTime = spell.periodicTime
 
-                set lj_int = s__customSpell_abilityId[spell]
+                set lj_int = spell.abilityId
                 set filter = Filter(function libCustomSpell_hasSpellFilter)
                 call GroupEnumUnitsInRange(g, 0, 0, 999999999, filter)
                 loop
                     set dummy = FirstOfGroup(g)
                     exitwhen dummy == null
-                    if sc__customSpell_periodicConditions(spell, dummy) then
+                    if spell.periodicConditions(dummy) then
                         set data = spellData.allocate()
-                        set data.abilityId = s__customSpell_abilityId[spell]
+                        set data.abilityId = spell.abilityId
                         set data.caster = dummy
                         set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
                         set data.user = User.get(getOwnerId(data.caster))
 
-                        call sc__customSpell_onPeriodic(spell, data)
+                        call spell.onPeriodic(data)
                     endif
                     call GroupRemoveUnit(g, dummy)
                 endloop
@@ -73,22 +73,22 @@ function libCustomSpell_onPeriodicActions takes nothing returns nothing
 endfunction
 
 function libCustomSpell_onDeathActions takes nothing returns nothing
-    local integer spell = 0
+    local customSpell spell = 0
     local spellData data = 0
     local integer i = 0
 
     loop
         exitwhen i >= CUSTOM_SPELLS_COUNT
         set spell = LoadInteger(hash, StringHash("customSpell" + "|" + I2S(i)), StringHash("customSpellObj"))
-        if not s__customSpell_needAbilityForDeath[spell] or GetUnitAbilityLevel(GetTriggerUnit(), s__customSpell_abilityId[spell]) > 0 and sc__customSpell_deathConditions(spell, GetTriggerUnit()) then
+        if not spell.needAbilityForDeath or GetUnitAbilityLevel(GetTriggerUnit(), spell.abilityId) > 0 and spell.deathConditions(GetTriggerUnit()) then
 
             set data = spellData.allocate()
-            set data.abilityId = s__customSpell_abilityId[spell]
+            set data.abilityId = spell.abilityId
             set data.caster = GetTriggerUnit()
             set data.level = GetUnitAbilityLevel(data.caster, data.abilityId)
             set data.user = User.get(getOwnerId(data.caster))
 
-            call sc__customSpell_onDeath(spell, data)
+            call spell.onDeath(data)
         endif
         set i = i + 1
     endloop

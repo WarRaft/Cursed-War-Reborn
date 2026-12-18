@@ -1,174 +1,105 @@
-integer si__RacesUI_arrI = 0
-integer si__RacesUI_arrN = 0
-integer array si__RacesUI_arr
-integer array si__RacesUI_arrV
-trigger st__RacesUI_getByStrId
-function s__RacesUI_hide takes integer this_ returns nothing
-    local integer i = 0
+struct RacesUI extends uiElement
+    integer bg
+    integer title
+    integer name
+    integer description
+    integer array btns[64]
 
-    call Background(s__RacesUI_bg[this_]).hide()
-    call Title(s__RacesUI_title[this_]).hide()
-    call Title(s__RacesUI_name[this_]).hide()
-    call Text(s__RacesUI_description[this_]).hide()
+    method hide takes nothing returns nothing
+        local integer i = 0
 
-    loop
-        exitwhen i > PICK_FRAMES_COUNT
-        call sc__RaceButtonUI_hide(s___RacesUI_btns[s__RacesUI_btns[this_] + i])
-        set i = i + 1
-    endloop
-endfunction
+        call Background(this.bg).hide()
+        call Title(this.title).hide()
+        call Title(this.name).hide()
+        call Text(this.description).hide()
 
-function s__RacesUI_onUIInit takes integer this_ returns nothing
-    set s__RacesUI_bg[this_] = Background.make("RacesBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.4, .3))
-    set s__RacesUI_title[this_] = Title.make("RacesTitle", Background(s__RacesUI_bg[this_]).frame, "ВЫБОР РАСЫ", Vector2.makeFromPoint(.32, .5))
-    set s__RacesUI_name[this_] = Title.make("RaceName", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .3))
-    set s__RacesUI_description[this_] = Text.make("RaceDescription", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .28))
-    call SetCLayoutFrameWidth(Text(s__RacesUI_description[this_]).frame , .35)
+        loop
+            exitwhen i > PICK_FRAMES_COUNT
+            call RaceButtonUI(this.btns[i]).hide()
+            set i = i + 1
+        endloop
+    endmethod
 
-    set lj_int = this_
-    call ExecuteFunc("s__RacesUI_makeButtons")
+    method onUIInit takes nothing returns nothing
+        set this.bg = Background.make("RacesBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.4, .3))
+        set this.title = Title.make("RacesTitle", Background(this.bg).frame, "ВЫБОР РАСЫ", Vector2.makeFromPoint(.32, .5))
+        set this.name = Title.make("RaceName", Background(this.bg).frame, "???", Vector2.makeFromPoint(.225, .3))
+        set this.description = Text.make("RaceDescription", Background(this.bg).frame, "???", Vector2.makeFromPoint(.225, .28))
+        call SetCLayoutFrameWidth(Text(this.description).frame , .35)
 
-    set lj_selector = Selector.make("raceSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
+        set lj_int = this
+        call ExecuteFunc("RacesUI_makeButtons")
 
-    call sc__RacesUI_hide(this_)
-endfunction
+        set lj_selector = Selector.make("raceSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
 
-function s__RacesUI_show takes integer this_ returns nothing
-    local integer i = 0
+        call this.hide()
+    endmethod
 
-    call Background(s__RacesUI_bg[this_]).show()
-    call Title(s__RacesUI_title[this_]).show()
+    method show takes nothing returns nothing
+        local integer i = 0
 
-    loop
-        exitwhen i > PICK_FRAMES_COUNT
-        call sc__RaceButtonUI_show(s___RacesUI_btns[s__RacesUI_btns[this_] + i])
-        set i = i + 1
-    endloop
-endfunction
+        call Background(this.bg).show()
+        call Title(this.title).show()
 
-function s__RacesUI_updateInfo takes integer this_, integer raceId returns nothing
-    call Title(s__RacesUI_name[this_]).setText(s__RaceTitle[raceId])
-    call Text(s__RacesUI_description[this_]).setText(s__RaceDesc[raceId])
+        loop
+            exitwhen i > PICK_FRAMES_COUNT
+            call RaceButtonUI(this.btns[i]).show()
+            set i = i + 1
+        endloop
+    endmethod
 
-    call Title(s__RacesUI_name[this_]).show()
-    call Text(s__RacesUI_description[this_]).show()
-endfunction
+    method updateInfo takes integer raceId returns nothing
+        call Title(this.name).setText(s__RaceTitle[raceId])
+        call Text(this.description).setText(s__RaceDesc[raceId])
 
-//Generated method caller for RacesUI.hide
-function sc__RacesUI_hide takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_hide[39])
-endfunction
+        call Title(this.name).show()
+        call Text(this.description).show()
+    endmethod
 
-//Generated method caller for RacesUI.onUIInit
-function sc__RacesUI_onUIInit takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onUIInit[39])
-endfunction
+    static method make takes string id returns RacesUI
+        local RacesUI obj = RacesUI.allocate()
+        set obj.id = id
+        call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
+        call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
+        set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
+        return obj
+    endmethod
 
-//Generated method caller for RacesUI.show
-function sc__RacesUI_show takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_show[39])
-endfunction
+    static method init takes nothing returns nothing
+        call RacesUI.make("RaceWindow")
+    endmethod
 
-//Generated allocator of RacesUI
-function s__RacesUI__allocate takes nothing returns integer
-    local integer kthis
-    local integer this_ = si__uiElement_F
-    if this_ != 0 then
-        set si__uiElement_F = si__uiElement_V[this_]
-    else
-        set si__uiElement_I = si__uiElement_I + 1
-        set this_ = si__uiElement_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    static method makeButtons takes nothing returns nothing
+        local RacesUI obj = lj_int
 
-    set s__uiElement_parent[this_] = 0
-    set s__uiElement_isHovering[this_] = false
-    set s__uiElement_isPreviousHovered[this_] = false
-    set s__uiElement_isPeriodic[this_] = false
-    set si__uiElement_type[this_] = 39
-    if si__RacesUI_arrN == 0 then
-        set si__RacesUI_arrI = si__RacesUI_arrI + 1
-        set kthis = si__RacesUI_arrI
-        if kthis > 126 then
-            set si__uiElement_V[this_] = si__uiElement_F
-            set si__uiElement_F = this_
-            return 0
-        endif
-    else
-        set kthis = si__RacesUI_arrV[si__RacesUI_arrN]
-        set si__RacesUI_arrN = si__RacesUI_arrN - 1
-    endif
-    set si__RacesUI_arr[this_] = kthis
-    set s__RacesUI_btns[this_] = (kthis - 1) * 64
-    set si__uiElement_V[this_] = -1
-    return this_
-endfunction
+        local integer i = 0
+        local real x = .255
+        local real y = .455
 
-function s__RacesUI_make takes string id returns integer
-    local integer obj = s__RacesUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    return obj
-endfunction
+        loop
+            exitwhen i == PICK_FRAMES_COUNT
+            set lj_int2 = i
+            set lj_int3 = Background(obj.bg).frame
+            set lj_real = x
+            set lj_real2 = y
 
-function s__RacesUI_onInit takes nothing returns nothing
-    call s__RacesUI_make("RaceWindow")
-endfunction
+            call ExecuteFunc("RaceButtonUI_createFrame")
 
-function sa__RacesUI__disposeArrays takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer kthis
-    set si__RacesUI_arrN = si__RacesUI_arrN + 1
-    set kthis = si__RacesUI_arr[this_]
-    set si__RacesUI_arrV[si__RacesUI_arrN] = kthis
-    return true
-endfunction
+            set obj.btns[i] = lj_int2
+            set uiElement(obj.btns[i]).parent = obj
 
-function sa__RacesUI_onUIInit takes nothing returns boolean
-    local integer this_ = f__arg_this
-    set s__RacesUI_bg[this_] = Background.make("RacesBg", Vector2.makeFromPoint(.4, .365), Vector2.makeFromPoint(.4, .3))
-    set s__RacesUI_title[this_] = Title.make("RacesTitle", Background(s__RacesUI_bg[this_]).frame, "ВЫБОР РАСЫ", Vector2.makeFromPoint(.32, .5))
-    set s__RacesUI_name[this_] = Title.make("RaceName", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .3))
-    set s__RacesUI_description[this_] = Text.make("RaceDescription", Background(s__RacesUI_bg[this_]).frame, "???", Vector2.makeFromPoint(.225, .28))
-    call SetCLayoutFrameWidth(Text(s__RacesUI_description[this_]).frame , .35)
-    set lj_int = this_
-    call ExecuteFunc("s__RacesUI_makeButtons")
-    set lj_selector = Selector.make("raceSelector", Vector2.makeFromPoint(.0, .0), Vector2.makeFromPoint(.05, .05))
-    call sc__RacesUI_hide(this_)
-    return true
-endfunction
+            set x = x + .041
+            if i == 7 or i == 15 or i == 23 then
+                set y = y - .041
+                set x = .255
+            endif
+            set i = i + 1
+        endloop
+    endmethod
+endstruct
 
-function sa__RacesUI_hide takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer i = 0
-    call Background(s__RacesUI_bg[this_]).hide()
-    call Title(s__RacesUI_title[this_]).hide()
-    call Title(s__RacesUI_name[this_]).hide()
-    call Text(s__RacesUI_description[this_]).hide()
-    loop
-        exitwhen i > PICK_FRAMES_COUNT
-        call sc__RaceButtonUI_hide(s___RacesUI_btns[s__RacesUI_btns[this_] + i])
-        set i = i + 1
-    endloop
-    return true
-endfunction
-
-function sa__RacesUI_show takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer i = 0
-    call Background(s__RacesUI_bg[this_]).show()
-    call Title(s__RacesUI_title[this_]).show()
-    loop
-        exitwhen i > PICK_FRAMES_COUNT
-        call sc__RaceButtonUI_show(s___RacesUI_btns[s__RacesUI_btns[this_] + i])
-        set i = i + 1
-    endloop
-    return true
+// Обёртки: метод структуры нельзя назвать строкой (ExecuteFunc, Signal.connect,
+// Spell.onLoopMethod), её имя знает только сборка (см. README, «Шаг 5»).
+function RacesUI_makeButtons takes nothing returns nothing
+    call RacesUI.makeButtons()
 endfunction

@@ -1,65 +1,10 @@
-trigger st__StatsUI_getByStrId
 constant string StatsUI_UNKNOWN_ICON = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp"
 constant string StatsUI_UNITS_ICON = "ReplaceableTextures\\CommandButtons\\BTNFootman.blp"
 constant string StatsUI_KILLS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSteelMelee.blp"
 constant string StatsUI_DEATHS_ICON = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"
 
-function s__StatsUI_isHovered takes integer this_ returns boolean
-    return FindCLayerUnderCursor() == Button(s__StatsUI_talentBtn[this_]).frame
-endfunction
-
-function s__StatsUI_onHover takes integer this_ returns nothing
-    //call error(u.talentId)
-endfunction
-
-function s__StatsUI_onPeriodic takes integer this_, real period returns nothing
-    local integer i = 0
-    local User u
-
-    loop
-        exitwhen i == 6
-        set u = User.get(i)
-        if u.isLocalPlayer() then
-            call Text(s__StatsUI_nickname[this_]).setText(u.defaultName)
-            if u.isTalentPicked() then
-                call Icon(s__StatsUI_talent[this_]).setTexture(getTalentIcon(u.talentId))
-            endif
-            call Attribute(s__StatsUI_units[this_]).setText(I2S(u.getUnitsCount()) + "/" + I2S(u.maxUnits))
-            call Attribute(s__StatsUI_killed[this_]).setText(I2S(u.stats.unitsKilled) + "/" + I2S(u.stats.heroKills))
-            call Attribute(s__StatsUI_lost[this_]).setText(I2S(u.stats.unitsDead) + "/" + I2S(u.stats.heroDeaths))
-        endif
-        set i = i + 1
-    endloop
-endfunction
-
-function s__StatsUI_onUIInit takes integer this_ returns nothing
-    local Vector2 iconSize = Vector2.makeFromPoint(.02, .02)
-
-    set s__StatsUI_talent[this_] = Icon.make("talentIcon", GetGameUI(), StatsUI_UNKNOWN_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
-    set s__StatsUI_talentBtn[this_] = Button.make("talentButton", GetGameUI(), StatsUI_UNITS_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
-    set s__StatsUI_nickname[this_] = Text.make("NicknameText", GetGameUI(), "whoami", Vector2.makeFromPoint(.016, .52))
-    set s__StatsUI_units[this_] = Attribute.make("unitsAttr", "0/36", StatsUI_UNITS_ICON, Vector2.makeFromPoint(.018, .5), Vector2.makeFromPoint(.012, .495), iconSize)
-    set s__StatsUI_killed[this_] = Attribute.make("killedAttr", "0/0", StatsUI_KILLS_ICON, Vector2.makeFromPoint(.018, .485), Vector2.makeFromPoint(.012, .48), iconSize)
-    set s__StatsUI_lost[this_] = Attribute.make("lostAttr", "0/0", StatsUI_DEATHS_ICON, Vector2.makeFromPoint(.018, .47), Vector2.makeFromPoint(.012, .465), iconSize)
-endfunction
-
-function s__StatsUI_show takes integer this_ returns nothing
-    call Icon(s__StatsUI_talent[this_]).show()
-    call Button(s__StatsUI_talentBtn[this_]).show()
-    call Text(s__StatsUI_nickname[this_]).show()
-    call Attribute(s__StatsUI_units[this_]).show()
-    call Attribute(s__StatsUI_killed[this_]).show()
-    call Attribute(s__StatsUI_lost[this_]).show()
-endfunction
-
 constant integer AVAILABLE_RACES = 5
 constant integer ZOMBIE_APOCALYPSIS_UNIT_ID = 'n00W'
-
-//Generated method caller for StatsUI.show
-function sc__StatsUI_show takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_show[44])
-endfunction
 
 function setPlayerRaceIcon takes integer id, string path returns nothing
     call SetCBackDropFrameTexture(s__playerRace[id] , path , false)
@@ -142,19 +87,19 @@ function pickTalent takes integer userId, string talentId returns nothing
 endfunction 
 
 function onAllPlayersPicked takes nothing returns nothing
-    local integer tlwindow = sc__WaitForPlayersUI_getByStrId("TalentsWindow")
-    local integer wfwin = sc__WaitForPlayersUI_getByStrId("WaitForPlayersWin")
-    local integer rcwindow = sc__WaitForPlayersUI_getByStrId("RaceWindow")
-    local integer picktimer = sc__WaitForPlayersUI_getByStrId("PickTimer")
-    local integer stats = sc__WaitForPlayersUI_getByStrId("Stats")
+    local TalentsUI tlwindow = WaitForPlayersUI.getByStrId("TalentsWindow")
+    local integer wfwin = WaitForPlayersUI.getByStrId("WaitForPlayersWin")
+    local integer rcwindow = WaitForPlayersUI.getByStrId("RaceWindow")
+    local integer picktimer = WaitForPlayersUI.getByStrId("PickTimer")
+    local integer stats = WaitForPlayersUI.getByStrId("Stats")
 
-    call sc__TimerUI_stop(s__PickTimerUI_timerui[picktimer])
-    set s__uiElement_isPeriodic[wfwin] = false
-    call sc__TalentsUI_hide(tlwindow)
-    call sc__RacesUI_hide(rcwindow)
-    call sc__PickTimerUI_hide(picktimer)
-    call sc__WaitForPlayersUI_hide(wfwin)
-    call sc__StatsUI_show(stats)
+    call PickTimerUI(picktimer).timerui.stop()
+    set uiElement(wfwin).isPeriodic = false
+    call tlwindow.hide()
+    call RacesUI(rcwindow).hide()
+    call PickTimerUI(picktimer).hide()
+    call WaitForPlayersUI(wfwin).hide()
+    call StatsUI(stats).show()
 endfunction
 
 function onPickTimerTimeout takes nothing returns nothing
@@ -183,116 +128,81 @@ function onPickTimerTimeout takes nothing returns nothing
     call onAllPlayersPicked()
 endfunction
 
-//Generated method caller for StatsUI.isHovered
-function sc__StatsUI_isHovered takes integer this_ returns boolean
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_isHovered[44])
-    return f__result_boolean
-endfunction
+struct StatsUI extends uiElement
+    integer nickname
+    integer talent
+    integer talentBtn
+    integer units
+    integer killed
+    integer lost
 
-//Generated method caller for StatsUI.onHover
-function sc__StatsUI_onHover takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onHover[44])
-endfunction
+    // uiElement's fields with this struct's own defaults (JassHelper put them
+    // into the allocator; a child cannot give an inherited field a default).
+    static method allocateWithDefaults takes nothing returns thistype
+        local thistype this = thistype.allocate()
+        set this.isPeriodic = true
+        set this.isHovering = true
+        return this
+    endmethod
 
-//Generated method caller for StatsUI.onPeriodic
-function sc__StatsUI_onPeriodic takes integer this_, real period returns nothing
-    set f__arg_this = this_
-    set f__arg_real1 = period
-    call TriggerEvaluate(st__uiElement_onPeriodic[44])
-endfunction
+    method isHovered takes nothing returns boolean
+        return FindCLayerUnderCursor() == Button(this.talentBtn).frame
+    endmethod
 
-//Generated method caller for StatsUI.onUIInit
-function sc__StatsUI_onUIInit takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onUIInit[44])
-endfunction
+    method onHover takes nothing returns nothing
+        //call error(u.talentId)
+    endmethod
 
-//Generated allocator of StatsUI
-function s__StatsUI__allocate takes nothing returns integer
-    local integer this_ = si__uiElement_F
-    if this_ != 0 then
-        set si__uiElement_F = si__uiElement_V[this_]
-    else
-        set si__uiElement_I = si__uiElement_I + 1
-        set this_ = si__uiElement_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
+    method onPeriodic takes real period returns nothing
+        local integer i = 0
+        local User u
 
-    set s__uiElement_parent[this_] = 0
-    set s__uiElement_isHovering[this_] = false
-    set s__uiElement_isPreviousHovered[this_] = false
-    set s__uiElement_isPeriodic[this_] = false
-    set si__uiElement_type[this_] = 44
-
-    set s__uiElement_isPeriodic[this_] = true
-    set s__uiElement_isHovering[this_] = true
-    set si__uiElement_V[this_] = -1
-    return this_
-endfunction
-
-function s__StatsUI_make takes string id returns integer
-    local integer obj = s__StatsUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    return obj
-endfunction
-
-function s__StatsUI_onInit takes nothing returns nothing
-    call s__StatsUI_make("Stats")
-endfunction
-
-function sa__StatsUI_onPeriodic takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer i = 0
-    local User u
-    loop
-        exitwhen i == 6
-        set u = User.get(i)
-        if u.isLocalPlayer() then
-            call Text(s__StatsUI_nickname[this_]).setText(u.defaultName)
-            if u.isTalentPicked() then
-                call Icon(s__StatsUI_talent[this_]).setTexture(getTalentIcon(u.talentId))
+        loop
+            exitwhen i == 6
+            set u = User.get(i)
+            if u.isLocalPlayer() then
+                call Text(this.nickname).setText(u.defaultName)
+                if u.isTalentPicked() then
+                    call Icon(this.talent).setTexture(getTalentIcon(u.talentId))
+                endif
+                call Attribute(this.units).setText(I2S(u.getUnitsCount()) + "/" + I2S(u.maxUnits))
+                call Attribute(this.killed).setText(I2S(u.stats.unitsKilled) + "/" + I2S(u.stats.heroKills))
+                call Attribute(this.lost).setText(I2S(u.stats.unitsDead) + "/" + I2S(u.stats.heroDeaths))
             endif
-            call Attribute(s__StatsUI_units[this_]).setText(I2S(u.getUnitsCount()) + "/" + I2S(u.maxUnits))
-            call Attribute(s__StatsUI_killed[this_]).setText(I2S(u.stats.unitsKilled) + "/" + I2S(u.stats.heroKills))
-            call Attribute(s__StatsUI_lost[this_]).setText(I2S(u.stats.unitsDead) + "/" + I2S(u.stats.heroDeaths))
-        endif
-        set i = i + 1
-    endloop
-    return true
-endfunction
+            set i = i + 1
+        endloop
+    endmethod
 
-function sa__StatsUI_onUIInit takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local Vector2 iconSize = Vector2.makeFromPoint(.02, .02)
-    set s__StatsUI_talent[this_] = Icon.make("talentIcon", GetGameUI(), StatsUI_UNKNOWN_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
-    set s__StatsUI_talentBtn[this_] = Button.make("talentButton", GetGameUI(), StatsUI_UNITS_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
-    set s__StatsUI_nickname[this_] = Text.make("NicknameText", GetGameUI(), "whoami", Vector2.makeFromPoint(.016, .52))
-    set s__StatsUI_units[this_] = Attribute.make("unitsAttr", "0/36", StatsUI_UNITS_ICON, Vector2.makeFromPoint(.018, .5), Vector2.makeFromPoint(.012, .495), iconSize)
-    set s__StatsUI_killed[this_] = Attribute.make("killedAttr", "0/0", StatsUI_KILLS_ICON, Vector2.makeFromPoint(.018, .485), Vector2.makeFromPoint(.012, .48), iconSize)
-    set s__StatsUI_lost[this_] = Attribute.make("lostAttr", "0/0", StatsUI_DEATHS_ICON, Vector2.makeFromPoint(.018, .47), Vector2.makeFromPoint(.012, .465), iconSize)
-    return true
-endfunction
+    method onUIInit takes nothing returns nothing
+        local Vector2 iconSize = Vector2.makeFromPoint(.02, .02)
 
-function sa__StatsUI_show takes nothing returns boolean
-    local integer this_ = f__arg_this
-    call Icon(s__StatsUI_talent[this_]).show()
-    call Button(s__StatsUI_talentBtn[this_]).show()
-    call Text(s__StatsUI_nickname[this_]).show()
-    call Attribute(s__StatsUI_units[this_]).show()
-    call Attribute(s__StatsUI_killed[this_]).show()
-    call Attribute(s__StatsUI_lost[this_]).show()
-    return true
-endfunction
+        set this.talent = Icon.make("talentIcon", GetGameUI(), StatsUI_UNKNOWN_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+        set this.talentBtn = Button.make("talentButton", GetGameUI(), StatsUI_UNITS_ICON, Vector2.makeFromPoint(.01, .515), iconSize)
+        set this.nickname = Text.make("NicknameText", GetGameUI(), "whoami", Vector2.makeFromPoint(.016, .52))
+        set this.units = Attribute.make("unitsAttr", "0/36", StatsUI_UNITS_ICON, Vector2.makeFromPoint(.018, .5), Vector2.makeFromPoint(.012, .495), iconSize)
+        set this.killed = Attribute.make("killedAttr", "0/0", StatsUI_KILLS_ICON, Vector2.makeFromPoint(.018, .485), Vector2.makeFromPoint(.012, .48), iconSize)
+        set this.lost = Attribute.make("lostAttr", "0/0", StatsUI_DEATHS_ICON, Vector2.makeFromPoint(.018, .47), Vector2.makeFromPoint(.012, .465), iconSize)
+    endmethod
 
-function sa__StatsUI_isHovered takes nothing returns boolean
-    local integer this_ = f__arg_this
-    set f__result_boolean = FindCLayerUnderCursor() == Button(s__StatsUI_talentBtn[this_]).frame
-    return true
-endfunction
+    method show takes nothing returns nothing
+        call Icon(this.talent).show()
+        call Button(this.talentBtn).show()
+        call Text(this.nickname).show()
+        call Attribute(this.units).show()
+        call Attribute(this.killed).show()
+        call Attribute(this.lost).show()
+    endmethod
+
+    static method make takes string id returns StatsUI
+        local StatsUI obj = StatsUI.allocateWithDefaults()
+        set obj.id = id
+        call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
+        call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
+        set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
+        return obj
+    endmethod
+
+    static method init takes nothing returns nothing
+        call StatsUI.make("Stats")
+    endmethod
+endstruct

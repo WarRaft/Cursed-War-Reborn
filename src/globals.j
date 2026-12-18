@@ -108,90 +108,6 @@ constant integer giftId = 'I00O'
 constant integer snowmanId = 'n013'
 constant integer christmasTreeId = 'n014'
 constant integer snowId = 'Nsnw'
-integer array s__holyBolt_BASE_HEAL
-integer array s__holyBolt_BASE_DAMAGE
-integer array s__holyBolt_HEAL_PER_LEVEL
-integer array s__holyBolt_DAMAGE_PER_LEVEL
-real array s__holyBolt_RANGE_EFFECT_COEF
-real array s__holyBolt_RANGE
-real array s__holyBolt_UNDEAD_COEF
-string array s__holyBolt_EFFECT_PATH
-real array s__holyBolt_SOLOHERO_COEF
-real array s__electroShield_BASE_DAMAGE
-real array s__electroShield_DAMAGE_PER_LEVEL
-real array s__electroShield_RANGE
-real array s__electroShield_TIME
-string s__electroShield_GENERATOR_EFF_PATH = "Abilities\\Spells\\Orc\\LightningShield\\LightningShieldTarget.mdl"
-integer array s__obelisk_BASE_DAMAGE
-integer array s__obelisk_DAMAGE_PER_LEVEL
-real array s__obelisk_RANGE
-real array s__obelisk_DEFAULT_TIME
-real array s__obelisk_PERIODIC
-string array s__obelisk_EFFECT_PATH
-real array s__obelisk_EFFECT_SCALE
-string array s__obelisk_HASH_ID
-integer array s__obelisk_SUMMON_ID
-integer array s__obelisk_UNIT_SUMMON_ID
-real array s__obelisk_INVUL_TIME
-integer array s__manaExp_BASE_DAMAGE
-integer array s__manaExp_DAMAGE_PER_LEVEL
-real array s__manaExp_RANGE
-string array s__manaExp_EFFECT_PATH
-string array s__manaExp_TARGET_EFFECT_PATH
-string array s__wonderfulStream_WEAPON_EFFECT_PATH
-integer array s__monolith_SUMMON_ID
-string array s__monolith_SPELL_HASH
-integer array s__QRCodeUI_url
-integer array s__QRCodeUI_qrcode
-integer array s__TalentButtonUI_icon
-integer array s__TalentButtonUI_btn
-integer array s__TalentButtonUI_talentId
-string s__TalentButtonUI_objType = "Talent"
-integer array s__TalentsUI_header
-integer array s__TalentsUI_attBg
-integer array s__TalentsUI_resBg
-integer array s__TalentsUI_heroBg
-integer array s__TalentsUI_footer
-integer array s__TalentsUI_attTitle
-integer array s__TalentsUI_resTitle
-integer array s__TalentsUI_heroTitle
-integer array s__TalentsUI_title
-integer array s__TalentsUI_name
-integer array s__TalentsUI_description
-integer array s___TalentsUI_btns
-integer array s__TalentsUI_btns
-integer array s__RacesUI_bg
-integer array s__RacesUI_title
-integer array s__RacesUI_name
-integer array s__RacesUI_description
-integer array s___RacesUI_btns
-integer array s__RacesUI_btns
-integer array s__RaceButtonUI_icon
-integer array s__RaceButtonUI_btn
-integer array s__RaceButtonUI_raceId
-integer array s__PickTimerUI_bg
-integer array s__PickTimerUI_title
-integer array s__PickTimerUI_timerui
-integer array s__TimerUI_text
-real array s__TimerUI_time
-integer array s__TimerUI_timeout
-integer array s__StatsUI_nickname
-integer array s__StatsUI_talent
-integer array s__StatsUI_talentBtn
-integer array s__StatsUI_units
-integer array s__StatsUI_killed
-integer array s__StatsUI_lost
-integer array s__WaitForPlayersUI_bg
-integer array s__WaitForPlayersUI_title
-integer array s___WaitForPlayersUI_playersNicks
-integer array s__WaitForPlayersUI_playersNicks
-integer array s___WaitForPlayersUI_playersIcons
-integer array s__WaitForPlayersUI_playersIcons
-integer array s___WaitForPlayersUI_playersTalent
-integer array s__WaitForPlayersUI_playersTalent
-integer array s___WaitForPlayersUI_playersRace
-integer array s__WaitForPlayersUI_playersRace
-integer array s__WaitForPlayersUI_repickTooltip
 string array s__RaceChoosePath
 string array s__RaceId
 string array s__RaceTitle
@@ -207,14 +123,3 @@ integer array s__playerTalent
 integer array s__playerGold
 integer array s__playerUnits
 unit array s__Bit
-trigger st__TalentButtonUI_createFrame
-trigger st__TalentButtonUI_make
-trigger st__TalentsUI_updateInfo
-trigger st__RaceButtonUI_make
-trigger st__PickTimerUI_createFrame
-trigger st__PickTimerUI_make
-trigger st__TimerUI_createFrame
-trigger st__TimerUI_stop
-trigger st__TimerUI_make
-trigger st__WaitForPlayersUI_clearUserPick
-trigger array st___prototype205

@@ -1,224 +1,89 @@
-function s__RaceButtonUI_hide takes integer this_ returns nothing
-    call Button(s__RaceButtonUI_btn[this_]).hide()
-    call Icon(s__RaceButtonUI_icon[this_]).hide()
-endfunction
+struct RaceButtonUI extends uiElement
+    integer icon
+    integer btn
+    integer raceId
 
-function s__RaceButtonUI_isHovered takes integer this_ returns boolean
-    return s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__RaceButtonUI_btn[this_]).frame
-endfunction
+    // uiElement's fields with this struct's own defaults (JassHelper put them
+    // into the allocator; a child cannot give an inherited field a default).
+    static method allocateWithDefaults takes nothing returns thistype
+        local thistype this = thistype.allocate()
+        set this.isHovering = true
+        return this
+    endmethod
 
-function s__RaceButtonUI_make takes string id returns integer
-    local integer obj = s__RaceButtonUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    return obj
-endfunction
+    method hide takes nothing returns nothing
+        call Button(this.btn).hide()
+        call Icon(this.icon).hide()
+    endmethod
 
-function s__RaceButtonUI_onClick takes integer this_ returns nothing
-    local integer wfwin = sc__WaitForPlayersUI_getByStrId("WaitForPlayersWin")
-    local integer rcwin = s__uiElement_parent[this_]
+    method isHovered takes nothing returns boolean
+        return this.isHovering and FindCLayerUnderCursor() == Button(this.btn).frame
+    endmethod
 
-    if s__RaceId[s__RaceButtonUI_raceId[this_]] != EMPTY_ID then
-        call SyncChoose(s__RaceButtonUI_raceId[this_] , EndTrans)
-        call s__RacesUI_hide(rcwin)
-        call sc__WaitForPlayersUI_show(wfwin)
-    endif
-endfunction
+    static method make takes string id returns RaceButtonUI
+        local RaceButtonUI obj = RaceButtonUI.allocateWithDefaults()
+        set obj.id = id
+        call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
+        call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
+        set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
+        return obj
+    endmethod
 
-function s__RaceButtonUI_onHover takes integer this_ returns nothing
-    local Selector sel = Selector.get("raceSelector")
-    local integer rcwin = s__uiElement_parent[this_]
-    call sel.setPos(Button(s__RaceButtonUI_btn[this_]).pos)
-    call sel.show()
-    call s__RacesUI_updateInfo(rcwin, s__RaceButtonUI_raceId[this_])
-endfunction
+    method onClick takes nothing returns nothing
+        local integer wfwin = WaitForPlayersUI.getByStrId("WaitForPlayersWin")
+        local RacesUI rcwin = this.parent
 
-function s__RaceButtonUI_onUnhover takes integer this_ returns nothing
-    local Selector sel = Selector.get("raceSelector")
-    call sel.hide()
-endfunction
-
-function s__RaceButtonUI_show takes integer this_ returns nothing
-    call Button(s__RaceButtonUI_btn[this_]).show()
-    call Icon(s__RaceButtonUI_icon[this_]).show()
-endfunction
-
-//Generated allocator of RaceButtonUI
-function s__RaceButtonUI__allocate takes nothing returns integer
-    local integer this_ = si__uiElement_F
-    if this_ != 0 then
-        set si__uiElement_F = si__uiElement_V[this_]
-    else
-        set si__uiElement_I = si__uiElement_I + 1
-        set this_ = si__uiElement_I
-    endif
-    if this_ > 8190 then
-        return 0
-    endif
-
-    set s__uiElement_parent[this_] = 0
-    set s__uiElement_isHovering[this_] = false
-    set s__uiElement_isPreviousHovered[this_] = false
-    set s__uiElement_isPeriodic[this_] = false
-    set si__uiElement_type[this_] = 41
-
-    set s__uiElement_isHovering[this_] = true
-    set si__uiElement_V[this_] = -1
-    return this_
-endfunction
-
-//Generated method caller for RaceButtonUI.make
-function sc__RaceButtonUI_make takes string id returns integer
-    set f__arg_string1 = id
-    call TriggerEvaluate(st__RaceButtonUI_make)
-    return f__result_integer
-endfunction
-
-function s__RacesUI_makeButtons takes nothing returns nothing
-    local integer obj = lj_int
-
-    local integer i = 0
-    local real x = .255
-    local real y = .455
-
-    loop
-        exitwhen i == PICK_FRAMES_COUNT
-        set lj_int2 = i
-        set lj_int3 = Background(s__RacesUI_bg[obj]).frame
-        set lj_real = x
-        set lj_real2 = y
-
-        call ExecuteFunc("s__RaceButtonUI_createFrame")
-
-        set s___RacesUI_btns[s__RacesUI_btns[obj] + i] = lj_int2
-        set s__uiElement_parent[s___RacesUI_btns[s__RacesUI_btns[obj] + i]] = obj
-
-        set x = x + .041
-        if i == 7 or i == 15 or i == 23 then
-            set y = y - .041
-            set x = .255
+        if s__RaceId[this.raceId] != EMPTY_ID then
+            call SyncChoose(this.raceId , EndTrans)
+            call rcwin.hide()
+            call WaitForPlayersUI(wfwin).show()
         endif
-        set i = i + 1
-    endloop
-endfunction
+    endmethod
 
-function s__RaceButtonUI_createFrame takes nothing returns nothing
-    local integer obj = sc__RaceButtonUI_make("RaceButton" + I2S(lj_int2))
-    local Vector2 size = Vector2.makeFromPoint(.05, .05)
-    local Vector2 pos = Vector2.makeFromPoint(lj_real, lj_real2)
-    local integer raceId = lj_int2
-    local integer frameParent = lj_int3
+    method onHover takes nothing returns nothing
+        local Selector sel = Selector.get("raceSelector")
+        local RacesUI rcwin = this.parent
+        call sel.setPos(Button(this.btn).pos)
+        call sel.show()
+        call rcwin.updateInfo(this.raceId)
+    endmethod
 
-    local string enabledTextureCat = "ReplaceableTextures\\CommandButtons\\"
-    local string disabledTextureCat = "ReplaceableTextures\\CommandButtonsDisabled\\DIS"
-    local string textureCat = ""
+    method onUnhover takes nothing returns nothing
+        local Selector sel = Selector.get("raceSelector")
+        call sel.hide()
+    endmethod
 
-    set textureCat = enabledTextureCat
-    if s__RaceId[raceId] == EMPTY_ID then
-        set textureCat = disabledTextureCat
-    endif
+    method show takes nothing returns nothing
+        call Button(this.btn).show()
+        call Icon(this.icon).show()
+    endmethod
 
-    set s__RaceButtonUI_raceId[obj] = raceId
-    set s__RaceButtonUI_btn[obj] = Button.make("RaceButton|" + I2S(raceId), frameParent, s__RaceChoosePath[raceId], pos, size)
-    set s__RaceButtonUI_icon[obj] = Icon.make("RaceButtonIcon|" + I2S(raceId), frameParent, textureCat + s__RaceChoosePath[raceId], pos, size)
+    static method createFrame takes nothing returns nothing
+        local RaceButtonUI obj = RaceButtonUI.make("RaceButton" + I2S(lj_int2))
+        local Vector2 size = Vector2.makeFromPoint(.05, .05)
+        local Vector2 pos = Vector2.makeFromPoint(lj_real, lj_real2)
+        local integer raceId = lj_int2
+        local integer frameParent = lj_int3
 
-    set lj_int2 = obj
-endfunction
+        local string enabledTextureCat = "ReplaceableTextures\\CommandButtons\\"
+        local string disabledTextureCat = "ReplaceableTextures\\CommandButtonsDisabled\\DIS"
+        local string textureCat = ""
 
-//Generated method caller for RaceButtonUI.hide
-function sc__RaceButtonUI_hide takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_hide[41])
-endfunction
+        set textureCat = enabledTextureCat
+        if s__RaceId[raceId] == EMPTY_ID then
+            set textureCat = disabledTextureCat
+        endif
 
-//Generated method caller for RaceButtonUI.isHovered
-function sc__RaceButtonUI_isHovered takes integer this_ returns boolean
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_isHovered[41])
-    return f__result_boolean
-endfunction
+        set obj.raceId = raceId
+        set obj.btn = Button.make("RaceButton|" + I2S(raceId), frameParent, s__RaceChoosePath[raceId], pos, size)
+        set obj.icon = Icon.make("RaceButtonIcon|" + I2S(raceId), frameParent, textureCat + s__RaceChoosePath[raceId], pos, size)
 
-//Generated method caller for RaceButtonUI.onClick
-function sc__RaceButtonUI_onClick takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onClick[41])
-endfunction
+        set lj_int2 = obj
+    endmethod
+endstruct
 
-//Generated method caller for RaceButtonUI.onHover
-function sc__RaceButtonUI_onHover takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onHover[41])
-endfunction
-
-//Generated method caller for RaceButtonUI.onUnhover
-function sc__RaceButtonUI_onUnhover takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_onUnhover[41])
-endfunction
-
-//Generated method caller for RaceButtonUI.show
-function sc__RaceButtonUI_show takes integer this_ returns nothing
-    set f__arg_this = this_
-    call TriggerEvaluate(st__uiElement_show[41])
-endfunction
-
-function sa__RaceButtonUI_onClick takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local integer wfwin = sc__WaitForPlayersUI_getByStrId("WaitForPlayersWin")
-    local integer rcwin = s__uiElement_parent[this_]
-    if s__RaceId[s__RaceButtonUI_raceId[this_]] != EMPTY_ID then
-        call SyncChoose(s__RaceButtonUI_raceId[this_] , EndTrans)
-        call s__RacesUI_hide(rcwin)
-        call sc__WaitForPlayersUI_show(wfwin)
-    endif
-    return true
-endfunction
-
-function sa__RaceButtonUI_onHover takes nothing returns boolean
-    local integer this_ = f__arg_this
-    local Selector sel = Selector.get("raceSelector")
-    local integer rcwin = s__uiElement_parent[this_]
-    call sel.setPos(Button(s__RaceButtonUI_btn[this_]).pos)
-    call sel.show()
-    call s__RacesUI_updateInfo(rcwin, s__RaceButtonUI_raceId[this_])
-    return true
-endfunction
-
-function sa__RaceButtonUI_onUnhover takes nothing returns boolean
-    local Selector sel = Selector.get("raceSelector")
-    call sel.hide()
-    return true
-endfunction
-
-function sa__RaceButtonUI_isHovered takes nothing returns boolean
-    local integer this_ = f__arg_this
-    set f__result_boolean = s__uiElement_isHovering[this_] and FindCLayerUnderCursor() == Button(s__RaceButtonUI_btn[this_]).frame
-    return true
-endfunction
-
-function sa__RaceButtonUI_show takes nothing returns boolean
-    local integer this_ = f__arg_this
-    call Button(s__RaceButtonUI_btn[this_]).show()
-    call Icon(s__RaceButtonUI_icon[this_]).show()
-    return true
-endfunction
-
-function sa__RaceButtonUI_hide takes nothing returns boolean
-    local integer this_ = f__arg_this
-    call Button(s__RaceButtonUI_btn[this_]).hide()
-    call Icon(s__RaceButtonUI_icon[this_]).hide()
-    return true
-endfunction
-
-function sa__RaceButtonUI_make takes nothing returns boolean
-    local string id = f__arg_string1
-    local integer obj = s__RaceButtonUI__allocate()
-    set s__uiElement_id[obj] = id
-    call SaveInteger(hash, StringHash("customUI|" + I2S(CUSTOM_UI_ELEMENTS_COUNT)), StringHash("customUIObj"), obj)
-    call SaveInteger(hash, StringHash("customUI|String|" + id), StringHash("customUIObj"), obj)
-    set CUSTOM_UI_ELEMENTS_COUNT = CUSTOM_UI_ELEMENTS_COUNT + 1
-    set f__result_integer = obj
-    return true
+// Обёртки: метод структуры нельзя назвать строкой (ExecuteFunc, Signal.connect,
+// Spell.onLoopMethod), её имя знает только сборка (см. README, «Шаг 5»).
+function RaceButtonUI_createFrame takes nothing returns nothing
+    call RaceButtonUI.createFrame()
 endfunction
